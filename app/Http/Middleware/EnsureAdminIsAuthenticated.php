@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class EnsureAdminIsAuthenticated
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (! $request->session()->get('admin_authenticated')) {
+            return redirect()->route('admin.login')->with('status', 'Silakan login admin terlebih dahulu.');
+        }
+
+        $response = $next($request);
+
+        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', 'Fri, 01 Jan 1990 00:00:00 GMT');
+
+        return $response;
+    }
+}

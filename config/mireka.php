@@ -1,0 +1,140 @@
+<?php
+
+return [
+    'company' => [
+        'name' => 'PT Mitra Reka Infrastruktur',
+        'short_name' => 'Mitra Reka',
+        'tagline' => 'Konsultan Teknik & Manajemen',
+        'description' => 'Perusahaan konsultan mandiri yang bergerak pada perencanaan umum, studi kelayakan, perencanaan teknik, dokumen lingkungan, pengawasan teknik, penelitian, survey, dan pengembangan wilayah.',
+        'established' => '2024',
+        'address' => 'Jl. Saluyu Indah II No. 20, Derwati, Rancasari, Kota Bandung, Jawa Barat',
+        'email' => 'mireka.infrastruktur@gmail.com',
+        'phone' => '+62 821 1555 2333',
+        'npwp' => '04.960.553.8-429.000',
+        'nib' => '1502240032249',
+        'bank' => 'Bank Mandiri Cabang Bandung Gatot Subroto',
+    ],
+
+    'stats' => [
+        ['value' => '2024', 'label' => 'Tahun Berdiri'],
+        ['value' => '9+', 'label' => 'SBU Konstruksi'],
+        ['value' => '7+', 'label' => 'Bidang Non-Konstruksi'],
+        ['value' => '2028', 'label' => 'Legalitas Aktif Hingga'],
+    ],
+
+    'management' => [
+        ['role' => 'Komisaris Utama', 'name' => 'Ir. Satria Wiguna Raisa Putra, S.T'],
+        ['role' => 'Direktur Utama', 'name' => 'Geraldy Sulistyo, S.PWK'],
+        ['role' => 'Direktur', 'name' => 'Andri Hendrawan'],
+    ],
+
+    'organization' => [
+        'Dewan Komisaris',
+        'Direktur Utama',
+        'Direktur Operasional dan Teknis',
+        'Divisi Pengembangan',
+        'Divisi Umum',
+        'Divisi Pemasaran, Pembina Relasi dan Promosi',
+        'Divisi Administrasi dan Personalia',
+        'Divisi Keuangan dan Perlengkapan',
+        'Divisi Tata Ruang',
+        'Divisi Arsitektur dan Landscaping',
+        'Divisi Lingkungan',
+        'Divisi Sipil',
+        'Divisi Manajemen',
+        'Tenaga Ahli',
+        'Staff',
+        'Tenaga Pendukung',
+    ],
+
+    'construction_services' => [
+        [
+            'code' => 'RK001',
+            'title' => 'Jasa Rekayasa Konstruksi Bangunan Gedung Hunian dan Non Hunian',
+            'summary' => 'Desain rekayasa struktur untuk bangunan perumahan, komersial, institusi, dan industrial.',
+            'items' => ['Estimasi biaya dan rencana pendahuluan', 'Rencana akhir, spesifikasi, dan gambar kerja', 'Pendampingan evaluasi tender dan fase konstruksi'],
+            'image' => 'building.jpg',
+        ],
+        [
+            'code' => 'RK002',
+            'title' => 'Jasa Rekayasa Pekerjaan Teknik Sipil Sumber Daya Air',
+            'summary' => 'Desain rekayasa untuk dam, catchment basin, irigasi, pengendalian banjir, sanitasi, pelabuhan, dan saluran air.',
+            'items' => ['Konsep desain teknis', 'Estimasi biaya dan spesifikasi teknis', 'Layanan teknis pada fase konstruksi'],
+            'image' => 'water.jpg',
+        ],
+        [
+            'code' => 'RK003',
+            'title' => 'Jasa Rekayasa Pekerjaan Teknik Sipil Transportasi',
+            'summary' => 'Desain rekayasa untuk jembatan, jalan layang, jalan raya, dan structural health monitoring system.',
+            'items' => ['Perencanaan awal dan akhir', 'Gambar teknik dan dokumen tender', 'Rekomendasi teknis infrastruktur transportasi'],
+            'image' => 'planning.jpg',
+        ],
+        [
+            'code' => 'RK005',
+            'title' => 'Jasa Rekayasa Lainnya',
+            'summary' => 'Konsultansi pengolahan air bersih, penyehatan lingkungan permukiman, dan pengelolaan persampahan.',
+            'items' => ['Kajian teknis lingkungan permukiman', 'Sistem pengolahan air bersih', 'Nasihat pengelolaan persampahan'],
+            'image' => 'landscape.jpg',
+        ],
+        [
+            'code' => 'AL001',
+            'title' => 'Jasa Pengembangan Pemanfaatan Ruang',
+            'summary' => 'Perumusan kebijakan strategis pemanfaatan ruang darat, laut, udara, dan ruang dalam bumi.',
+            'items' => ['Program pemanfaatan ruang', 'Mitigasi dan adaptasi bencana', 'Fasilitasi kemitraan dan kelembagaan'],
+            'image' => 'project-1.png',
+        ],
+        [
+            'code' => 'AL002',
+            'title' => 'Jasa Pengembangan Wilayah',
+            'summary' => 'Perencanaan tata ruang wilayah nasional, pulau, provinsi, kabupaten, dan kota.',
+            'items' => ['Kajian kawasan andalan', 'Kajian koridor wilayah', 'Ruang terbuka publik dan hijau'],
+            'image' => 'project-2.jpg',
+        ],
+        [
+            'code' => 'AL003',
+            'title' => 'Jasa Pengembangan Perkotaan',
+            'summary' => 'Perencanaan tata ruang perkotaan, perancangan bagian perkotaan, dan penasehatan penataan ruang.',
+            'items' => ['Kajian tata ruang perkotaan', 'Perancangan kawasan kota', 'Penasehatan kebijakan perkotaan'],
+            'image' => 'project-3.png',
+        ],
+        [
+            'code' => 'AL004 / PR103',
+            'title' => 'Jasa Pengembangan Lingkungan Bangunan dan Lansekap',
+            'summary' => 'Desain aesthetic landscaping untuk taman, lahan komersial, permukiman, dan fasilitas pendukung.',
+            'items' => ['Rencana lapangan dan kontur tanah', 'Gambar kerja dan estimasi biaya', 'Inspeksi pekerjaan selama konstruksi'],
+            'image' => 'project-4.jpg',
+        ],
+    ],
+
+    'non_construction_services' => [
+        ['title' => 'Pengembangan Pertanian dan Pedesaan', 'items' => ['Prasarana sosial dan partisipasi masyarakat', 'Kehutanan', 'Perikanan', 'Sub-bidang pengembangan pertanian dan pedesaan lainnya']],
+        ['title' => 'Transportasi', 'items' => ['Pengembangan sarana transportasi', 'Legislasi/peraturan bidang transportasi', 'Usaha jasa angkutan', 'Sub-bidang transportasi lainnya']],
+        ['title' => 'Telematika', 'items' => ['Telekomunikasi darat', 'Telekomunikasi satelit', 'Perangkat keras', 'Konten', 'Aplikasi/perangkat lunak']],
+        ['title' => 'Jasa Survey', 'items' => ['Survey teristris', 'Penginderaan jauh/fotogrametri', 'Survey hidrografi/batimetri', 'Sistem informasi geografi', 'Kadastral', 'Survey geologi dan geofisika']],
+        ['title' => 'Studi Penelitian dan Bantuan Teknis', 'items' => ['Studi makro', 'Studi kelayakan', 'Studi perencanaan umum', 'Jasa penelitian', 'Jasa bantuan teknik']],
+        ['title' => 'Konsultansi Manajemen', 'items' => ['Perencanaan sistem akuntansi', 'Pelatihan dan pengembangan SDM', 'Konsultasi manajemen fungsional', 'Konsultasi hukum bisnis']],
+        ['title' => 'Jasa Khusus', 'items' => ['Teknologi dan sistem informasi', 'Penilai/appraisal/valuer', 'Surveyor independen', 'Sertifikasi', 'Inspeksi teknik', 'Kehumasan']],
+    ],
+
+    'legalities' => [
+        ['title' => 'Akta Pendirian Perusahaan', 'value' => 'No. 18', 'detail' => 'Notaris Susyana Herlawati, SH, M.Kn, tanggal 29 Januari 2024.'],
+        ['title' => 'Pengesahan Kemenkumham', 'value' => 'AHU-0011128.AH.01.01 Tahun 2024', 'detail' => 'Diterbitkan tanggal 8 Februari 2024.'],
+        ['title' => 'Nomor Induk Berusaha', 'value' => '1502240032249', 'detail' => 'Legalitas usaha terdaftar melalui sistem perizinan berusaha.'],
+        ['title' => 'NPWP', 'value' => '04.960.553.8-429.000', 'detail' => 'Terdaftar pada KPP Pratama Bandung Cicadas.'],
+        ['title' => 'INKINDO', 'value' => '17744/P/1304.JB', 'detail' => 'Anggota Ikatan Nasional Konsultan Indonesia.'],
+        ['title' => 'KADIN', 'value' => '20112-2026270629', 'detail' => 'Anggota Kamar Dagang dan Industri.'],
+    ],
+
+    'sbu' => [
+        ['code' => 'AL001', 'title' => 'Jasa Pengembangan Pemanfaatan Ruang', 'valid' => '25 Maret 2027', 'issuer' => 'LPJK'],
+        ['code' => 'AL002', 'title' => 'Jasa Pengembangan Wilayah', 'valid' => '2 April 2027', 'issuer' => 'LPJK'],
+        ['code' => 'AL003', 'title' => 'Jasa Pengembangan Perkotaan', 'valid' => '23 April 2027', 'issuer' => 'LPJK'],
+        ['code' => 'RK001', 'title' => 'Jasa Rekayasa Konstruksi Bangunan Gedung Hunian dan Non Hunian', 'valid' => '17 Maret 2027', 'issuer' => 'LPJK'],
+        ['code' => 'RK002', 'title' => 'Jasa Rekayasa Pekerjaan Teknik Sipil Sumber Daya Air', 'valid' => '17 Maret 2027', 'issuer' => 'LPJK'],
+        ['code' => 'RK003', 'title' => 'Jasa Rekayasa Pekerjaan Teknik Sipil Transportasi', 'valid' => '23 Maret 2028', 'issuer' => 'LSBU Inkindo'],
+        ['code' => 'RK005', 'title' => 'Jasa Rekayasa Lainnya', 'valid' => '16 Februari 2028', 'issuer' => 'LSBU Inkindo'],
+        ['code' => 'AR001', 'title' => 'Jasa Arsitektural Bangunan Gedung Hunian dan Non Hunian', 'valid' => '13 April 2028', 'issuer' => 'LSBU Inkindo'],
+        ['code' => 'AR002', 'title' => 'Jasa Arsitektural Lainnya', 'valid' => '21 April 2028', 'issuer' => 'LSBU Inkindo'],
+        ['code' => 'AR003', 'title' => 'Jasa Arsitektural Interior', 'valid' => '29 April 2028', 'issuer' => 'LSBU Inkindo'],
+    ],
+];
