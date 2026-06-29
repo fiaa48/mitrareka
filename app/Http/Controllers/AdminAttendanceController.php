@@ -14,13 +14,17 @@ use Illuminate\View\View;
 
 class AdminAttendanceController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $today = today();
+        $data = $request->validate([
+            'date' => ['nullable', 'date'],
+        ]);
+
+        $selectedDate = Carbon::parse($data['date'] ?? today())->startOfDay();
         $employeesCount = Employee::query()->where('is_active', true)->count();
         $attendances = Attendance::query()
             ->with(['employee', 'workLocation'])
-            ->whereDate('attendance_date', $today)
+            ->whereDate('attendance_date', $selectedDate)
             ->latest('check_in_at')
             ->get();
 
@@ -42,7 +46,7 @@ class AdminAttendanceController extends Controller
             'missing' => max($employeesCount - $attendances->count(), 0),
         ];
 
-        return view('admin.attendance', compact('attendances', 'locations', 'stats', 'employeesCount'));
+        return view('admin.attendance', compact('attendances', 'locations', 'stats', 'employeesCount', 'selectedDate'));
     }
 
     public function refreshToken(Request $request): RedirectResponse

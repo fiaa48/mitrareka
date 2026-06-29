@@ -20,6 +20,11 @@ class AdminPortfolioProjectController extends Controller
         return view('admin.portfolio', compact('projects'));
     }
 
+    public function create(): View
+    {
+        return view('admin.portfolio-create');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatedData($request);

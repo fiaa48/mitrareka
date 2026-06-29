@@ -6,7 +6,7 @@
     <title>Profil Admin - Mitra Reka</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#eef2ef] text-[#1b1d1c] antialiased">
+<body class="bg-[#f6f8fb] text-[#111827] antialiased">
     @php($adminPhoto = $adminProfile->photoUrl())
     <main class="mx-auto grid min-h-screen max-w-4xl place-items-center px-5 py-10">
         <section class="w-full rounded border border-black/10 bg-white p-6 shadow-xl shadow-black/5 md:p-8">
@@ -15,10 +15,10 @@
                     @if ($adminPhoto)
                         <img src="{{ $adminPhoto }}" alt="{{ $adminProfile->name }}" class="size-16 rounded-full object-cover">
                     @else
-                        <span class="grid size-16 place-items-center rounded-full bg-[#0f3d3e] text-xl font-black text-white">{{ strtoupper(substr($adminProfile->name, 0, 2)) }}</span>
+                        <span class="grid size-16 place-items-center rounded-full bg-[#0c62a2] text-xl font-black text-white">{{ strtoupper(substr($adminProfile->name, 0, 2)) }}</span>
                     @endif
                     <div>
-                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0f3d3e]">Profil Admin</p>
+                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0c62a2]">Profil Admin</p>
                         <h1 class="mt-1 text-3xl font-black">{{ $adminProfile->name }}</h1>
                     </div>
                 </div>
@@ -26,7 +26,7 @@
             </div>
 
             @if (session('status'))
-                <div class="mt-6 rounded border border-[#0f3d3e]/20 bg-[#d6eadf] px-5 py-3 text-sm font-semibold text-[#0f3d3e]">{{ session('status') }}</div>
+                <div class="mt-6 rounded border border-[#0c62a2]/20 bg-[#e6f3fb] px-5 py-3 text-sm font-semibold text-[#0c62a2]">{{ session('status') }}</div>
             @endif
 
             @if ($errors->any())
@@ -40,8 +40,8 @@
                 <label class="grid gap-2 text-sm font-semibold">Email<input name="email" type="email" class="rounded border border-black/15 px-4 py-3 font-normal" value="{{ old('email', $adminProfile->email) }}" required></label>
                 <label class="grid gap-2 text-sm font-semibold">Role<input name="role" class="rounded border border-black/15 px-4 py-3 font-normal" value="{{ old('role', $adminProfile->role) }}" required></label>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <button class="rounded bg-[#0f3d3e] px-5 py-3 text-sm font-black text-white">Simpan Profil</button>
-                    <button type="button" class="rounded border border-[#0f3d3e] px-5 py-3 text-sm font-black text-[#0f3d3e]">Ganti Password</button>
+                    <button class="rounded bg-[#0c62a2] px-5 py-3 text-sm font-black text-white">Simpan Profil</button>
+                    <button type="button" class="rounded border border-[#0c62a2] px-5 py-3 text-sm font-black text-[#0c62a2]">Ganti Password</button>
                 </div>
             </form>
 

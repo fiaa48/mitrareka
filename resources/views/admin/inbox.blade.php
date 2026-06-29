@@ -6,13 +6,13 @@
     <title>Pesan Masuk - Mitra Reka</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#eef2ef] text-[#1b1d1c] antialiased">
+<body class="bg-[#f6f8fb] text-[#111827] antialiased">
     @php($unreadSidebarCount = \App\Models\ContactMessage::query()->whereNull('read_at')->count())
     <div class="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
-        <aside class="border-b border-black/10 bg-[#132120] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
+        <aside class="border-b border-black/10 bg-[#07113d] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
             <div class="flex items-center justify-between px-5 py-5 lg:block">
                 <a href="/admin" class="flex items-center gap-3">
-                    <span class="grid size-10 place-items-center rounded bg-[#d6eadf] text-sm font-black text-[#0f3d3e]">MR</span>
+                    <span class="grid size-10 place-items-center rounded bg-[#e6f3fb] text-sm font-black text-[#0c62a2]">MR</span>
                     <span>
                         <span class="block text-sm font-bold uppercase tracking-wide">Mitra Reka</span>
                         <span class="block text-xs text-white/60">Admin Panel</span>
@@ -32,7 +32,7 @@
                 <a href="/admin/pesan-masuk" class="flex items-center justify-between rounded bg-white/10 px-3 py-3 text-white transition hover:bg-white/10">
                     <span>Pesan Masuk</span>
                     @if ($unreadSidebarCount > 0)
-                        <span class="rounded-full bg-[#f39a1e] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadSidebarCount }}</span>
+                        <span class="rounded-full bg-[#1599d3] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadSidebarCount }}</span>
                     @endif
                 </a>
                 <a href="/admin/pengaturan" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Pengaturan</a>
@@ -47,7 +47,7 @@
             <header class="border-b border-black/10 bg-white">
                 <div class="flex flex-col justify-between gap-4 px-5 py-5 md:flex-row md:items-center lg:px-8">
                     <div>
-                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0f3d3e]">Inbox</p>
+                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0c62a2]">Inbox</p>
                         <h1 class="mt-1 text-3xl font-black">Pesan Masuk</h1>
                     </div>
                     <div class="flex flex-wrap gap-3">
@@ -60,15 +60,15 @@
             <div class="grid gap-6 px-5 py-6 lg:px-8">
                 <section class="grid gap-4 md:grid-cols-3">
                     <article class="rounded border border-black/10 bg-white p-5">
-                        <p class="text-sm font-semibold text-[#59615c]">Total Pesan</p>
+                        <p class="text-sm font-semibold text-[#4b5565]">Total Pesan</p>
                         <p class="mt-3 text-4xl font-black">{{ $messages->count() }}</p>
                     </article>
                     <article class="rounded border border-black/10 bg-white p-5">
-                        <p class="text-sm font-semibold text-[#59615c]">Belum Dibaca</p>
+                        <p class="text-sm font-semibold text-[#4b5565]">Belum Dibaca</p>
                         <p class="mt-3 text-4xl font-black">{{ $unreadMessagesCount }}</p>
                     </article>
                     <article class="rounded border border-black/10 bg-white p-5">
-                        <p class="text-sm font-semibold text-[#59615c]">Sumber</p>
+                        <p class="text-sm font-semibold text-[#4b5565]">Sumber</p>
                         <p class="mt-3 text-4xl font-black">MIRA</p>
                     </article>
                 </section>
@@ -76,7 +76,7 @@
                 <section class="overflow-hidden rounded border border-black/10 bg-white">
                     <div class="border-b border-black/10 p-5">
                         <h2 class="text-xl font-black">Data dari MIRA</h2>
-                        <p class="mt-1 text-sm text-[#59615c]">Pesan baru otomatis ditandai dibaca setelah halaman ini dibuka.</p>
+                        <p class="mt-1 text-sm text-[#4b5565]">Pesan baru otomatis ditandai dibaca setelah halaman ini dibuka.</p>
                     </div>
                     <div class="divide-y divide-black/10">
                         @forelse ($messages as $message)
@@ -85,28 +85,28 @@
                                     <div class="flex items-center gap-2">
                                         <h3 class="font-black">{{ $message->name }}</h3>
                                         @if (! $message->read_at)
-                                            <span class="rounded-full bg-[#f39a1e] px-2 py-0.5 text-[10px] font-black uppercase text-[#07113d]">Baru</span>
+                                            <span class="rounded-full bg-[#1599d3] px-2 py-0.5 text-[10px] font-black uppercase text-[#07113d]">Baru</span>
                                         @endif
                                     </div>
-                                    <p class="mt-1 text-sm text-[#59615c]">{{ $message->company ?: 'Tanpa perusahaan' }}</p>
+                                    <p class="mt-1 text-sm text-[#4b5565]">{{ $message->company ?: 'Tanpa perusahaan' }}</p>
                                     <p class="mt-3 text-sm font-semibold">{{ $message->email }}</p>
                                     <p class="mt-1 text-sm font-semibold">{{ $message->phone }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-xs font-black uppercase tracking-[0.16em] text-[#59615c]">Pesan terakhir</p>
-                                    <p class="mt-2 whitespace-pre-line leading-7 text-[#1b1d1c]">{{ $message->message ?: 'Pengunjung baru mengisi data kontak.' }}</p>
+                                    <p class="text-xs font-black uppercase tracking-[0.16em] text-[#4b5565]">Pesan terakhir</p>
+                                    <p class="mt-2 whitespace-pre-line leading-7 text-[#111827]">{{ $message->message ?: 'Pengunjung baru mengisi data kontak.' }}</p>
                                 </div>
-                                <div class="text-sm text-[#59615c] lg:text-right">
-                                    <p class="font-bold text-[#1b1d1c]">{{ $message->created_at->format('d M Y') }}</p>
+                                <div class="text-sm text-[#4b5565] lg:text-right">
+                                    <p class="font-bold text-[#111827]">{{ $message->created_at->format('d M Y') }}</p>
                                     <p>{{ $message->updated_at->format('H:i') }}</p>
-                                    <p class="mt-3 rounded bg-[#f7f4ee] px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]">{{ $message->source }}</p>
+                                    <p class="mt-3 rounded bg-[#f4f7fb] px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]">{{ $message->source }}</p>
                                 </div>
                             </article>
                         @empty
                             <div class="p-8 text-center">
-                                <p class="text-sm font-black uppercase tracking-[0.18em] text-[#0f3d3e]">Belum ada pesan</p>
+                                <p class="text-sm font-black uppercase tracking-[0.18em] text-[#0c62a2]">Belum ada pesan</p>
                                 <h2 class="mt-3 text-2xl font-black">Data dari MIRA akan muncul di sini.</h2>
-                                <p class="mx-auto mt-3 max-w-2xl leading-7 text-[#59615c]">Saat pengunjung mengisi nama, email, perusahaan, dan telepon di chat MIRA, admin akan mendapat notifikasi Pesan Masuk.</p>
+                                <p class="mx-auto mt-3 max-w-2xl leading-7 text-[#4b5565]">Saat pengunjung mengisi nama, email, perusahaan, dan telepon di chat MIRA, admin akan mendapat notifikasi Pesan Masuk.</p>
                             </div>
                         @endforelse
                     </div>

@@ -21,6 +21,11 @@ class AdminServiceOfferingController extends Controller
         return view('admin.services', compact('services'));
     }
 
+    public function create(): View
+    {
+        return view('admin.services-create');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatedData($request);

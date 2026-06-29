@@ -6,14 +6,14 @@
     <title>Edit Layanan - Mitra Reka</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#eef2ef] text-[#1b1d1c] antialiased">
+<body class="bg-[#f6f8fb] text-[#111827] antialiased">
     @php($unreadMessagesCount = \App\Models\ContactMessage::query()->whereNull('read_at')->count())
 
     <div class="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
-        <aside class="border-b border-black/10 bg-[#132120] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
+        <aside class="border-b border-black/10 bg-[#07113d] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
             <div class="flex items-center justify-between px-5 py-5 lg:block">
                 <a href="/admin" class="flex items-center gap-3">
-                    <span class="grid size-10 place-items-center rounded bg-[#d6eadf] text-sm font-black text-[#0f3d3e]">MR</span>
+                    <span class="grid size-10 place-items-center rounded bg-[#e6f3fb] text-sm font-black text-[#0c62a2]">MR</span>
                     <span>
                         <span class="block text-sm font-bold uppercase tracking-wide">Mitra Reka</span>
                         <span class="block text-xs text-white/60">Admin Panel</span>
@@ -33,7 +33,7 @@
                 <a href="/admin/pesan-masuk" class="flex items-center justify-between rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">
                     <span>Pesan Masuk</span>
                     @if ($unreadMessagesCount > 0)
-                        <span class="rounded-full bg-[#f39a1e] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadMessagesCount }}</span>
+                        <span class="rounded-full bg-[#1599d3] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadMessagesCount }}</span>
                     @endif
                 </a>
                 <a href="/admin/pengaturan" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Pengaturan</a>
@@ -48,7 +48,7 @@
             <header class="border-b border-black/10 bg-white">
                 <div class="flex flex-col justify-between gap-4 px-5 py-5 md:flex-row md:items-center lg:px-8">
                     <div>
-                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0f3d3e]">Website</p>
+                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0c62a2]">Website</p>
                         <h1 class="mt-1 text-3xl font-black">Edit Layanan</h1>
                     </div>
                     @include('admin.partials.top-actions', ['unreadMessagesCount' => $unreadMessagesCount])
@@ -67,7 +67,7 @@
                 <section class="rounded border border-black/10 bg-white">
                     <div class="border-b border-black/10 p-5">
                         <h2 class="text-xl font-black">{{ $service->title }}</h2>
-                        <p class="mt-1 text-sm text-[#59615c]">Perubahan layanan live akan langsung muncul di halaman publik.</p>
+                        <p class="mt-1 text-sm text-[#4b5565]">Perubahan layanan live akan langsung muncul di halaman publik.</p>
                     </div>
                     <form action="/admin/layanan/{{ $service->id }}" method="POST" enctype="multipart/form-data" class="grid gap-4 p-5 lg:grid-cols-2">
                         @csrf
@@ -103,7 +103,7 @@
                                 <img src="{{ $service->imageUrl() }}" alt="{{ $service->title }}" class="max-h-64 w-full rounded border border-black/10 object-cover">
                             @endif
                             <input type="file" name="image" accept="image/*" class="rounded border border-black/15 px-4 py-3">
-                            <p class="text-xs font-semibold text-[#59615c]">Kosongkan jika tidak ingin mengganti gambar.</p>
+                            <p class="text-xs font-semibold text-[#4b5565]">Kosongkan jika tidak ingin mengganti gambar.</p>
                             @error('image') <span class="text-xs font-bold text-red-600">{{ $message }}</span> @enderror
                         </div>
                         <label class="grid gap-2">
@@ -115,7 +115,7 @@
                             Tampilkan di website
                         </label>
                         <div class="flex gap-3 lg:col-span-2">
-                            <button class="rounded bg-[#132120] px-5 py-3 text-sm font-bold text-white">Simpan Perubahan</button>
+                            <button class="rounded bg-[#07113d] px-5 py-3 text-sm font-bold text-white">Simpan Perubahan</button>
                             <a href="/admin/layanan" class="rounded border border-black/15 px-5 py-3 text-sm font-bold">Batal</a>
                         </div>
                     </form>

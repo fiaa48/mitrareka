@@ -23,6 +23,27 @@ document.querySelectorAll('[data-admin-theme-toggle]').forEach((button) => {
     });
 });
 
+document.querySelectorAll('[data-mobile-nav-toggle]').forEach((button) => {
+    const nav = document.querySelector('[data-mobile-nav]');
+
+    if (!nav) {
+        return;
+    }
+
+    const setOpen = (isOpen) => {
+        nav.classList.toggle('hidden', !isOpen);
+        button.setAttribute('aria-expanded', String(isOpen));
+    };
+
+    button.addEventListener('click', () => {
+        setOpen(nav.classList.contains('hidden'));
+    });
+
+    nav.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+});
+
 const revealElements = document.querySelectorAll('.reveal');
 
 if ('IntersectionObserver' in window) {

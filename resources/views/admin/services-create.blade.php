@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Layanan - Mitra Reka</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-[#f6f8fb] text-[#111827] antialiased">
+    @php($unreadMessagesCount = \App\Models\ContactMessage::query()->whereNull('read_at')->count())
+
+    <div class="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
+        <aside class="border-b border-black/10 bg-[#07113d] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
+            <div class="flex items-center justify-between px-5 py-5 lg:block">
+                <a href="/admin" class="flex items-center gap-3">
+                    <span class="grid size-10 place-items-center rounded bg-[#e6f3fb] text-sm font-black text-[#0c62a2]">MR</span>
+                    <span>
+                        <span class="block text-sm font-bold uppercase tracking-wide">Mitra Reka</span>
+                        <span class="block text-xs text-white/60">Admin Panel</span>
+                    </span>
+                </a>
+                <div class="flex gap-2 lg:mt-8 lg:grid">
+                    <a href="/" class="rounded border border-white/20 px-3 py-2 text-xs font-semibold text-white/80">Lihat Website</a>
+                </div>
+            </div>
+            <nav class="grid gap-1 px-3 pb-4 text-sm font-medium text-white/70 lg:px-4">
+                <a href="/admin" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Dashboard</a>
+                <a href="#" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Halaman Website</a>
+                <a href="/admin/layanan" class="rounded bg-white/10 px-3 py-3 text-white transition hover:bg-white/10">Layanan</a>
+                <a href="/admin/portfolio" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Portfolio</a>
+                <a href="/admin/karyawan" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Karyawan</a>
+                <a href="/admin/absensi" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Absensi Karyawan</a>
+                <a href="/admin/pesan-masuk" class="flex items-center justify-between rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">
+                    <span>Pesan Masuk</span>
+                    @if ($unreadMessagesCount > 0)
+                        <span class="rounded-full bg-[#1599d3] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadMessagesCount }}</span>
+                    @endif
+                </a>
+                <a href="/admin/pengaturan" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Pengaturan</a>
+                <form action="/admin/logout" method="POST">
+                    @csrf
+                    <button class="w-full rounded px-3 py-3 text-left transition hover:bg-white/10 hover:text-white">Logout</button>
+                </form>
+            </nav>
+        </aside>
+
+        <main>
+            <header class="border-b border-black/10 bg-white">
+                <div class="flex flex-col justify-between gap-4 px-5 py-5 md:flex-row md:items-center lg:px-8">
+                    <div>
+                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0c62a2]">Website</p>
+                        <h1 class="mt-1 text-3xl font-black">Tambah Layanan</h1>
+                    </div>
+                    @include('admin.partials.top-actions', ['unreadMessagesCount' => $unreadMessagesCount])
+                </div>
+            </header>
+
+            <div class="grid gap-6 px-5 py-6 lg:px-8">
+                <a href="/admin/layanan" class="w-fit rounded border border-black/15 px-4 py-2 text-sm font-bold">Kembali ke Layanan</a>
+
+                @if ($errors->any())
+                    <div class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                        Data belum tersimpan. Cek lagi field wajib dan format gambar.
+                    </div>
+                @endif
+
+                <section class="rounded border border-black/10 bg-white">
+                    <div class="border-b border-black/10 p-5">
+                        <h2 class="text-xl font-black">Tambah Layanan</h2>
+                        <p class="mt-1 text-sm text-[#4b5565]">Layanan yang dipublish otomatis tampil di halaman publik Layanan.</p>
+                    </div>
+                    <form action="/admin/layanan" method="POST" enctype="multipart/form-data" class="grid gap-4 p-5 lg:grid-cols-2">
+                        @csrf
+                        <label class="grid gap-2">
+                            <span class="text-sm font-bold">Jenis layanan</span>
+                            <select name="type" required class="rounded border border-black/15 px-4 py-3">
+                                <option value="construction" @selected(old('type') === 'construction')>Konstruksi</option>
+                                <option value="non_construction" @selected(old('type') === 'non_construction')>Non-Konstruksi</option>
+                            </select>
+                        </label>
+                        <label class="grid gap-2">
+                            <span class="text-sm font-bold">Kode</span>
+                            <input name="code" value="{{ old('code') }}" class="rounded border border-black/15 px-4 py-3" placeholder="Contoh: RK001">
+                        </label>
+                        <label class="grid gap-2 lg:col-span-2">
+                            <span class="text-sm font-bold">Nama layanan</span>
+                            <input name="title" value="{{ old('title') }}" required class="rounded border border-black/15 px-4 py-3" placeholder="Contoh: Jasa Rekayasa Transportasi">
+                            @error('title') <span class="text-xs font-bold text-red-600">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="grid gap-2 lg:col-span-2">
+                            <span class="text-sm font-bold">Ringkasan</span>
+                            <textarea name="summary" required rows="3" class="rounded border border-black/15 px-4 py-3" placeholder="Deskripsi singkat layanan.">{{ old('summary') }}</textarea>
+                            @error('summary') <span class="text-xs font-bold text-red-600">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="grid gap-2 lg:col-span-2">
+                            <span class="text-sm font-bold">Detail poin layanan</span>
+                            <textarea name="items" rows="5" class="rounded border border-black/15 px-4 py-3" placeholder="Tulis satu poin per baris.">{{ old('items') }}</textarea>
+                        </label>
+                        <label class="grid gap-2">
+                            <span class="text-sm font-bold">Gambar</span>
+                            <input type="file" name="image" accept="image/*" class="rounded border border-black/15 px-4 py-3">
+                            @error('image') <span class="text-xs font-bold text-red-600">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="grid gap-2">
+                            <span class="text-sm font-bold">Urutan</span>
+                            <input type="number" name="sort_order" value="{{ old('sort_order', 0) }}" min="0" class="rounded border border-black/15 px-4 py-3">
+                        </label>
+                        <label class="flex items-center gap-2 text-sm font-bold lg:col-span-2">
+                            <input type="checkbox" name="is_published" value="1" checked class="size-4">
+                            Tampilkan di website
+                        </label>
+                        <div class="flex gap-3 lg:col-span-2">
+                            <button class="rounded bg-[#07113d] px-5 py-3 text-sm font-bold text-white">Simpan</button>
+                            <a href="/admin/layanan" class="rounded border border-black/15 px-5 py-3 text-sm font-bold">Batal</a>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

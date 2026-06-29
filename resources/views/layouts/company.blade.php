@@ -19,6 +19,7 @@
             ['label' => 'Layanan', 'route' => 'services'],
             ['label' => 'Legalitas', 'route' => 'legalities'],
             ['label' => 'Portofolio', 'route' => 'portfolio'],
+            ['label' => 'Berita', 'route' => 'news.index'],
             ['label' => 'Kontak', 'route' => 'contact'],
         ];
     @endphp
@@ -26,12 +27,12 @@
     <header class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#07113d]/78 text-white backdrop-blur-xl">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 lg:px-6">
             <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
-                    <img src="{{ asset('images/mireka/logo.png') }}" alt="{{ config('mireka.company.name') }}" class="h-9 w-9 object-contain">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-white/20">
+                    <img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="{{ config('mireka.company.name') }}" class="h-9 w-9 object-contain">
                 </span>
-                <span class="hidden leading-tight sm:block">
-                    <span class="block text-base font-black tracking-wide">{{ config('mireka.company.short_name') }}</span>
-                    <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-white/58">Infrastructure Consultant</span>
+                <span class="hidden leading-[0.95] sm:block">
+                    <span class="block text-sm font-black uppercase tracking-wide lg:text-base">PT MITRA REKA</span>
+                    <span class="block text-sm font-black uppercase tracking-wide lg:text-base">INFRASTRUKTUR</span>
                 </span>
             </a>
             <nav class="hidden items-center gap-8 text-sm font-black text-white/76 lg:flex">
@@ -40,9 +41,24 @@
                 @endforeach
             </nav>
             <div class="flex items-center gap-2">
-                <a href="/absensi" class="hidden rounded-full border border-white/20 px-4 py-2 text-xs font-black text-white transition hover:bg-white hover:text-[#07113d] sm:inline-flex">Absensi</a>
-                <a href="/admin/login" class="rounded-full bg-[#1599d3] px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-black/10 transition hover:bg-white hover:text-[#07113d]">Masuk Admin</a>
+                <button type="button" data-mobile-nav-toggle class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white hover:text-[#07113d] lg:hidden" aria-label="Buka menu navigasi" aria-expanded="false">
+                    <span class="grid gap-1.5">
+                        <span class="block h-0.5 w-5 rounded-full bg-current"></span>
+                        <span class="block h-0.5 w-5 rounded-full bg-current"></span>
+                        <span class="block h-0.5 w-5 rounded-full bg-current"></span>
+                    </span>
+                </button>
+                <a href="/absensi" class="hidden rounded-full border border-white/20 px-4 py-2 text-xs font-black text-white transition hover:bg-white hover:text-[#07113d] lg:inline-flex">Absensi</a>
+                <a href="/admin/login" class="rounded-full bg-[#1599d3] px-4 py-2 text-xs font-black text-white shadow-lg shadow-black/10 transition hover:bg-white hover:text-[#07113d] sm:px-5 sm:py-2.5">Masuk Admin</a>
             </div>
+        </div>
+        <div data-mobile-nav class="hidden border-t border-white/10 bg-[#07113d]/96 px-4 pb-5 pt-2 shadow-2xl lg:hidden">
+            <nav class="mx-auto grid max-w-7xl gap-1 text-sm font-black text-white/78">
+                @foreach ($navigation as $item)
+                    <a href="{{ route($item['route']) }}" class="rounded px-3 py-3 {{ request()->routeIs($item['route']) ? 'bg-white/10 text-white' : 'hover:bg-white/10 hover:text-white' }} transition">{{ $item['label'] }}</a>
+                @endforeach
+                <a href="/absensi" class="rounded px-3 py-3 hover:bg-white/10 hover:text-white">Absensi Karyawan</a>
+            </nav>
         </div>
     </header>
 
@@ -50,23 +66,31 @@
         @yield('content')
     </main>
 
-    <footer class="bg-[#030712] px-4 py-9 text-sm text-white/60 lg:px-6">
+    <footer class="border-t border-[#1599d3]/45 bg-white px-4 py-9 text-sm text-[#111827]/70 lg:px-6">
         <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-                <img src="{{ asset('images/mireka/logo.png') }}" alt="{{ config('mireka.company.name') }}" class="h-11 w-64 object-contain object-left">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/10">
+                        <img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="{{ config('mireka.company.name') }}" class="h-10 w-10 object-contain">
+                    </span>
+                    <span class="text-base font-black uppercase leading-tight text-[#111827]">
+                        <span class="block">PT MITRA REKA</span>
+                        <span class="block">INFRASTRUKTUR</span>
+                    </span>
+                </div>
                 <p class="mt-5 max-w-2xl leading-7">{{ config('mireka.company.description') }}</p>
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <p class="font-black uppercase tracking-[0.18em] text-[#f39a1e]">Navigasi</p>
+                    <p class="font-black uppercase tracking-[0.18em] text-[#07113d]">Navigasi</p>
                     <div class="mt-4 grid gap-2">
                         @foreach ($navigation as $item)
-                            <a href="{{ route($item['route']) }}" class="font-semibold text-white transition hover:text-[#f39a1e]">{{ $item['label'] }}</a>
+                            <a href="{{ route($item['route']) }}" class="font-semibold text-[#111827] transition hover:text-[#1599d3]">{{ $item['label'] }}</a>
                         @endforeach
                     </div>
                 </div>
                 <div>
-                    <p class="font-black uppercase tracking-[0.18em] text-[#f39a1e]">Kontak</p>
+                    <p class="font-black uppercase tracking-[0.18em] text-[#07113d]">Kontak</p>
                     <div class="mt-4 grid gap-2 leading-7">
                         <span>{{ config('mireka.company.email') }}</span>
                         <span>{{ config('mireka.company.phone') }}</span>
@@ -75,7 +99,7 @@
                 </div>
             </div>
         </div>
-        <div class="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-4 border-t border-white/10 pt-6 md:flex-row md:items-center">
+        <div class="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-4 border-t border-[#1599d3]/35 pt-6 md:flex-row md:items-center">
             <p>&copy; {{ date('Y') }} {{ config('mireka.company.name') }}. All rights reserved.</p>
         </div>
     </footer>

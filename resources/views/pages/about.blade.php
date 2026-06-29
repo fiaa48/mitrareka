@@ -24,81 +24,209 @@
         </div>
     </section>
 
+    <section class="bg-[#f6f8fb]">
+        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:px-6">
+            <div class="reveal">
+                <p class="text-sm font-black uppercase tracking-[0.22em] text-[#1599d3]">Kebersamaan Tim</p>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Didukung tim yang solid dan saling menguatkan.</h2>
+                <p class="mt-5 max-w-2xl text-base font-medium leading-8 text-[#4b5565]">Kolaborasi internal menjadi bagian penting dalam menjaga kualitas layanan, kecepatan koordinasi, dan ketepatan hasil kerja di setiap proyek.</p>
+            </div>
+            <figure class="reveal overflow-hidden rounded-lg border border-[#1599d3]/20 bg-white p-2 shadow-xl shadow-[#07113d]/10" style="--delay: 80ms">
+                <img src="{{ asset('images/mireka/team-about.jpeg') }}" alt="Kebersamaan tim PT Mitra Reka Infrastruktur" class="aspect-[4/3] w-full rounded-md object-cover">
+            </figure>
+        </div>
+    </section>
+
     <section class="bg-[#edf2f7]">
         <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
+            @php
+                $management = collect(config('mireka.management'))
+                    ->values()
+                    ->map(function ($person, $index) {
+                        return array_merge($person, [
+                            'number' => str_pad($index + 1, 2, '0', STR_PAD_LEFT),
+                            'initial' => match ($index) {
+                                0 => 'SR',
+                                1 => 'GS',
+                                default => 'AH',
+                            },
+                            'tone' => match ($index) {
+                                0 => 'orange',
+                                1 => 'blue',
+                                default => 'teal',
+                            },
+                        ]);
+                    });
+                $leadManager = $management->first();
+                $otherManagers = $management->slice(1)->values();
+            @endphp
             <div class="mb-10 reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Pengurus Perusahaan</p>
                 <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Manajemen inti perusahaan.</h2>
             </div>
-            <div class="grid gap-5 md:grid-cols-3">
-                @foreach (config('mireka.management') as $index => $person)
-                    <article class="reveal bg-white p-7 shadow-sm ring-1 ring-black/5" style="--delay: {{ $index * 90 }}ms">
-                        <span class="text-sm font-black text-[#f39a1e]">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}.</span>
-                        <h3 class="mt-4 text-2xl font-black text-[#07113d]">{{ $person['name'] }}</h3>
-                        <p class="mt-3 font-bold text-[#4b5565]">{{ $person['role'] }}</p>
-                    </article>
-                @endforeach
+            <div class="management-chart reveal">
+                <article class="management-node management-node-lead" style="--tone: #f39a1e; --tone-soft: #fff4df;">
+                    <span class="management-avatar">
+                        <span>{{ $leadManager['initial'] }}</span>
+                    </span>
+                    <div class="management-copy">
+                        <span class="management-number">{{ $leadManager['number'] }}.</span>
+                        <h3>{{ $leadManager['name'] }}</h3>
+                        <p>{{ $leadManager['role'] }}</p>
+                    </div>
+                </article>
+
+                <div class="management-branch" aria-hidden="true">
+                    <span></span>
+                </div>
+
+                <div class="management-grid">
+                    @foreach ($otherManagers as $index => $person)
+                        <article class="management-node" style="--tone: {{ $person['tone'] === 'blue' ? '#1d5795' : '#25b8aa' }}; --tone-soft: {{ $person['tone'] === 'blue' ? '#e8f3ff' : '#e7fbf7' }};">
+                            <span class="management-avatar">
+                                <span>{{ $person['initial'] }}</span>
+                            </span>
+                            <div class="management-copy">
+                                <span class="management-number">{{ $person['number'] }}.</span>
+                                <h3>{{ $person['name'] }}</h3>
+                                <p>{{ $person['role'] }}</p>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
 
     <section class="bg-white">
         <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
-            <div class="mb-12 max-w-3xl reveal">
+            <div class="mb-12 max-w-4xl reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Struktur Organisasi</p>
-                <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Pembagian fungsi untuk pekerjaan teknis, administrasi, pemasaran, dan dukungan ahli.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-4xl">Struktur pengurus dan pembagian fungsi perusahaan.</h2>
+                <p class="mt-4 max-w-3xl text-base font-medium leading-8 text-[#4b5565]">Alur organisasi ditata dari pengawasan, kepemimpinan, operasional, hingga divisi pendukung agar setiap fungsi terlihat jelas.</p>
             </div>
-            <div class="org-scroll reveal">
-                <div class="org-diagram">
-                    <div class="org-title">Struktur Organisasi</div>
+            <div class="org-chart reveal">
+                <div class="org-chart-scroll">
+                    <div class="org-top-stack">
+                        <article class="org-node" style="--tone: #f39a1e; --tone-soft: #fff4df;">
+                            <span class="org-avatar"><span>DK</span></span>
+                            <span class="org-node-copy">
+                                <span class="org-node-title">Dewan Komisaris</span>
+                                <span class="org-node-label">Pengawasan</span>
+                            </span>
+                        </article>
+                        <span class="org-line-vertical" aria-hidden="true"></span>
+                        <article class="org-node" style="--tone: #1d5795; --tone-soft: #e8f3ff;">
+                            <span class="org-avatar"><span>DU</span></span>
+                            <span class="org-node-copy">
+                                <span class="org-node-title">Direktur Utama</span>
+                                <span class="org-node-label">Kepemimpinan</span>
+                            </span>
+                        </article>
+                        <span class="org-line-vertical" aria-hidden="true"></span>
+                        <article class="org-node org-node-wide" style="--tone: #25b8aa; --tone-soft: #e7fbf7;">
+                            <span class="org-avatar"><span>DO</span></span>
+                            <span class="org-node-copy">
+                                <span class="org-node-title">Direktur Operasional dan Teknis</span>
+                                <span class="org-node-label">Operasional</span>
+                            </span>
+                        </article>
+                    </div>
 
-                    <div class="org-box org-shadow" style="--x: 50%; --y: 95px; --w: 190px; --h: 42px;">Dewan Komisaris</div>
-                    <div class="org-box" style="--x: 50%; --y: 150px; --w: 190px; --h: 42px;">Direktur Utama</div>
-                    <div class="org-box" style="--x: 50%; --y: 220px; --w: 220px; --h: 52px;">Direktur Operasional<br>dan Teknis</div>
+                    <div class="org-main-branch" aria-hidden="true">
+                        <span></span>
+                    </div>
 
-                    <div class="org-box" style="--x: 15%; --y: 220px; --w: 155px; --h: 52px;">Divisi<br>Pengembangan</div>
-                    <div class="org-box" style="--x: 85%; --y: 220px; --w: 165px; --h: 52px;">Divisi Umum</div>
-                    <div class="org-box org-small" style="--x: 15%; --y: 315px; --w: 135px; --h: 70px;">Divisi<br>Pemasaran,<br>Pembina Relasi<br>dan Promosi</div>
-                    <div class="org-box org-small" style="--x: 79%; --y: 330px; --w: 130px; --h: 56px;">Divisi<br>Administrasi dan<br>Personalia</div>
-                    <div class="org-box org-small" style="--x: 91%; --y: 330px; --w: 130px; --h: 56px;">Divisi<br>Keuangan dan<br>Perlengkapan</div>
+                    <div class="org-branch-grid">
+                        <section class="org-branch">
+                            <article class="org-node org-node-branch" style="--tone: #f39a1e; --tone-soft: #fff4df;">
+                                <span class="org-avatar"><span>PG</span></span>
+                                <span class="org-node-copy">
+                                    <span class="org-node-title">Divisi Pengembangan</span>
+                                    <span class="org-node-label">Koordinasi fungsi</span>
+                                </span>
+                            </article>
+                            <span class="org-line-vertical org-line-small" aria-hidden="true"></span>
+                            <div class="org-child-grid">
+                                <article class="org-node org-node-child" style="--tone: #f39a1e; --tone-soft: #fff4df;">
+                                    <span class="org-avatar"><span>PR</span></span>
+                                    <span class="org-node-copy"><span class="org-node-title">Divisi Pemasaran, Pembina Relasi dan Promosi</span></span>
+                                </article>
+                                <article class="org-node org-node-child" style="--tone: #f39a1e; --tone-soft: #fff4df;">
+                                    <span class="org-avatar"><span>ST</span></span>
+                                    <span class="org-node-copy"><span class="org-node-title">Staff</span></span>
+                                </article>
+                            </div>
+                        </section>
 
-                    <div class="org-box org-small" style="--x: 28%; --y: 405px; --w: 125px; --h: 62px;">Divisi<br>Sipil</div>
-                    <div class="org-box org-small" style="--x: 40%; --y: 405px; --w: 135px; --h: 62px;">Divisi<br>Tata Ruang</div>
-                    <div class="org-box org-small" style="--x: 52%; --y: 405px; --w: 145px; --h: 62px;">Divisi<br>Arsitektur dan<br>Landscaping</div>
-                    <div class="org-box org-small" style="--x: 64%; --y: 405px; --w: 125px; --h: 62px;">Divisi<br>Lingkungan</div>
-                    <div class="org-box org-small" style="--x: 76%; --y: 405px; --w: 125px; --h: 62px;">Divisi<br>Manajemen</div>
+                        <section class="org-branch">
+                            <article class="org-node org-node-branch" style="--tone: #1d5795; --tone-soft: #e8f3ff;">
+                                <span class="org-avatar"><span>TX</span></span>
+                                <span class="org-node-copy">
+                                    <span class="org-node-title">Divisi Teknis</span>
+                                    <span class="org-node-label">Tenaga ahli</span>
+                                </span>
+                            </article>
+                            <span class="org-line-vertical org-line-small" aria-hidden="true"></span>
+                            <div class="org-child-grid org-child-grid-technical">
+                                @foreach ([
+                                    ['title' => 'Divisi Sipil', 'initial' => 'SP'],
+                                    ['title' => 'Divisi Tata Ruang', 'initial' => 'TR'],
+                                    ['title' => 'Divisi Arsitektur dan Landscaping', 'initial' => 'AL'],
+                                    ['title' => 'Divisi Lingkungan', 'initial' => 'LG'],
+                                    ['title' => 'Divisi Manajemen', 'initial' => 'MJ'],
+                                ] as $item)
+                                    <article class="org-node org-node-child" style="--tone: #1d5795; --tone-soft: #e8f3ff;">
+                                        <span class="org-avatar"><span>{{ $item['initial'] }}</span></span>
+                                        <span class="org-node-copy"><span class="org-node-title">{{ $item['title'] }}</span></span>
+                                    </article>
+                                @endforeach
+                            </div>
+                        </section>
 
-                    <div class="org-box org-staff" style="--x: 15%; --y: 505px; --w: 125px; --h: 36px;">Staff</div>
-                    <div class="org-box org-wide" style="--x: 50%; --y: 505px; --w: 550px; --h: 38px;">Tenaga Ahli</div>
-                    <div class="org-box org-staff" style="--x: 85%; --y: 505px; --w: 125px; --h: 36px;">Staff</div>
-                    <div class="org-box org-bottom" style="--x: 50%; --y: 570px; --w: 900px; --h: 42px;">Tenaga Pendukung</div>
+                        <section class="org-branch">
+                            <article class="org-node org-node-branch" style="--tone: #25b8aa; --tone-soft: #e7fbf7;">
+                                <span class="org-avatar"><span>UM</span></span>
+                                <span class="org-node-copy">
+                                    <span class="org-node-title">Divisi Umum</span>
+                                    <span class="org-node-label">Koordinasi fungsi</span>
+                                </span>
+                            </article>
+                            <span class="org-line-vertical org-line-small" aria-hidden="true"></span>
+                            <div class="org-child-grid">
+                                <article class="org-node org-node-child" style="--tone: #25b8aa; --tone-soft: #e7fbf7;">
+                                    <span class="org-avatar"><span>AP</span></span>
+                                    <span class="org-node-copy"><span class="org-node-title">Divisi Administrasi dan Personalia</span></span>
+                                </article>
+                                <article class="org-node org-node-child" style="--tone: #25b8aa; --tone-soft: #e7fbf7;">
+                                    <span class="org-avatar"><span>KP</span></span>
+                                    <span class="org-node-copy"><span class="org-node-title">Divisi Keuangan dan Perlengkapan</span></span>
+                                </article>
+                                <article class="org-node org-node-child" style="--tone: #25b8aa; --tone-soft: #e7fbf7;">
+                                    <span class="org-avatar"><span>ST</span></span>
+                                    <span class="org-node-copy"><span class="org-node-title">Staff</span></span>
+                                </article>
+                            </div>
+                        </section>
+                    </div>
 
-                    <span class="org-line v" style="--x: 50%; --y: 137px; --h: 13px;"></span>
-                    <span class="org-line v" style="--x: 50%; --y: 192px; --h: 28px;"></span>
-                    <span class="org-line h" style="--x: 50%; --y: 205px; --w: 780px;"></span>
-                    <span class="org-line v" style="--x: 15%; --y: 205px; --h: 15px;"></span>
-                    <span class="org-line v" style="--x: 85%; --y: 205px; --h: 15px;"></span>
-                    <span class="org-line dashed" style="--x: 50%; --y: 246px; --w: 700px;"></span>
-                    <span class="org-line v" style="--x: 15%; --y: 272px; --h: 43px;"></span>
-                    <span class="org-line v" style="--x: 85%; --y: 272px; --h: 58px;"></span>
-                    <span class="org-line h" style="--x: 85%; --y: 300px; --w: 125px;"></span>
-                    <span class="org-line v" style="--x: 79%; --y: 300px; --h: 30px;"></span>
-                    <span class="org-line v" style="--x: 91%; --y: 300px; --h: 30px;"></span>
-
-                    <span class="org-line v" style="--x: 50%; --y: 272px; --h: 108px;"></span>
-                    <span class="org-line h" style="--x: 52%; --y: 380px; --w: 520px;"></span>
-                    <span class="org-line v" style="--x: 28%; --y: 380px; --h: 25px;"></span>
-                    <span class="org-line v" style="--x: 40%; --y: 380px; --h: 25px;"></span>
-                    <span class="org-line v" style="--x: 52%; --y: 380px; --h: 25px;"></span>
-                    <span class="org-line v" style="--x: 64%; --y: 380px; --h: 25px;"></span>
-                    <span class="org-line v" style="--x: 76%; --y: 380px; --h: 25px;"></span>
-
-                    <span class="org-line v" style="--x: 15%; --y: 385px; --h: 120px;"></span>
-                    <span class="org-line v" style="--x: 85%; --y: 386px; --h: 119px;"></span>
-                    <span class="org-line v" style="--x: 50%; --y: 467px; --h: 38px;"></span>
-                    <span class="org-line v" style="--x: 50%; --y: 543px; --h: 27px;"></span>
-                    <span class="org-line v" style="--x: 15%; --y: 541px; --h: 29px;"></span>
-                    <span class="org-line v" style="--x: 85%; --y: 541px; --h: 29px;"></span>
+                    <div class="org-support">
+                        <article class="org-node org-node-support" style="--tone: #1d5795; --tone-soft: #e8f3ff;">
+                            <span class="org-avatar"><span>TA</span></span>
+                            <span class="org-node-copy">
+                                <span class="org-node-title">Tenaga Ahli</span>
+                                <span class="org-node-label">Dukungan teknis lintas bidang</span>
+                            </span>
+                        </article>
+                        <span class="org-line-vertical org-line-small" aria-hidden="true"></span>
+                        <article class="org-node org-node-support" style="--tone: #07113d; --tone-soft: #edf2f7;">
+                            <span class="org-avatar"><span>TP</span></span>
+                            <span class="org-node-copy">
+                                <span class="org-node-title">Tenaga Pendukung</span>
+                                <span class="org-node-label">Dukungan lintas divisi</span>
+                            </span>
+                        </article>
+                    </div>
                 </div>
             </div>
         </div>

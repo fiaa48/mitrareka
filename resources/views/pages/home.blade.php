@@ -4,6 +4,44 @@
     @php
         $stats = config('mireka.stats');
         $imageSrc = fn ($path) => str_starts_with($path, 'http') ? $path : asset('images/mireka/' . $path);
+        $company = config('mireka.company');
+        $legalities = config('mireka.legalities');
+        $profileHighlights = [
+            [
+                'title' => 'Perusahaan Konsultan Mandiri',
+                'body' => 'PT Mitra Reka Infrastruktur merupakan perusahaan konsultan yang berdiri pada tahun ' . $company['established'] . ' di Bandung. Perusahaan ini hadir untuk memberikan layanan konsultansi teknik dan manajemen bagi kebutuhan pembangunan infrastruktur, perencanaan wilayah, kajian teknis, survey, dokumen lingkungan, serta pengawasan pekerjaan.',
+            ],
+            [
+                'title' => 'Fokus Pada Kebutuhan Proyek',
+                'body' => 'Dalam setiap pekerjaan, Mitra Reka menempatkan ketelitian, kecepatan, dan keterukuran sebagai dasar kerja. Layanan perusahaan ditujukan untuk membantu klien menyusun kajian, membaca kondisi lapangan, menyiapkan dokumen teknis, serta mengambil keputusan yang lebih tepat dalam proses perencanaan maupun pelaksanaan proyek.',
+            ],
+            [
+                'title' => 'Dukungan Tenaga Ahli',
+                'body' => 'Perusahaan didukung oleh tenaga ahli lintas bidang seperti sipil, tata ruang, arsitektur, lingkungan, survey, dan manajemen. Kombinasi kemampuan teknis dan administrasi ini membantu pekerjaan diselesaikan secara profesional, berdaya guna, dan dapat dipertanggungjawabkan.',
+            ],
+        ];
+        $companyNarrative = [
+            'PT Mitra Reka Infrastruktur adalah perusahaan konsultan teknik dan manajemen yang berlokasi di Kota Bandung, Jawa Barat. Sejak berdiri pada tahun ' . $company['established'] . ', perusahaan berkomitmen menjadi mitra profesional bagi pemerintah, BUMN, swasta, maupun pengembang dalam menyiapkan pekerjaan infrastruktur yang membutuhkan ketelitian teknis dan administrasi yang tertata.',
+            'Mitra Reka bergerak pada layanan perencanaan umum, studi kelayakan, perencanaan teknik, dokumen lingkungan, pengawasan teknik, penelitian, survey, serta pengembangan wilayah. Lingkup tersebut dirancang untuk membantu klien sejak tahap awal identifikasi kebutuhan, penyusunan kajian, perencanaan, sampai pendampingan teknis pada proses pelaksanaan.',
+            'Dengan dukungan tenaga ahli berpengalaman dan sistem kerja yang profesional, PT Mitra Reka Infrastruktur berupaya menghasilkan keluaran pekerjaan yang jelas, terukur, dan siap digunakan untuk kebutuhan koordinasi, tender, perizinan, pengawasan, maupun pengambilan keputusan proyek.',
+        ];
+        $coreScopes = [
+            'Perencanaan umum dan studi kelayakan',
+            'Perencanaan teknik, DED, spesifikasi, dan RAB',
+            'Survey teknis, pemetaan, GIS, dan hidrografi',
+            'Dokumen lingkungan dan pengawasan teknik',
+            'Tata ruang, pengembangan wilayah, dan perkotaan',
+            'Konsultansi manajemen dan bantuan teknis',
+        ];
+        $companyFacts = [
+            ['label' => 'Bentuk dan Nama Perusahaan', 'value' => $company['name']],
+            ['label' => 'Domisili Perusahaan', 'value' => $company['address']],
+            ['label' => 'Akta Pendirian', 'value' => 'No. 18, Notaris Susyana Herlawati, SH, M.Kn'],
+            ['label' => 'Pengesahan Kemenkumham', 'value' => 'AHU-0011128.AH.01.01 Tahun 2024'],
+            ['label' => 'Nomor Pokok Wajib Pajak', 'value' => $company['npwp']],
+            ['label' => 'Izin Usaha / NIB', 'value' => $company['nib']],
+            ['label' => 'Organisasi / Asosiasi', 'value' => 'INKINDO 17744/P/1304.JB dan KADIN 20112-2026270629'],
+        ];
         $heroSlides = [
             [
                 'image' => 'https://images.pexels.com/photos/12164194/pexels-photo-12164194.jpeg?auto=compress&cs=tinysrgb&w=2200',
@@ -33,10 +71,15 @@
             ['number' => '03', 'title' => 'Dokumen Siap Pakai', 'body' => 'Output disusun agar jelas untuk tender, perizinan, pengawasan, dan keputusan proyek.'],
         ];
         $clients = ['INKINDO', 'KADIN', 'LPJK', 'LSBU', 'Pemerintah Daerah', 'BUMN', 'Swasta Nasional', 'Kawasan Industri'];
-        $news = [
+        $fallbackNews = [
             ['tag' => 'Insight', 'title' => 'Studi kelayakan sebagai fondasi keputusan investasi infrastruktur', 'image' => 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=900'],
             ['tag' => 'Legalitas', 'title' => 'Mengapa kredensial konsultan penting dalam proses tender', 'image' => 'https://images.pexels.com/photos/8297478/pexels-photo-8297478.jpeg?auto=compress&cs=tinysrgb&w=900'],
             ['tag' => 'Survey', 'title' => 'Survey teknis membantu mengurangi risiko desain dan pelaksanaan', 'image' => 'https://images.pexels.com/photos/5584052/pexels-photo-5584052.jpeg?auto=compress&cs=tinysrgb&w=900'],
+        ];
+        $testimonials = [
+            ['name' => 'Tim Pengadaan Pemerintah Daerah', 'role' => 'Klien sektor publik', 'quote' => 'Dokumen teknis disusun rapi, mudah ditinjau, dan membantu proses koordinasi pekerjaan.'],
+            ['name' => 'Mitra Kawasan Industri', 'role' => 'Klien swasta nasional', 'quote' => 'Pendekatan survey dan rekomendasi teknisnya membantu kami membaca kebutuhan lapangan lebih cepat.'],
+            ['name' => 'Koordinator Proyek Infrastruktur', 'role' => 'Partner proyek', 'quote' => 'Komunikasi tim responsif dan output pekerjaan cukup jelas untuk kebutuhan administrasi dan tender.'],
         ];
     @endphp
 
@@ -83,14 +126,18 @@
         <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:px-6">
             <div class="reveal">
                 <p class="text-sm font-black uppercase tracking-[0.24em] text-[#0c62a2]">Tentang Kami</p>
-                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Konsultan mandiri untuk proyek infrastruktur yang membutuhkan ketelitian.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Mengenal PT Mitra Reka Infrastruktur.</h2>
             </div>
             <div class="reveal grid gap-6">
-                <p class="text-lg leading-9 text-[#3f4b63]">{{ config('mireka.company.description') }}</p>
+                <div class="grid gap-5">
+                    @foreach ($companyNarrative as $paragraph)
+                        <p class="text-lg leading-9 text-[#3f4b63]">{{ $paragraph }}</p>
+                    @endforeach
+                </div>
                 <div class="grid gap-3 sm:grid-cols-3">
                     <div class="rounded-lg bg-[#f1f6fb] p-5">
-                        <span class="block text-xs font-black uppercase tracking-[0.18em] text-[#0c62a2]">NIB</span>
-                        <strong class="mt-2 block text-xl text-[#07113d]">{{ config('mireka.company.nib') }}</strong>
+                        <span class="block text-xs font-black uppercase tracking-[0.18em] text-[#0c62a2]">Berdiri</span>
+                        <strong class="mt-2 block text-xl text-[#07113d]">{{ $company['established'] }}</strong>
                     </div>
                     <div class="rounded-lg bg-[#f1f6fb] p-5">
                         <span class="block text-xs font-black uppercase tracking-[0.18em] text-[#0c62a2]">Domisili</span>
@@ -101,6 +148,63 @@
                         <strong class="mt-2 block text-xl text-[#07113d]">INKINDO & KADIN</strong>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+     {{--  <section class="bg-[#f4f7fb]">
+        <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
+            <div class="reveal mb-10 max-w-4xl">
+                <p class="text-sm font-black uppercase tracking-[0.24em] text-[#0c62a2]">Company Profile</p>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Profil perusahaan dalam ringkasan yang mudah dipahami.</h2>
+                <p class="mt-5 max-w-3xl text-base font-semibold leading-8 text-[#4b5565]">Bagian ini menjelaskan posisi Mitra Reka sebagai konsultan, tujuan layanan, dan dukungan tenaga ahli yang menjadi dasar pekerjaan perusahaan.</p>
+            </div>  --}}
+
+            {{--  <div class="grid gap-5 lg:grid-cols-3">
+                @foreach ($profileHighlights as $index => $item)
+                    <article class="reveal rounded-lg bg-white p-7 shadow-sm ring-1 ring-black/5" style="--delay: {{ $index * 80 }}ms">
+                        <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#0c62a2] text-sm font-black text-white">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                        <h3 class="mt-5 text-2xl font-black text-[#07113d]">{{ $item['title'] }}</h3>
+                        <p class="mt-4 text-sm font-semibold leading-7 text-[#4b5565]">{{ $item['body'] }}</p>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>  --}}
+
+    <section class="bg-white">
+        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:px-6">
+            <div class="reveal">
+                <p class="text-sm font-black uppercase tracking-[0.24em] text-[#0c62a2]">Ruang Lingkup</p>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Layanan yang relevan untuk kebutuhan proyek dari awal sampai evaluasi.</h2>
+                <p class="mt-5 text-base font-semibold leading-8 text-[#4b5565]">Mitra Reka mendukung pekerjaan pemerintah, BUMN, swasta, kawasan, maupun pengembang yang membutuhkan kajian teknis, dokumen perencanaan, dan pendampingan profesional.</p>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                @foreach ($coreScopes as $index => $scope)
+                    <div class="reveal flex gap-4 rounded-lg border border-black/10 bg-[#f8fbff] p-5" style="--delay: {{ $index * 55 }}ms">
+                        <span class="mt-1 h-3 w-3 shrink-0 rounded-full bg-[#f39a1e]"></span>
+                        <p class="font-black leading-7 text-[#07113d]">{{ $scope }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-[#07113d] text-white">
+        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:px-6">
+            <div class="reveal">
+                <p class="text-sm font-black uppercase tracking-[0.24em] text-[#37b7ff]">Data Pokok Perusahaan</p>
+                <h2 class="mt-4 text-3xl font-black leading-tight sm:text-5xl">Informasi legal dan administrasi utama.</h2>
+                <p class="mt-5 max-w-xl leading-8 text-white/72">Data ini menjadi rujukan awal bagi klien untuk mengenali identitas, domisili, legalitas, dan asosiasi profesional PT Mitra Reka Infrastruktur.</p>
+                <a href="{{ route('legalities') }}" class="mt-7 inline-flex rounded bg-white px-5 py-3 text-sm font-black text-[#07113d] transition hover:bg-[#f39a1e]">Lihat Legalitas Lengkap</a>
+            </div>
+            <div class="reveal overflow-hidden rounded-lg border border-white/12 bg-white/[0.08]">
+                @foreach ($companyFacts as $index => $fact)
+                    <div class="grid gap-2 border-b border-white/10 p-5 last:border-b-0 md:grid-cols-[0.42fr_1fr]">
+                        <span class="text-xs font-black uppercase tracking-[0.16em] text-[#37b7ff]">{{ $fact['label'] }}</span>
+                        <strong class="text-sm leading-7 text-white">{{ $fact['value'] }}</strong>
+                    </div>
+                @endforeach
             </div>
         </div>
     </section>
@@ -182,22 +286,79 @@
 
     <section class="bg-white">
         <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
-            <div class="reveal mb-10 max-w-3xl">
-                <p class="text-sm font-black uppercase tracking-[0.24em] text-[#0c62a2]">News & Article</p>
-                <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Update dan insight terbaru.</h2>
+            <div class="reveal mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+                <div>
+                    <p class="text-sm font-black uppercase tracking-[0.24em] text-[#0c62a2]">Penilaian Klien</p>
+                    <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Kepercayaan dibangun dari kerja yang jelas.</h2>
+                </div>
+                <p class="max-w-xl leading-8 text-[#4b5565]">Masukan berikut menggambarkan nilai kerja yang ingin dijaga Mitra Reka dalam setiap pendampingan proyek.</p>
             </div>
-            <div class="grid gap-6 lg:grid-cols-3">
-                @foreach ($news as $index => $item)
-                    <article class="service-card reveal overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/10" style="--delay: {{ $index * 80 }}ms">
-                        <div class="aspect-video overflow-hidden">
-                            <img src="{{ $imageSrc($item['image']) }}" alt="{{ $item['title'] }}" class="h-full w-full object-cover">
+            <div class="grid gap-5 lg:grid-cols-3">
+                @foreach ($testimonials as $index => $testimonial)
+                    <article class="reveal rounded-lg border border-black/10 bg-[#f4f7fb] p-6 shadow-sm" style="--delay: {{ $index * 70 }}ms">
+                        <div class="flex gap-1 text-[#f39a1e]">
+                            @for ($star = 0; $star < 5; $star++)
+                                <span class="text-lg font-black">*</span>
+                            @endfor
                         </div>
-                        <div class="p-6">
-                            <span class="text-xs font-black uppercase tracking-[0.18em] text-[#0c62a2]">{{ $item['tag'] }}</span>
-                            <h3 class="mt-4 text-xl font-black leading-snug text-[#07113d]">{{ $item['title'] }}</h3>
+                        <p class="mt-5 text-base font-semibold leading-8 text-[#334155]">"{{ $testimonial['quote'] }}"</p>
+                        <div class="mt-6 border-t border-black/10 pt-4">
+                            <h3 class="font-black text-[#07113d]">{{ $testimonial['name'] }}</h3>
+                            <p class="mt-1 text-sm font-semibold text-[#66758a]">{{ $testimonial['role'] }}</p>
                         </div>
                     </article>
                 @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
+            <div class="reveal mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+                <div>
+                    <p class="text-sm font-black uppercase tracking-[0.24em] text-[#0c62a2]">News & Article</p>
+                    <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Update dan insight terbaru.</h2>
+                </div>
+                <a href="{{ route('news.index') }}" class="w-fit rounded bg-[#07113d] px-5 py-3 text-sm font-black text-white transition hover:bg-[#0c62a2]">Lihat Semua Berita</a>
+            </div>
+            <div class="grid gap-6 lg:grid-cols-3">
+                @forelse (($latestNews ?? collect()) as $index => $item)
+                    @php
+                        $type = data_get($item, 'type', data_get($item, 'is_auto') ? 'infrastructure' : 'company');
+                        $isAuto = $type === 'infrastructure';
+                        $newsImage = $type === 'company' ? $item->imageUrl() : asset(data_get($item, 'image_path'));
+                        $newsUrl = data_get($item, 'url', $type === 'company' ? route('news.show', $item) : route('news.index'));
+                        $sectionLabel = $type === 'company' ? 'Company News' : ($type === 'holiday' ? 'National Holiday' : 'Infrastructure News');
+                    @endphp
+                    <article class="service-card reveal overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/10" style="--delay: {{ $index * 80 }}ms">
+                        @if ($newsImage)
+                            <div class="aspect-video overflow-hidden">
+                                <img src="{{ $newsImage }}" alt="{{ data_get($item, 'title') }}" class="h-full w-full object-cover">
+                            </div>
+                        @endif
+                        <div class="p-6">
+                            <span class="text-xs font-black uppercase tracking-[0.18em] text-[#0c62a2]">{{ $sectionLabel }}</span>
+                            <h3 class="mt-4 text-xl font-black leading-snug text-[#07113d]">{{ data_get($item, 'title') }}</h3>
+                            @if ($type === 'holiday' && data_get($item, 'greeting'))
+                                <p class="mt-3 text-sm font-black leading-6 text-[#07113d]">{{ data_get($item, 'greeting') }}</p>
+                            @endif
+                            <p class="mt-3 line-clamp-2 text-sm font-semibold leading-6 text-[#4b5565]">{{ data_get($item, 'excerpt') }}</p>
+                            <a href="{{ $newsUrl }}" @if($isAuto) target="_blank" rel="noopener" @endif class="mt-5 inline-flex text-sm font-black text-[#0c62a2]">{{ $type === 'holiday' ? 'Learn More' : 'Read More' }}</a>
+                        </div>
+                    </article>
+                @empty
+                    @foreach ($fallbackNews as $index => $item)
+                        <article class="service-card reveal overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/10" style="--delay: {{ $index * 80 }}ms">
+                            <div class="aspect-video overflow-hidden">
+                                <img src="{{ $imageSrc($item['image']) }}" alt="{{ $item['title'] }}" class="h-full w-full object-cover">
+                            </div>
+                            <div class="p-6">
+                                <span class="text-xs font-black uppercase tracking-[0.18em] text-[#0c62a2]">{{ $item['tag'] }}</span>
+                                <h3 class="mt-4 text-xl font-black leading-snug text-[#07113d]">{{ $item['title'] }}</h3>
+                            </div>
+                        </article>
+                    @endforeach
+                @endforelse
             </div>
         </div>
     </section>

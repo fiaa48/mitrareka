@@ -6,13 +6,13 @@
     <title>Pengaturan - Mitra Reka</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#eef2ef] text-[#1b1d1c] antialiased">
+<body class="bg-[#f6f8fb] text-[#111827] antialiased">
     @php($unreadMessagesCount = \App\Models\ContactMessage::query()->whereNull('read_at')->count())
     <div class="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
-        <aside class="border-b border-black/10 bg-[#132120] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
+        <aside class="border-b border-black/10 bg-[#07113d] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
             <div class="px-5 py-5">
                 <a href="/admin" class="flex items-center gap-3">
-                    <span class="grid size-10 place-items-center rounded bg-[#d6eadf] text-sm font-black text-[#0f3d3e]">MR</span>
+                    <span class="grid size-10 place-items-center rounded bg-[#e6f3fb] text-sm font-black text-[#0c62a2]">MR</span>
                     <span><span class="block text-sm font-bold uppercase tracking-wide">Mitra Reka</span><span class="block text-xs text-white/60">Admin Panel</span></span>
                 </a>
             </div>
@@ -23,7 +23,7 @@
                 <a href="/admin/pesan-masuk" class="flex items-center justify-between rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">
                     <span>Pesan Masuk</span>
                     @if ($unreadMessagesCount > 0)
-                        <span class="rounded-full bg-[#f39a1e] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadMessagesCount }}</span>
+                        <span class="rounded-full bg-[#1599d3] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadMessagesCount }}</span>
                     @endif
                 </a>
                 <a href="/admin/profil" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Profil Admin</a>
@@ -36,7 +36,7 @@
             <header class="border-b border-black/10 bg-white">
                 <div class="flex flex-col justify-between gap-4 px-5 py-5 md:flex-row md:items-center lg:px-8">
                     <div>
-                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0f3d3e]">Admin</p>
+                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0c62a2]">Admin</p>
                         <h1 class="mt-1 text-3xl font-black">Pengaturan Sistem</h1>
                     </div>
                     @include('admin.partials.top-actions')

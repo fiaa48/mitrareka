@@ -60,5 +60,7 @@ class DatabaseSeeder extends Seeder
             'token' => 'MR-' . Str::upper(Str::random(10)),
             'expires_at' => now()->addHours(12),
         ]);
+
+        $this->call(NewsSeeder::class);
     }
 }

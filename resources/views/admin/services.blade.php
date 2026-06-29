@@ -6,7 +6,7 @@
     <title>Layanan - Mitra Reka</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#eef2ef] text-[#1b1d1c] antialiased">
+<body class="bg-[#f6f8fb] text-[#111827] antialiased">
     @php
         $unreadMessagesCount = \App\Models\ContactMessage::query()->whereNull('read_at')->count();
         $constructionCount = $services->where('type', 'construction')->count();
@@ -15,10 +15,10 @@
     @endphp
 
     <div class="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
-        <aside class="border-b border-black/10 bg-[#132120] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
+        <aside class="border-b border-black/10 bg-[#07113d] text-white lg:min-h-screen lg:border-b-0 lg:border-r">
             <div class="flex items-center justify-between px-5 py-5 lg:block">
                 <a href="/admin" class="flex items-center gap-3">
-                    <span class="grid size-10 place-items-center rounded bg-[#d6eadf] text-sm font-black text-[#0f3d3e]">MR</span>
+                    <span class="grid size-10 place-items-center rounded bg-[#e6f3fb] text-sm font-black text-[#0c62a2]">MR</span>
                     <span>
                         <span class="block text-sm font-bold uppercase tracking-wide">Mitra Reka</span>
                         <span class="block text-xs text-white/60">Admin Panel</span>
@@ -38,7 +38,7 @@
                 <a href="/admin/pesan-masuk" class="flex items-center justify-between rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">
                     <span>Pesan Masuk</span>
                     @if ($unreadMessagesCount > 0)
-                        <span class="rounded-full bg-[#f39a1e] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadMessagesCount }}</span>
+                        <span class="rounded-full bg-[#1599d3] px-2 py-0.5 text-xs font-black text-[#07113d]">{{ $unreadMessagesCount }}</span>
                     @endif
                 </a>
                 <a href="/admin/pengaturan" class="rounded px-3 py-3 transition hover:bg-white/10 hover:text-white">Pengaturan</a>
@@ -53,137 +53,122 @@
             <header class="border-b border-black/10 bg-white">
                 <div class="flex flex-col justify-between gap-4 px-5 py-5 md:flex-row md:items-center lg:px-8">
                     <div>
-                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0f3d3e]">Website</p>
+                        <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#0c62a2]">Website</p>
                         <h1 class="mt-1 text-3xl font-black">Layanan</h1>
                     </div>
-                    @include('admin.partials.top-actions', ['unreadMessagesCount' => $unreadMessagesCount])
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="{{ route('services') }}" target="_blank" class="rounded border border-black/15 px-4 py-2 text-sm font-bold transition hover:bg-[#f4f7fb]">Lihat Halaman User</a>
+                        @include('admin.partials.top-actions', ['unreadMessagesCount' => $unreadMessagesCount])
+                    </div>
                 </div>
             </header>
 
             <div class="grid gap-6 px-5 py-6 lg:px-8">
                 @if (session('status'))
-                    <div class="rounded border border-[#0f3d3e]/20 bg-[#d6eadf] px-4 py-3 text-sm font-bold text-[#0f3d3e]">
+                    <div class="rounded border border-[#0c62a2]/20 bg-[#e6f3fb] px-4 py-3 text-sm font-bold text-[#0c62a2]">
                         {{ session('status') }}
                     </div>
                 @endif
 
                 @if ($errors->any())
                     <div class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-                        Data belum tersimpan. Cek lagi field wajib dan format gambar.
+                        Data belum tersimpan. Buka form tambah layanan dan cek lagi field wajib.
                     </div>
                 @endif
 
                 <section class="grid gap-4 md:grid-cols-4">
                     <article class="rounded border border-black/10 bg-white p-5">
-                        <p class="text-sm font-semibold text-[#59615c]">Total Layanan</p>
+                        <p class="text-sm font-semibold text-[#4b5565]">Total Layanan</p>
                         <p class="mt-3 text-4xl font-black">{{ $services->count() }}</p>
                     </article>
                     <article class="rounded border border-black/10 bg-white p-5">
-                        <p class="text-sm font-semibold text-[#59615c]">Konstruksi</p>
+                        <p class="text-sm font-semibold text-[#4b5565]">Konstruksi</p>
                         <p class="mt-3 text-4xl font-black">{{ $constructionCount }}</p>
                     </article>
                     <article class="rounded border border-black/10 bg-white p-5">
-                        <p class="text-sm font-semibold text-[#59615c]">Non-Konstruksi</p>
+                        <p class="text-sm font-semibold text-[#4b5565]">Non-Konstruksi</p>
                         <p class="mt-3 text-4xl font-black">{{ $nonConstructionCount }}</p>
                     </article>
                     <article class="rounded border border-black/10 bg-white p-5">
-                        <p class="text-sm font-semibold text-[#59615c]">Tayang</p>
+                        <p class="text-sm font-semibold text-[#4b5565]">Tayang</p>
                         <p class="mt-3 text-4xl font-black">{{ $publishedCount }}</p>
                     </article>
                 </section>
 
                 <section class="rounded border border-black/10 bg-white">
-                    <div class="border-b border-black/10 p-5">
-                        <h2 class="text-xl font-black">Tambah Layanan</h2>
-                        <p class="mt-1 text-sm text-[#59615c]">Layanan yang dipublish otomatis tampil di halaman publik Layanan.</p>
-                    </div>
-                    <form action="/admin/layanan" method="POST" enctype="multipart/form-data" class="grid gap-4 p-5 lg:grid-cols-2">
-                        @csrf
-                        <label class="grid gap-2">
-                            <span class="text-sm font-bold">Jenis layanan</span>
-                            <select name="type" required class="rounded border border-black/15 px-4 py-3">
-                                <option value="construction" @selected(old('type') === 'construction')>Konstruksi</option>
-                                <option value="non_construction" @selected(old('type') === 'non_construction')>Non-Konstruksi</option>
-                            </select>
-                        </label>
-                        <label class="grid gap-2">
-                            <span class="text-sm font-bold">Kode</span>
-                            <input name="code" value="{{ old('code') }}" class="rounded border border-black/15 px-4 py-3" placeholder="Contoh: RK001">
-                        </label>
-                        <label class="grid gap-2 lg:col-span-2">
-                            <span class="text-sm font-bold">Nama layanan</span>
-                            <input name="title" value="{{ old('title') }}" required class="rounded border border-black/15 px-4 py-3" placeholder="Contoh: Jasa Rekayasa Transportasi">
-                            @error('title') <span class="text-xs font-bold text-red-600">{{ $message }}</span> @enderror
-                        </label>
-                        <label class="grid gap-2 lg:col-span-2">
-                            <span class="text-sm font-bold">Ringkasan</span>
-                            <textarea name="summary" required rows="3" class="rounded border border-black/15 px-4 py-3" placeholder="Deskripsi singkat layanan.">{{ old('summary') }}</textarea>
-                            @error('summary') <span class="text-xs font-bold text-red-600">{{ $message }}</span> @enderror
-                        </label>
-                        <label class="grid gap-2 lg:col-span-2">
-                            <span class="text-sm font-bold">Detail poin layanan</span>
-                            <textarea name="items" rows="5" class="rounded border border-black/15 px-4 py-3" placeholder="Tulis satu poin per baris.">{{ old('items') }}</textarea>
-                        </label>
-                        <label class="grid gap-2">
-                            <span class="text-sm font-bold">Gambar</span>
-                            <input type="file" name="image" accept="image/*" class="rounded border border-black/15 px-4 py-3">
-                            @error('image') <span class="text-xs font-bold text-red-600">{{ $message }}</span> @enderror
-                        </label>
-                        <label class="grid gap-2">
-                            <span class="text-sm font-bold">Urutan</span>
-                            <input type="number" name="sort_order" value="{{ old('sort_order', 0) }}" min="0" class="rounded border border-black/15 px-4 py-3">
-                        </label>
-                        <label class="flex items-center gap-2 text-sm font-bold lg:col-span-2">
-                            <input type="checkbox" name="is_published" value="1" checked class="size-4">
-                            Tampilkan di website
-                        </label>
-                        <div class="lg:col-span-2">
-                            <button class="rounded bg-[#132120] px-5 py-3 text-sm font-bold text-white">Tambah Layanan</button>
+                    <div class="flex flex-col justify-between gap-4 border-b border-black/10 p-5 md:flex-row md:items-center">
+                        <div>
+                            <h2 class="text-xl font-black">Daftar Layanan</h2>
+                            <p class="mt-1 text-sm text-[#4b5565]">Layanan yang dipublish otomatis tampil di halaman publik Layanan.</p>
                         </div>
-                    </form>
-                </section>
-
-                <section class="rounded border border-black/10 bg-white">
-                    <div class="border-b border-black/10 p-5">
-                        <h2 class="text-xl font-black">Daftar Layanan</h2>
+                        <a href="/admin/layanan/create" class="w-fit rounded bg-[#07113d] px-5 py-3 text-sm font-bold text-white">Tambah Layanan</a>
                     </div>
-                    <div class="grid gap-4 p-5 lg:grid-cols-2">
-                        @forelse ($services as $service)
-                            <article class="overflow-hidden rounded border border-black/10">
-                                @if ($service->imageUrl())
-                                    <img src="{{ $service->imageUrl() }}" alt="{{ $service->title }}" class="aspect-[3/1] w-full object-cover">
-                                @endif
-                                <div class="grid gap-3 p-5">
-                                    <div class="flex flex-wrap gap-2">
-                                        <span class="rounded bg-[#f7f4ee] px-2 py-1 text-xs font-black uppercase tracking-[0.12em] text-[#0f3d3e]">{{ $service->type === 'construction' ? 'Konstruksi' : 'Non-Konstruksi' }}</span>
-                                        <span class="rounded px-2 py-1 text-xs font-black uppercase tracking-[0.12em] {{ $service->is_published ? 'bg-[#d6eadf] text-[#0f3d3e]' : 'bg-black/5 text-[#59615c]' }}">{{ $service->is_published ? 'Live' : 'Draft' }}</span>
-                                    </div>
-                                    <div>
-                                        @if ($service->code)
-                                            <p class="text-xs font-black uppercase tracking-[0.16em] text-[#f39a1e]">{{ $service->code }}</p>
-                                        @endif
-                                        <h3 class="mt-2 text-lg font-black">{{ $service->title }}</h3>
-                                    </div>
-                                    <p class="text-sm leading-6 text-[#59615c]">{{ \Illuminate\Support\Str::limit($service->summary, 150) }}</p>
-                                    @if ($service->items)
-                                        <p class="text-sm leading-6 text-[#59615c]">{{ \Illuminate\Support\Str::limit(implode(', ', $service->items), 160) }}</p>
-                                    @endif
-                                    <div class="flex gap-2">
-                                        <a href="/admin/layanan/{{ $service->id }}/edit" class="rounded border border-black/15 px-4 py-2 text-sm font-bold">Edit</a>
-                                        <form action="/admin/layanan/{{ $service->id }}" method="POST" onsubmit="return confirm('Hapus layanan ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="rounded border border-red-200 px-4 py-2 text-sm font-bold text-red-700">Hapus</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </article>
-                        @empty
-                            <div class="rounded border border-dashed border-black/20 p-8 text-center lg:col-span-2">
-                                <p class="text-sm font-black uppercase tracking-[0.18em] text-[#0f3d3e]">Belum ada layanan</p>
-                                <h2 class="mt-3 text-2xl font-black">Tambahkan layanan pertama.</h2>
-                            </div>
-                        @endforelse
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[900px] table-fixed border-collapse text-left">
+                            <colgroup>
+                                <col class="w-[48%]">
+                                <col class="w-[24%]">
+                                <col class="w-[15%]">
+                                <col class="w-[13%]">
+                            </colgroup>
+                            <thead class="bg-[#f4f7fb] text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">
+                                <tr>
+                                    <th class="px-5 py-3">Layanan</th>
+                                    <th class="px-5 py-3">Detail</th>
+                                    <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-black/10">
+                                @forelse ($services as $service)
+                                    <tr class="align-middle transition hover:bg-[#f8fbff]">
+                                        <td class="px-5 py-3">
+                                            <div class="flex items-center gap-4">
+                                                @if ($service->imageUrl())
+                                                    <img src="{{ $service->imageUrl() }}" alt="{{ $service->title }}" class="h-14 w-20 shrink-0 rounded border border-black/10 object-cover">
+                                                @else
+                                                    <div class="grid h-14 w-20 shrink-0 place-items-center rounded border border-black/10 bg-[#f6f8fb] text-[11px] font-bold text-[#4b5565]">No Image</div>
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <h3 class="text-sm font-black leading-snug">{{ $service->title }}</h3>
+                                                        <span class="rounded bg-[#eaf6ff] px-2 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-[#0c62a2]">{{ $service->type === 'construction' ? 'Konstruksi' : 'Non-Konstruksi' }}</span>
+                                                    </div>
+                                                    <p class="mt-1 line-clamp-1 text-xs leading-5 text-[#4b5565]">{{ $service->summary }}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-5 py-3">
+                                            <div class="grid gap-1 text-xs font-semibold leading-5 text-[#4b5565]">
+                                                <p class="font-bold text-[#111827]">{{ $service->code ?: 'Kode belum diisi' }}</p>
+                                                <p>{{ $service->items ? \Illuminate\Support\Str::limit(implode(', ', $service->items), 80) : 'Detail poin belum diisi' }}</p>
+                                                <p>Urutan: <span class="font-black text-[#111827]">{{ $service->sort_order }}</span></p>
+                                            </div>
+                                        </td>
+                                        <td class="px-5 py-3">
+                                            <span class="rounded px-2 py-1 text-[11px] font-black uppercase tracking-[0.08em] {{ $service->is_published ? 'bg-[#e6f3fb] text-[#0c62a2]' : 'bg-black/5 text-[#4b5565]' }}">{{ $service->is_published ? 'Live' : 'Draft' }}</span>
+                                        </td>
+                                        <td class="px-5 py-3">
+                                            <div class="flex justify-end gap-2">
+                                                <a href="/admin/layanan/{{ $service->id }}/edit" class="rounded border border-black/15 bg-white px-3 py-2 text-xs font-bold transition hover:bg-[#f4f7fb]">Edit</a>
+                                                <form action="/admin/layanan/{{ $service->id }}" method="POST" onsubmit="return confirm('Hapus layanan ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="rounded border border-red-200 bg-white px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50">Hapus</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-5 py-12 text-center">
+                                            <p class="text-sm font-black uppercase tracking-[0.18em] text-[#0c62a2]">Belum ada layanan</p>
+                                            <h2 class="mt-3 text-2xl font-black">Tambahkan layanan pertama.</h2>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
                 </section>
             </div>

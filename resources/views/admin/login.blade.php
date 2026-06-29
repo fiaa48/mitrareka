@@ -17,13 +17,13 @@
             </a>
 
             <div class="mt-8">
-                <p class="text-sm font-black uppercase tracking-[0.18em] text-[#f39a1e]">Admin Panel</p>
+                <p class="text-sm font-black uppercase tracking-[0.18em] text-[#1599d3]">Admin Panel</p>
                 <h1 class="mt-2 text-3xl font-black">Masuk Admin</h1>
                 <p class="mt-3 leading-7 text-[#4b5565]">Gunakan username dan password admin untuk mengelola dashboard.</p>
             </div>
 
             @if (session('status'))
-                <div class="mt-6 border border-[#f39a1e]/30 bg-[#fff7ed] px-4 py-3 text-sm font-semibold text-[#9a5b08]">
+                <div class="mt-6 border border-[#1599d3]/30 bg-[#eaf6ff] px-4 py-3 text-sm font-semibold text-[#0c62a2]">
                     {{ session('status') }}
                 </div>
             @endif
@@ -38,16 +38,16 @@
                 @csrf
                 <label class="grid gap-2 text-sm font-bold">
                     Username
-                    <input name="username" value="{{ old('username') }}" autocomplete="username" class="border border-black/15 px-4 py-3 font-normal outline-none transition focus:border-[#f39a1e]" required autofocus>
+                    <input name="username" value="{{ old('username') }}" autocomplete="username" class="border border-black/15 px-4 py-3 font-normal outline-none transition focus:border-[#1599d3]" required autofocus>
                 </label>
                 <label class="grid gap-2 text-sm font-bold">
                     Password
-                    <input type="password" name="password" autocomplete="current-password" class="border border-black/15 px-4 py-3 font-normal outline-none transition focus:border-[#f39a1e]" required>
+                    <input type="password" name="password" autocomplete="current-password" class="border border-black/15 px-4 py-3 font-normal outline-none transition focus:border-[#1599d3]" required>
                 </label>
-                <button class="rounded bg-[#f39a1e] px-5 py-3 text-sm font-black text-[#07113d] transition hover:bg-[#07113d] hover:text-white">Login</button>
+                <button class="rounded bg-[#1599d3] px-5 py-3 text-sm font-black text-[#07113d] transition hover:bg-[#07113d] hover:text-white">Login</button>
             </form>
 
-            <a href="/" class="mt-5 inline-flex text-sm font-bold text-[#07113d] underline decoration-[#f39a1e] underline-offset-4">Kembali ke website</a>
+            <a href="/" class="mt-5 inline-flex text-sm font-bold text-[#07113d] underline decoration-[#1599d3] underline-offset-4">Kembali ke website</a>
         </section>
     </main>
 </body>
