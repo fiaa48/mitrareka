@@ -16,7 +16,13 @@
         $constructionList = collect(config('mireka.construction_services'))->concat($managedConstructionExtras);
         $nonConstructionList = collect(config('mireka.non_construction_services'))->concat($managedNonConstructionExtras);
 
-        $normalizeService = function ($service, $index, $category) use ($fallbackImages, $hasManagedServices, $constructionDefaults, $constructionTitleDefaults, $nonConstructionDefaults) {
+        // Lookup ke record database berdasarkan code/title, dipakai buat SEMUA service
+        // (baik yang default config maupun yang extra) supaya foto selalu ambil dari database.
+        $constructionByCode = $constructionServices->keyBy('code');
+        $constructionByTitle = $constructionServices->keyBy('title');
+        $nonConstructionByTitle = $nonConstructionServices->keyBy('title');
+
+        $normalizeService = function ($service, $index, $category) use ($fallbackImages, $constructionDefaults, $constructionTitleDefaults, $nonConstructionDefaults, $constructionByCode, $constructionByTitle, $nonConstructionByTitle) {
             $isManagedService = is_object($service);
             $rawCode = $isManagedService ? $service->code : ($service['code'] ?? null);
             $rawTitle = $isManagedService ? $service->title : $service['title'];
@@ -24,13 +30,23 @@
                 ? ($constructionDefaults->get($rawCode) ?? $constructionTitleDefaults->get($rawTitle))
                 : $nonConstructionDefaults->get($rawTitle);
 
+            // Cari record database yang cocok, walaupun service ini defaultnya dari config.
+            $dbService = $isManagedService
+                ? $service
+                : ($category === 'construction'
+                    ? ($constructionByCode->get($rawCode) ?? $constructionByTitle->get($rawTitle))
+                    : $nonConstructionByTitle->get($rawTitle));
+
             $items = collect($default['items'] ?? ($isManagedService ? ($service->items ?? []) : ($service['items'] ?? [])));
             $details = collect($default['details'] ?? ($isManagedService ? ($service->details ?? []) : ($service['details'] ?? [])));
             $summary = $default['summary'] ?? ($isManagedService ? $service->summary : ($service['summary'] ?? $items->join(', ')));
             $imageName = $default['image'] ?? ($isManagedService ? $fallbackImages[$index % count($fallbackImages)] : ($service['image'] ?? $fallbackImages[$index % count($fallbackImages)]));
-            $image = $isManagedService && $service->imageUrl()
-                ? $service->imageUrl()
-                : asset('images/mireka/' . $imageName);
+            $fallbackImage = asset('images/mireka/' . $imageName);
+
+            // Foto SELALU diprioritaskan dari database kalau ada record yang cocok.
+            $managedImages = $dbService ? collect($dbService->imageUrls()) : collect();
+            $image = $managedImages->first() ?: $fallbackImage;
+            $images = $managedImages->isNotEmpty() ? $managedImages->values() : collect([$fallbackImage]);
 
             return [
                 'id' => $category . '-' . $index,
@@ -41,6 +57,7 @@
                 'items' => $items,
                 'details' => $details,
                 'image' => $image,
+                'images' => $images,
                 'category' => $category === 'construction' ? 'Konstruksi' : 'Non-Konstruksi',
             ];
         };
@@ -51,7 +68,7 @@
 
     @include('partials.page-hero', [
         'eyebrow' => 'Layanan',
-        'title' => 'Lingkup layanan konsultansi PT Mitra Reka Infrastruktur.',
+        'title' => 'Lingkup Layanan Konsultansi PT Mitra Reka Infrastruktur.',
         'subtitle' => 'Mitra Reka mendukung kebutuhan proyek sejak kajian awal, perencanaan teknis, survey lapangan, pengawasan, sampai pendampingan administrasi pekerjaan.',
         'image' => 'building.jpg',
     ])
@@ -60,7 +77,7 @@
         <div class="mx-auto max-w-7xl px-4 py-16 lg:px-6 lg:py-20">
             <div class="reveal mx-auto mb-14 max-w-4xl text-center">
                 <p class="service-eyebrow mx-auto text-sm font-black uppercase tracking-[0.24em] text-[#0c62a2]">Lingkup Layanan</p>
-                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Solusi konsultansi untuk pekerjaan konstruksi dan non-konstruksi.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Solusi Konsultansi untuk Pekerjaan Konstruksi dan Non-Konstruksi.</h2>
                 <p class="mx-auto mt-5 max-w-3xl text-base font-semibold leading-8 text-[#4b5565]">Setiap layanan disiapkan untuk membantu pemilik pekerjaan, instansi, maupun mitra proyek memperoleh dasar teknis yang jelas, data lapangan yang akurat, dan dokumen kerja yang siap digunakan.</p>
             </div>
 
@@ -117,7 +134,7 @@
             <div class="reveal mt-12 grid gap-6 rounded-lg bg-[#07113d] px-6 py-8 text-white shadow-xl sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center">
                 <div>
                     <p class="text-sm font-black uppercase tracking-[0.2em] text-[#37b7ff]">Butuh arahan?</p>
-                    <h3 class="mt-3 text-2xl font-black sm:text-3xl">Ceritakan kebutuhan proyek, tim kami bantu pilih layanan yang paling sesuai.</h3>
+                    <h3 class="mt-3 text-2xl font-black sm:text-3xl">Ceritakan Kebutuhan Proyek, Tim Kami Akan Bantu Pilih Layanan yang Paling Sesuai.</h3>
                 </div>
                 <a href="{{ route('contact') }}" class="w-fit rounded bg-white px-6 py-4 text-sm font-black text-[#07113d] transition hover:bg-[#f39a1e]">Hubungi Tim</a>
             </div>
@@ -128,7 +145,7 @@
                 <div class="service-modal-card mx-auto max-w-5xl overflow-hidden rounded-lg bg-white shadow-2xl">
                     <div class="grid lg:grid-cols-[0.96fr_1.04fr]">
                         <div class="relative min-h-72 bg-[#07113d]">
-                            <img src="{{ $service['image'] }}" alt="{{ $service['title'] }}" class="absolute inset-0 h-full w-full object-cover">
+                            <img data-service-image="{{ $service['id'] }}" src="{{ $service['image'] }}" alt="{{ $service['title'] }}" class="absolute inset-0 h-full w-full object-cover">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#07113d]/80 via-transparent to-transparent"></div>
                             <div class="absolute bottom-5 left-5 right-5 flex flex-wrap gap-2">
                                 @if ($service['code'])
@@ -136,6 +153,15 @@
                                 @endif
                                 <span class="rounded bg-white px-3 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#0c62a2]">{{ $service['category'] }}</span>
                             </div>
+                            @if ($service['images']->count() > 1)
+                                <div class="absolute left-5 top-5 flex flex-wrap gap-2">
+                                    @foreach ($service['images'] as $imgIndex => $imgUrl)
+                                        <button type="button" data-service-thumb data-target="{{ $service['id'] }}" data-src="{{ $imgUrl }}" class="h-10 w-10 overflow-hidden rounded border-2 border-white/70 transition hover:border-[#f39a1e]" aria-label="Lihat foto {{ $imgIndex + 1 }}">
+                                            <img src="{{ $imgUrl }}" alt="Foto {{ $service['title'] }} {{ $imgIndex + 1 }}" class="h-full w-full object-cover">
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                         <div class="relative max-h-[82vh] overflow-y-auto p-6 sm:p-8">
                             <button type="button" data-close-service-modal class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-[#dbe4ef] text-xl font-black text-[#07113d] transition hover:bg-[#07113d] hover:text-white" aria-label="Tutup detail layanan">x</button>
@@ -209,6 +235,15 @@
             };
 
             serviceList.addEventListener('click', (event) => {
+                const thumb = event.target.closest('[data-service-thumb]');
+                if (thumb) {
+                    const mainImage = serviceList.querySelector(`[data-service-image="${thumb.dataset.target}"]`);
+                    if (mainImage && thumb.dataset.src) {
+                        mainImage.src = thumb.dataset.src;
+                    }
+                    return;
+                }
+
                 const trigger = event.target.closest('[data-open-service-modal]');
                 const closeButton = event.target.closest('[data-close-service-modal]');
 

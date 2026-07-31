@@ -3,15 +3,23 @@
 @section('content')
     @include('partials.page-hero', [
         'eyebrow' => 'Portofolio',
-        'title' => 'Dokumen pendukung, bidang kerja, dan ruang pengembangan portofolio.',
+        'title' => 'Dokumen Pendukung, Bidang Kerja, dan Ruang Pengembangan Portofolio.',
         'subtitle' => 'Halaman ini menampilkan cuplikan dokumen company profile dan disiapkan untuk dikembangkan menjadi daftar proyek, klien, berita, serta galeri pekerjaan lapangan.',
         'image' => 'project-3.png',
     ])
 
     @if ($projects->isNotEmpty())
         @php
+            // Ambil semua tahun & kategori unik untuk filter
+            $tahunList = $projects->pluck('year')->filter()->unique()->sort()->values();
+            $kategoriList = $projects->pluck('category')->filter()->unique()->sort()->values();
+
             $portfolioDetails = $projects->values()->map(function ($project, $index) {
                 $mainImage = $project->imageUrl() ?: asset('images/mireka/project-3.png');
+                // Gambar cover kontrak (jika ada kolom 'contract_image' di model, fallback ke mainImage)
+                $contractImage = $project->contract_image
+                    ? (str_starts_with($project->contract_image, 'http') ? $project->contract_image : asset('storage/' . $project->contract_image))
+                    : $mainImage;
 
                 return [
                     'number' => str_pad($index + 1, 2, '0', STR_PAD_LEFT),
@@ -22,6 +30,8 @@
                     'year' => $project->year ?: '-',
                     'description' => $project->description ?: 'Deskripsi project belum tersedia.',
                     'image' => $mainImage,
+                    'contract_image' => $contractImage,
+                    'is_featured' => $project->is_featured ?? false,
                 ];
             });
         @endphp
@@ -31,27 +41,67 @@
                 <div class="mb-12 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
                     <div class="reveal">
                         <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Pengalaman Project</p>
-                        <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Project yang pernah ditangani Mitra Reka.</h2>
+                        <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Project yang pernah Ditangani Mitra Reka.</h2>
                     </div>
-                    <p class="reveal max-w-xl leading-8 text-[#4b5565]" style="--delay: 100ms">Daftar ini dikelola dari admin panel dan dapat diperbarui saat ada pengalaman, dokumentasi, atau kategori pekerjaan baru.</p>
+                    <p class="reveal max-w-xl leading-8 text-[#4b5565]" style="--delay: 100ms">Daftar ini dikelola dari admin dan dapat diperbarui saat ada pengalaman, dokumentasi, atau kategori pekerjaan baru.</p>
                 </div>
+
+                <!-- FILTER & PENCARIAN -->
+                <div class="reveal mb-6 flex flex-wrap items-end gap-4 rounded-xl bg-[#f6f8fb] p-4 shadow-sm ring-1 ring-black/5" style="--delay: 80ms">
+                    <div class="flex-1 min-w-[160px]">
+                        <label for="searchInput" class="block text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">Cari Proyek</label>
+                        <input type="text" id="searchInput" placeholder="Judul, klien, lokasi..." class="mt-1 w-full rounded-lg border border-black/10 px-4 py-2 text-sm focus:border-[#f39a1e] focus:outline-none focus:ring-2 focus:ring-[#f39a1e]/20">
+                    </div>
+                    <div class="w-36">
+                        <label for="filterYear" class="block text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">Tahun</label>
+                        <select id="filterYear" class="mt-1 w-full rounded-lg border border-black/10 px-4 py-2 text-sm focus:border-[#f39a1e] focus:outline-none focus:ring-2 focus:ring-[#f39a1e]/20">
+                            <option value="all">Semua</option>
+                            @foreach ($tahunList as $tahun)
+                                <option value="{{ $tahun }}">{{ $tahun }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="w-44">
+                        <label for="filterCategory" class="block text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">Kategori</label>
+                        <select id="filterCategory" class="mt-1 w-full rounded-lg border border-black/10 px-4 py-2 text-sm focus:border-[#f39a1e] focus:outline-none focus:ring-2 focus:ring-[#f39a1e]/20">
+                            <option value="all">Semua</option>
+                            @foreach ($kategoriList as $kat)
+                                <option value="{{ $kat }}">{{ $kat }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2 pb-1">
+                        <input type="checkbox" id="filterFeatured" class="h-4 w-4 rounded border-black/10 text-[#f39a1e] focus:ring-2 focus:ring-[#f39a1e]/20">
+                        <label for="filterFeatured" class="text-sm font-bold text-[#07113d]">Unggulan saja</label>
+                    </div>
+                    <button id="resetFilterBtn" class="rounded-lg border border-black/10 bg-white px-4 py-2 text-sm font-bold text-[#4b5565] transition hover:bg-[#07113d] hover:text-white">Atur Ulang</button>
+                </div>
+
+                <!-- TABEL PORTOFOLIO -->
                 <div class="reveal overflow-hidden bg-white shadow-sm ring-1 ring-black/5" style="--delay: 120ms">
                     <div class="overflow-x-auto">
-                        <table class="min-w-[900px] w-full border-collapse text-left">
+                        <table class="min-w-[900px] w-full border-collapse text-left" id="portfolioTable">
                             <thead class="bg-[#07113d] text-white">
                                 <tr>
                                     <th scope="col" class="w-20 px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">No</th>
-                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Project Name</th>
-                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Category</th>
-                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Client</th>
-                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Year</th>
-                                    <th scope="col" class="w-32 px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Action</th>
+                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Nama Proyek</th>
+                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Kategori</th>
+                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Klien</th>
+                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Tahun</th>
+                                    <th scope="col" class="w-32 px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-black/10 bg-white">
+                            <tbody class="divide-y divide-black/10 bg-white" id="portfolioTableBody">
                                 @foreach ($projects as $index => $project)
-                                    <tr class="transition hover:bg-[#f6f8fb]">
-                                        <td class="px-5 py-5 text-sm font-black text-[#f39a1e]">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                                    @php
+                                        $item = $portfolioDetails[$index];
+                                    @endphp
+                                    <tr class="transition hover:bg-[#f6f8fb]"
+                                        data-year="{{ $project->year }}"
+                                        data-category="{{ $project->category }}"
+                                        data-featured="{{ $project->is_featured ? '1' : '0' }}"
+                                        data-search="{{ strtolower($project->title . ' ' . $project->client . ' ' . $project->location) }}">
+                                        <td class="px-5 py-5 text-sm font-black text-[#f39a1e]">{{ $item['number'] }}</td>
                                         <td class="px-5 py-5">
                                             <h3 class="text-base font-black leading-snug text-[#07113d]">{{ $project->title }}</h3>
                                             @if ($project->location)
@@ -86,13 +136,14 @@
             </div>
         </section>
 
+        <!-- MODAL DETAIL -->
         <section id="portfolio-detail" class="portfolio-modal fixed inset-0 z-[80] hidden items-center justify-center bg-[#07113d]/75 px-4 py-6 backdrop-blur-md sm:px-6" role="dialog" aria-modal="true" aria-labelledby="portfolioDetailTitle">
             <button type="button" class="absolute inset-0 cursor-default" data-portfolio-close aria-label="Tutup detail project"></button>
 
             <article id="portfolio-detail-panel" tabindex="-1" class="portfolio-modal-card relative flex max-h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl ring-1 ring-white/20 focus:outline-none">
                 <div class="flex items-center justify-between gap-4 border-b border-black/10 bg-white px-5 py-4 sm:px-6">
                     <div class="min-w-0">
-                        <p class="text-xs font-black uppercase tracking-[0.2em] text-[#f39a1e]">Detail Project</p>
+                        <p class="text-xs font-black uppercase tracking-[0.2em] text-[#f39a1e]">Detail Proyek</p>
                         <p id="portfolioDetailModalKicker" class="mt-1 truncate text-sm font-bold text-[#4b5565]"></p>
                     </div>
                     <button type="button" data-portfolio-close class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 bg-[#f6f8fb] text-2xl font-black leading-none text-[#07113d] transition hover:bg-[#07113d] hover:text-white focus:outline-none focus:ring-4 focus:ring-[#1599d3]/20" aria-label="Tutup detail project">
@@ -102,9 +153,14 @@
 
                 <div class="overflow-y-auto">
                     <div class="grid lg:grid-cols-[1.05fr_0.95fr]">
+                        <!-- Bagian Gambar dengan Label Cover Kontrak -->
                         <div class="relative min-h-[280px] bg-[#07113d] sm:min-h-[420px] lg:min-h-[560px]">
                             <img id="portfolioDetailImage" src="" alt="" class="absolute inset-0 h-full w-full object-cover">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#07113d]/92 via-[#07113d]/28 to-transparent"></div>
+                            <!-- Label Cover Kontrak (muncul jika ada contract_image) -->
+                            <div id="contractLabel" class="absolute left-4 top-4 hidden rounded bg-[#f39a1e] px-3 py-1 text-xs font-black uppercase tracking-wider text-white shadow-lg">
+                                Cover Kontrak
+                            </div>
                             <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                                 <span id="portfolioDetailNumber" class="inline-flex rounded-full bg-white/95 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#07113d]"></span>
                                 <p id="portfolioDetailCategory" class="mt-5 text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]"></p>
@@ -112,28 +168,29 @@
                             </div>
                         </div>
 
+                        <!-- Bagian Detail Info -->
                         <div class="bg-white p-6 sm:p-8">
                             <dl class="grid gap-3 sm:grid-cols-2">
                                 <div class="rounded-md border border-black/10 bg-[#f8fbff] p-4">
-                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Client</dt>
+                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Klien</dt>
                                     <dd id="portfolioDetailClient" class="mt-2 font-black leading-snug text-[#07113d]"></dd>
                                 </div>
                                 <div class="rounded-md border border-black/10 bg-[#f8fbff] p-4">
-                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Location</dt>
+                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Lokasi</dt>
                                     <dd id="portfolioDetailLocation" class="mt-2 font-black leading-snug text-[#07113d]"></dd>
                                 </div>
                                 <div class="rounded-md border border-black/10 bg-[#f8fbff] p-4">
-                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Year</dt>
+                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Tahun</dt>
                                     <dd id="portfolioDetailYear" class="mt-2 font-black leading-snug text-[#07113d]"></dd>
                                 </div>
                                 <div class="rounded-md border border-black/10 bg-[#f8fbff] p-4">
-                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Category</dt>
+                                    <dt class="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a94a6]">Kategori</dt>
                                     <dd id="portfolioDetailCategoryMeta" class="mt-2 font-black leading-snug text-[#07113d]"></dd>
                                 </div>
                             </dl>
 
                             <div class="mt-8">
-                                <p class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Complete Description</p>
+                                <p class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Deskripsi Lengkap</p>
                                 <p id="portfolioDetailDescription" class="mt-4 whitespace-pre-line text-sm leading-7 text-[#4b5565] sm:text-base"></p>
                             </div>
                         </div>
@@ -150,6 +207,7 @@
                 var detailPanel = document.getElementById('portfolio-detail-panel');
                 var closeButtons = document.querySelectorAll('[data-portfolio-close]');
                 var image = document.getElementById('portfolioDetailImage');
+                var contractLabel = document.getElementById('contractLabel');
                 var number = document.getElementById('portfolioDetailNumber');
                 var title = document.getElementById('portfolioDetailTitle');
                 var modalKicker = document.getElementById('portfolioDetailModalKicker');
@@ -161,7 +219,14 @@
                 var description = document.getElementById('portfolioDetailDescription');
 
                 function renderProject(project) {
-                    image.src = project.image;
+                    // Tampilkan cover kontrak jika ada, jika tidak tampilkan gambar proyek
+                    if (project.contract_image && project.contract_image !== project.image) {
+                        image.src = project.contract_image;
+                        contractLabel.classList.remove('hidden');
+                    } else {
+                        image.src = project.image;
+                        contractLabel.classList.add('hidden');
+                    }
                     image.alt = project.title;
                     number.textContent = 'Project ' + project.number;
                     title.textContent = project.title;
@@ -206,11 +271,7 @@
                 detailButtons.forEach(function (button) {
                     button.addEventListener('click', function () {
                         var project = projects[Number(button.dataset.projectIndex)];
-
-                        if (! project) {
-                            return;
-                        }
-
+                        if (!project) return;
                         openDetail(project, button);
                     });
                 });
@@ -220,13 +281,61 @@
                 });
 
                 document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape' && ! detailSection.classList.contains('hidden')) {
+                    if (event.key === 'Escape' && !detailSection.classList.contains('hidden')) {
                         closeDetail();
                     }
                 });
+
+                // --- FILTER & PENCARIAN ---
+                var searchInput = document.getElementById('searchInput');
+                var filterYear = document.getElementById('filterYear');
+                var filterCategory = document.getElementById('filterCategory');
+                var filterFeatured = document.getElementById('filterFeatured');
+                var resetBtn = document.getElementById('resetFilterBtn');
+                var tableRows = document.querySelectorAll('#portfolioTableBody tr');
+
+                function filterTable() {
+                    var searchTerm = searchInput.value.toLowerCase().trim();
+                    var yearVal = filterYear.value;
+                    var catVal = filterCategory.value;
+                    var featuredOnly = filterFeatured.checked;
+
+                    tableRows.forEach(function (row) {
+                        var rowYear = row.dataset.year || '';
+                        var rowCat = row.dataset.category || '';
+                        var rowFeatured = row.dataset.featured === '1';
+                        var searchData = row.dataset.search || '';
+
+                        var matchSearch = searchTerm === '' || searchData.includes(searchTerm);
+                        var matchYear = yearVal === 'all' || rowYear === yearVal;
+                        var matchCat = catVal === 'all' || rowCat === catVal;
+                        var matchFeatured = !featuredOnly || rowFeatured;
+
+                        if (matchSearch && matchYear && matchCat && matchFeatured) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                }
+
+                searchInput.addEventListener('input', filterTable);
+                filterYear.addEventListener('change', filterTable);
+                filterCategory.addEventListener('change', filterTable);
+                filterFeatured.addEventListener('change', filterTable);
+
+                resetBtn.addEventListener('click', function () {
+                    searchInput.value = '';
+                    filterYear.value = 'all';
+                    filterCategory.value = 'all';
+                    filterFeatured.checked = false;
+                    filterTable();
+                });
             });
         </script>
+
     @else
+        <!-- Jika tidak ada projects, tampilkan galeri dokumen (tetap sama) -->
         <section class="bg-white">
             <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
                 <div class="mb-12 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -251,11 +360,12 @@
         </section>
     @endif
 
+    <!-- BIDANG PORTOFOLIO (tetap) -->
     <section class="bg-[#edf2f7]">
         <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
             <div class="mb-10 max-w-3xl reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Bidang Portofolio</p>
-                <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Kategori pekerjaan yang siap ditampilkan sebagai studi kasus.</h2>
+                <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Kategori Pekerjaan yang Siap Ditampilkan sebagai Studi Kasus.</h2>
             </div>
             <div class="grid gap-5 md:grid-cols-3">
                 @foreach (['Perencanaan dan rekayasa infrastruktur', 'Survey, pemetaan, dan sistem informasi geografis', 'Studi kelayakan, penelitian, dan bantuan teknis', 'Tata ruang, pengembangan wilayah, dan perkotaan', 'Dokumen lingkungan dan pengawasan teknik', 'Manajemen, telematika, dan jasa khusus'] as $index => $item)

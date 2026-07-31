@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\AttendanceQrToken;
+use App\Models\AdminProfile;
 use App\Models\Employee;
 use App\Models\User;
 use App\Models\WorkLocation;
@@ -26,6 +27,36 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin Mitra Reka',
             'password' => Hash::make('password'),
         ]);
+
+        $satria = AdminProfile::query()->firstOrNew(['username' => 'Satria']);
+        $satria->fill([
+            'name' => 'Satria',
+            'email' => config('mireka.company.email'),
+            'role' => 'Super Admin',
+            'whatsapp_phone' => config('mireka.company.phone'),
+            'instagram_url' => 'https://instagram.com/mitrarekainfrastruktur',
+            'tiktok_url' => 'https://tiktok.com/@mitrarekainfrastruktur',
+            'bank_relation' => config('mireka.company.bank'),
+            'addresses' => [
+                [
+                    'label' => 'Kantor Rancasari Bandung',
+                    'address' => config('mireka.company.address'),
+                ],
+                [
+                    'label' => 'Kantor Gedebage Bandung',
+                    'address' => 'Jl. Tulip VII No. 8, Rancabolang, Kec. Gedebage, Kota Bandung, Jawa Barat 40295',
+                ],
+                [
+                    'label' => 'Kantor Batam',
+                    'address' => 'Perumahan Golden Land, Blok D No. 53, RT. 2 / RW. 13, Taman Baloi, Kota Batam, Kepulauan Riau 29411',
+                ],
+            ],
+            'is_active' => true,
+        ]);
+        if (! $satria->password_hash) {
+            $satria->setPassword(config('admin.password', 'admin123'));
+        }
+        $satria->save();
 
         foreach ([
             ['employee_code' => 'MR-001', 'name' => 'Andi Pratama', 'position' => 'Operasional'],
@@ -61,6 +92,6 @@ class DatabaseSeeder extends Seeder
             'expires_at' => now()->addHours(12),
         ]);
 
-        $this->call(NewsSeeder::class);
+        $this->call(InventorySeeder::class);
     }
 }

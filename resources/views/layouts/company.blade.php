@@ -6,9 +6,32 @@
     <meta name="description" content="{{ $meta ?? config('mireka.company.description') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? config('mireka.company.name') }}</title>
+    @php
+        $siteAdminProfile = \App\Models\AdminProfile::companyContact();
+        $siteWhatsappUrl = $siteAdminProfile->whatsappUrl('Halo Mitra Reka, saya ingin berkonsultasi.');
+        $siteWhatsappPhone = $siteAdminProfile->whatsappPhone();
+        $siteInstagramUrl = $siteAdminProfile->instagramUrl();
+        $siteTiktokUrl = $siteAdminProfile->tiktokUrl();
+        $siteAddresses = $siteAdminProfile->contactAddresses();
+    @endphp
+@php
+$contactData = [
+    'whatsapp_phone' => $siteWhatsappPhone,
+    'whatsapp_url'   => $siteWhatsappUrl,
+    'email'          => $siteAdminProfile->contactEmail(),
+    'address'        => $siteAdminProfile->primaryAddress(),
+    'addresses'      => $siteAddresses,
+];
+@endphp
+
+<script>
+    window.mirekaContact = @json($contactData);
+</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk ikon sosial media -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#f6f8fb] text-[#111827] antialiased" style="font-family: Montserrat, ui-sans-serif, system-ui, sans-serif;">
@@ -19,7 +42,7 @@
             ['label' => 'Layanan', 'route' => 'services'],
             ['label' => 'Legalitas', 'route' => 'legalities'],
             ['label' => 'Portofolio', 'route' => 'portfolio'],
-            ['label' => 'Berita', 'route' => 'news.index'],
+            ['label' => 'Inventaris', 'route' => 'inventory.index'],
             ['label' => 'Kontak', 'route' => 'contact'],
         ];
     @endphp
@@ -66,52 +89,102 @@
         @yield('content')
     </main>
 
-    <footer class="border-t border-[#1599d3]/45 bg-white px-4 py-9 text-sm text-[#111827]/70 lg:px-6">
-        <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <div>
-                <div class="flex items-center gap-3">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/10">
-                        <img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="{{ config('mireka.company.name') }}" class="h-10 w-10 object-contain">
-                    </span>
-                    <span class="text-base font-black uppercase leading-tight text-[#111827]">
-                        <span class="block">PT MITRA REKA</span>
-                        <span class="block">INFRASTRUKTUR</span>
-                    </span>
-                </div>
-                <p class="mt-5 max-w-2xl leading-7">{{ config('mireka.company.description') }}</p>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <p class="font-black uppercase tracking-[0.18em] text-[#07113d]">Navigasi</p>
-                    <div class="mt-4 grid gap-2">
-                        @foreach ($navigation as $item)
-                            <a href="{{ route($item['route']) }}" class="font-semibold text-[#111827] transition hover:text-[#1599d3]">{{ $item['label'] }}</a>
-                        @endforeach
+<!-- ========== FOOTER ========== -->
+<footer class="border-t border-[#1599d3]/45 bg-white px-4 py-9 text-sm text-[#111827]/70 lg:px-6">
+    <div class="mx-auto max-w-7xl">
+        <!-- BARIS ATAS: ISO + Logo + Nama PT -->
+        <div class="flex flex-wrap items-center gap-4 pb-6 border-b border-[#1599d3]/25">
+            <!-- ISO Logos -->
+            <div class="flex items-center gap-3 overflow-x-auto">
+                @php
+                    $isoLogos = [
+                        ['src' => 'ISO 9001 2015.png', 'alt' => 'ISO 9001:2015'],
+                        ['src' => 'ISO 14001 2015.png', 'alt' => 'ISO 14001:2015'],
+                        ['src' => 'ISO 37001 2016.png', 'alt' => 'ISO 37001:2016'],
+                        ['src' => 'ISO 45001 2018.png', 'alt' => 'ISO 45001:2018'],
+                    ];
+                @endphp
+                @foreach ($isoLogos as $iso)
+                    <div class="iso-logo h-14 w-14 shrink-0 cursor-default rounded-lg bg-white p-1 shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:scale-110 hover:rotate-3 hover:shadow-xl hover:ring-[#1599d3]/50" style="transform-style: preserve-3d; perspective: 600px;">
+                        <img src="{{ asset('images/mireka/' . $iso['src']) }}" alt="{{ $iso['alt'] }}" class="h-full w-full rounded object-contain">
                     </div>
-                </div>
-                <div>
-                    <p class="font-black uppercase tracking-[0.18em] text-[#07113d]">Kontak</p>
-                    <div class="mt-4 grid gap-2 leading-7">
-                        <span>{{ config('mireka.company.email') }}</span>
-                        <span>{{ config('mireka.company.phone') }}</span>
-                        <span>Bandung, Jawa Barat</span>
-                    </div>
-                </div>
+                @endforeach
             </div>
-        </div>
-        <div class="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-4 border-t border-[#1599d3]/35 pt-6 md:flex-row md:items-center">
-            <p>&copy; {{ date('Y') }} {{ config('mireka.company.name') }}. All rights reserved.</p>
-        </div>
-    </footer>
 
+            <!-- Logo PT -->
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/10 shadow-md">
+                <img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="{{ config('mireka.company.name') }}" class="h-12 w-12 object-contain">
+            </div>
+
+            <!-- Nama PT -->
+            <div class="leading-[0.95]">
+                <span class="block text-sm font-black uppercase tracking-wide lg:text-base">PT MITRA REKA</span>
+                <span class="block text-sm font-black uppercase tracking-wide lg:text-base">INFRASTRUKTUR</span>
+            </div>
+        </div>
+
+        <!-- BARIS TENGAH: 3 KOLOM (Deskripsi | Lokasi | Kontak) -->
+        <div class="grid gap-8 py-8 md:grid-cols-3">
+            <!-- Kolom 1: Deskripsi + Sosmed -->
+            <div>
+                <p class="text-sm leading-7 text-[#4b5565]">{{ config('mireka.company.description') }}</p>
+                <div class="mt-4 flex items-center gap-4">
+                    <a href="{{ $siteWhatsappUrl }}" target="_blank" rel="noopener noreferrer" class="text-2xl text-[#25D366] transition hover:scale-110 hover:text-[#128C7E]" aria-label="WhatsApp">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                    <a href="{{ $siteInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="text-2xl text-[#E4405F] transition hover:scale-110 hover:text-[#C13584]" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="{{ $siteTiktokUrl }}" target="_blank" rel="noopener noreferrer" class="text-2xl text-[#010101] transition hover:scale-110 hover:text-[#69C9D0]" aria-label="TikTok">
+                        <i class="fab fa-tiktok"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Kolom 2: Lokasi Kantor (hanya tautan rute) -->
+            <div>
+                <p class="font-black uppercase tracking-[0.18em] text-[#07113d] text-sm">Lokasi Kantor</p>
+                <div class="mt-3 space-y-3">
+                    @foreach ($siteAddresses as $address)
+                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($address['address']) }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-sm font-semibold text-[#1599d3] transition hover:text-[#07113d]">
+                            <i class="fas fa-map-pin text-base w-5 text-center"></i>
+                            <span>{{ $address['label'] }}</span>
+                            <i class="fas fa-external-link-alt text-xs opacity-60"></i>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Kolom 3: Kontak + Jam Operasional -->
+            <div>
+                <p class="font-black uppercase tracking-[0.18em] text-[#07113d] text-sm">Kontak</p>
+                <div class="mt-3 space-y-2 text-sm">
+                    <p><i class="fas fa-envelope w-5 text-[#1599d3]"></i> {{ $siteAdminProfile->contactEmail() }}</p>
+                    <p><i class="fas fa-phone w-5 text-[#1599d3]"></i> {{ $siteWhatsappPhone }}</p>
+                    {{-- <p><i class="fas fa-map-marker-alt w-5 text-[#1599d3]"></i> {{ $siteAdminProfile->primaryAddress() }}</p> --}}
+                    <!-- TAMBAHAN: Jam Operasional -->
+                    <p><i class="fas fa-clock w-5 text-[#1599d3]"></i> Senin – Jumat: 08.00 – 16.00 WIB</p>
+                    <p><i class="fas fa-calendar-alt w-5 text-[#1599d3]"></i> Sabtu & Minggu: Libur</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARIS BAWAH: Copyright -->
+        <div class="pt-6 border-t border-[#1599d3]/35">
+            <p class="text-center text-xs">&copy; {{ date('Y') }} {{ config('mireka.company.name') }}. Hak cipta dilindungi.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ========== CHATBOT (TETAP) ========== -->
     <div class="fixed bottom-5 right-4 z-[60] flex flex-col items-end gap-3 sm:right-6">
         <section data-chatbot-intro class="w-[calc(100vw-2rem)] max-w-sm rounded-lg bg-[#1d5795] p-5 text-white shadow-2xl">
             <div class="flex items-center gap-4">
                 <button type="button" data-chatbot-intro-open class="flex min-w-0 flex-1 items-center gap-4 text-left" aria-label="Buka formulir chat MIRA">
                     <img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=180&h=180&fit=crop" alt="MIRA Assistant" class="h-16 w-16 rounded-full border-4 border-white/30 object-cover">
                     <span class="min-w-0 flex-1">
-                        <span class="block text-lg font-black leading-tight">Hi, I'm MIRA</span>
-                        <span class="mt-1 block text-lg font-black leading-tight">Your Personal Assistant</span>
+                        <span class="block text-lg font-black leading-tight">hai, saya MIRA</span>
+                        <span class="mt-1 block text-lg font-black leading-tight">Asisten Pribadi Anda</span>
                     </span>
                 </button>
                 <button type="button" data-chatbot-intro-close class="text-2xl font-black leading-none text-white" aria-label="Tutup salam assistant">x</button>
@@ -150,7 +223,7 @@
                         <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-white text-[10px] font-black leading-none">WA</span>
                         <p class="truncate text-sm font-black leading-none">Talk with Customer Support</p>
                     </div>
-                    <a href="https://wa.me/6282115552333" target="_blank" rel="noopener" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-2xl font-black leading-none transition hover:bg-white hover:text-[#123f82]" aria-label="Buka WhatsApp admin">&#8599;</a>
+                    <a href="{{ $siteWhatsappUrl }}" target="_blank" rel="noopener" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-2xl font-black leading-none transition hover:bg-white hover:text-[#123f82]" aria-label="Buka WhatsApp admin">&#8599;</a>
                 </div>
                 <div data-chatbot-messages class="max-h-[390px] min-h-[300px] overflow-y-auto px-4 pb-5 pt-8 text-sm">
                     <div class="flex items-end gap-3">
@@ -174,17 +247,18 @@
                 </div>
                 <div class="bg-white px-3 pb-3 pt-3">
                     <form data-chatbot-form class="flex items-center gap-2 rounded-md bg-[#e9edf2] px-4 py-3">
-                        <input data-chatbot-input type="text" class="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#111827] outline-none placeholder:text-[#7a8494] disabled:cursor-not-allowed" placeholder="Type your message here..." autocomplete="off">
+                        <input data-chatbot-input type="text" class="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#111827] outline-none placeholder:text-[#7a8494] disabled:cursor-not-allowed" placeholder="Tulis pesan Anda di sini..." autocomplete="off">
                         <button type="submit" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xl font-black text-[#1f5795] transition hover:bg-white" aria-label="Kirim pesan">&#10148;</button>
                     </form>
-                    <p class="mt-3 text-xs font-semibold text-[#9aa2ad]">Powered by <span class="font-black text-[#1f5795]">MIRA</span></p>
+                    <p class="mt-3 text-xs font-semibold text-[#9aa2ad]">Didukung oleh <span class="font-black text-[#1f5795]">MIRA</span></p>
                 </div>
             </div>
         </section>
         <button type="button" data-chatbot-toggle class="inline-flex items-center gap-3 rounded bg-[#1599d3] px-6 py-4 text-sm font-black text-white shadow-2xl transition hover:-translate-y-1 hover:bg-[#1d5795]" aria-expanded="false">
             <span class="text-lg leading-none">&#9742;</span>
-            Chat with MIRA
+            Ngobrol dengan MIRA
         </button>
     </div>
+
 </body>
 </html>

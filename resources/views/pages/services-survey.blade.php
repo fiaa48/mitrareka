@@ -8,8 +8,8 @@
             'number' => $service['number'],
             'title' => $service['title'],
             'summary' => $service['summary'],
-            'image' => asset($service['image']),
-            'gallery' => collect($service['gallery'])->map(fn ($image) => asset($image))->values(),
+            'image' => $service['image_url'],
+            'gallery' => collect($service['gallery'])->values(),
             'what' => $service['what'],
             'objectives' => $service['objectives'],
             'benefits' => $service['benefits'],
@@ -42,7 +42,7 @@
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:px-6">
             <div>
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Ruang Lingkup</p>
-                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Data lapangan yang presisi untuk desain, kajian, dan konstruksi.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Data Lapangan yang Presisi untuk Desain, Kajian, dan Konstruksi.</h2>
             </div>
             <div class="space-y-6 text-base font-medium leading-8 text-[#4b5565]">
                 <p>PT Mitra Reka Infrastruktur menyediakan berbagai layanan survei untuk kebutuhan perencanaan infrastruktur, rekayasa teknik, kajian lingkungan, studi kelayakan, pengawasan konstruksi, dan evaluasi aset eksisting.</p>
@@ -55,7 +55,7 @@
         <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
             <div class="mb-12 max-w-3xl">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#0c62a2]">Pilih Layanan</p>
-                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Katalog jasa survei teknis.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Katalog Jasa Survei Teknis.</h2>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-2">
@@ -93,15 +93,17 @@
         <div class="mx-auto max-w-7xl px-4 py-16 lg:px-6">
             <article id="survey-detail-panel" class="rounded-xl bg-[#f8fbff] shadow-sm ring-1 ring-black/5 transition duration-300">
                 <div class="grid overflow-hidden rounded-xl lg:grid-cols-[0.95fr_1.05fr]">
-                    <div class="relative min-h-[340px] bg-[#dbe4ef] lg:min-h-full">
-                        <img id="survey-detail-image" src="{{ asset($activeService['image']) }}" alt="{{ $activeService['title'] }}" class="absolute inset-0 h-full w-full object-cover">
+                    {{-- Bagian Gambar Utama --}}
+                    <div class="relative min-h-[280px] bg-[#dbe4ef] lg:min-h-[400px] lg:max-h-[460px]">
+                        <img id="survey-detail-image" src="{{ $activeService['gallery'][0] ?? $activeService['image_url'] }}" alt="{{ $activeService['title'] }}" class="absolute inset-0 h-full w-full object-cover">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#07113d]/60 via-transparent to-transparent"></div>
                         <div class="absolute bottom-6 left-6 rounded-xl bg-white/95 px-5 py-4 shadow-lg">
                             <p id="survey-detail-number" class="text-sm font-black uppercase tracking-[0.18em] text-[#f39a1e]">{{ $activeService['number'] }}</p>
-                            <p class="mt-1 text-sm font-bold text-[#07113d]">Survey Documentation</p>
+                            <p class="mt-1 text-sm font-bold text-[#07113d]">Dokumentasi Survei</p>
                         </div>
                     </div>
 
+                    {{-- Bagian Konten Kanan --}}
                     <div class="bg-white p-6 sm:p-8 lg:p-10">
                         <h3 id="survey-detail-title" class="text-3xl font-black leading-tight text-[#07113d] sm:text-4xl">{{ $activeService['title'] }}</h3>
 
@@ -113,7 +115,7 @@
 
                             <div class="grid gap-5 xl:grid-cols-2">
                                 <div class="rounded-xl bg-[#fff8ec] p-5 ring-1 ring-[#f39a1e]/15">
-                                    <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#a7660d]">Objectives</h4>
+                                    <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#a7660d]">Tujuan</h4>
                                     <ul id="survey-detail-objectives" class="mt-4 space-y-3">
                                         @foreach ($activeService['objectives'] as $objective)
                                             <li class="flex gap-3 text-sm font-semibold leading-6 text-[#4b5565]">
@@ -124,7 +126,7 @@
                                     </ul>
                                 </div>
                                 <div class="rounded-xl bg-[#edf7ff] p-5 ring-1 ring-[#0c62a2]/15">
-                                    <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#0c62a2]">Benefits</h4>
+                                    <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#0c62a2]">Manfaat</h4>
                                     <ul id="survey-detail-benefits" class="mt-4 space-y-3">
                                         @foreach ($activeService['benefits'] as $benefit)
                                             <li class="flex gap-3 text-sm font-semibold leading-6 text-[#4b5565]">
@@ -137,7 +139,7 @@
                             </div>
 
                             <div>
-                                <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Typical Applications</h4>
+                                <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Aplikasi Umum</h4>
                                 <div id="survey-detail-applications" class="mt-3 flex flex-wrap gap-2">
                                     @foreach ($activeService['applications'] as $application)
                                         <span class="rounded-full bg-[#f4f7fb] px-3 py-2 text-xs font-bold text-[#4b5565] ring-1 ring-black/5">{{ $application }}</span>
@@ -146,7 +148,7 @@
                             </div>
 
                             <div>
-                                <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Deliverables / Outputs</h4>
+                                <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Hasil Kerja</h4>
                                 <ul id="survey-detail-deliverables" class="mt-4 grid gap-3 sm:grid-cols-2">
                                     @foreach ($activeService['deliverables'] as $deliverable)
                                         <li class="flex gap-3 text-sm font-semibold leading-6 text-[#4b5565]">
@@ -157,12 +159,19 @@
                                 </ul>
                             </div>
 
+                            {{-- Bagian Galeri --}}
                             <div>
-                                <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Documentation Gallery</h4>
-                                <div id="survey-detail-gallery" class="mt-4 grid gap-3 sm:grid-cols-3">
-                                    @foreach ($activeService['gallery'] as $galleryImage)
-                                        <img src="{{ asset($galleryImage) }}" alt="{{ $activeService['title'] }} documentation {{ $loop->iteration }}" class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/10">
-                                    @endforeach
+                                <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Galeri Dokumentasi</h4>
+                                <div id="survey-detail-gallery" class="mt-4 rounded-xl bg-[#f4f7fb] p-2 ring-1 ring-black/5">
+                                    <div id="survey-gallery-thumbnails" class="flex gap-2 overflow-x-auto pb-2">
+                                        @foreach ($activeService['gallery'] as $galleryImage)
+                                            @unless ($loop->first)
+                                                <button type="button" data-gallery-thumb="{{ $loop->index }}" class="gallery-thumb h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2 ring-transparent transition hover:ring-[#f39a1e] focus:outline-none focus:ring-[#f39a1e]" aria-label="Tampilkan foto dokumentasi {{ $loop->iteration }}">
+                                                    <img src="{{ $galleryImage }}" alt="{{ $activeService['title'] }} documentation thumbnail {{ $loop->iteration }}" class="h-full w-full object-cover">
+                                                </button>
+                                            @endunless
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
 
@@ -189,26 +198,73 @@
             const applicationsList = document.getElementById('survey-detail-applications');
             const deliverablesList = document.getElementById('survey-detail-deliverables');
             const gallery = document.getElementById('survey-detail-gallery');
+            const galleryThumbnails = document.getElementById('survey-gallery-thumbnails');
+            let activeGalleryImages = services[0]?.gallery || [];
+            let activeGalleryIndex = 0;
+
+            const escapeHtml = (value) => String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
 
             const listItem = (text, colorClass = 'bg-[#f39a1e]') => `
                 <li class="flex gap-3 text-sm font-semibold leading-6 text-[#4b5565]">
                     <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${colorClass}"></span>
-                    <span>${text}</span>
+                    <span>${escapeHtml(text)}</span>
                 </li>
             `;
 
+            const renderGalleryThumbnails = (title) => {
+                galleryThumbnails.innerHTML = activeGalleryImages.map((image, index) => {
+                    if (index === activeGalleryIndex) return '';
+
+                    return `
+                        <button type="button" data-gallery-thumb="${index}" class="gallery-thumb h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2 ring-transparent transition hover:ring-[#f39a1e] focus:outline-none focus:ring-[#f39a1e]" aria-label="Tampilkan foto dokumentasi ${index + 1}">
+                            <img src="${image}" alt="${escapeHtml(title)} documentation thumbnail ${index + 1}" class="h-full w-full object-cover">
+                        </button>
+                    `;
+                }).join('');
+
+                bindGalleryThumbnails();
+            };
+
+            const setGalleryImage = (index) => {
+                if (!activeGalleryImages.length) return;
+
+                activeGalleryIndex = (index + activeGalleryImages.length) % activeGalleryImages.length;
+                const image = activeGalleryImages[activeGalleryIndex];
+
+                detailImage.src = image;
+                detailImage.alt = `${detailTitle.textContent} documentation ${activeGalleryIndex + 1}`;
+                renderGalleryThumbnails(detailTitle.textContent);
+            };
+
+            const bindGalleryThumbnails = () => {
+                galleryThumbnails.querySelectorAll('[data-gallery-thumb]').forEach((thumb) => {
+                    thumb.addEventListener('click', () => setGalleryImage(Number(thumb.dataset.galleryThumb)));
+                });
+            };
+
             const renderService = (service) => {
-                detailImage.src = service.image;
-                detailImage.alt = service.title;
+                const galleryImages = service.gallery.length ? service.gallery : [service.image];
+
                 detailNumber.textContent = service.number;
                 detailTitle.textContent = service.title;
                 detailWhat.textContent = service.what;
                 objectivesList.innerHTML = service.objectives.map((item) => listItem(item, 'bg-[#f39a1e]')).join('');
                 benefitsList.innerHTML = service.benefits.map((item) => listItem(item, 'bg-[#0c62a2]')).join('');
-                applicationsList.innerHTML = service.applications.map((item) => `<span class="rounded-full bg-[#f4f7fb] px-3 py-2 text-xs font-bold text-[#4b5565] ring-1 ring-black/5">${item}</span>`).join('');
+                applicationsList.innerHTML = service.applications.map((item) => `<span class="rounded-full bg-[#f4f7fb] px-3 py-2 text-xs font-bold text-[#4b5565] ring-1 ring-black/5">${escapeHtml(item)}</span>`).join('');
                 deliverablesList.innerHTML = service.deliverables.map((item) => listItem(item, 'bg-[#f39a1e]')).join('');
-                gallery.innerHTML = service.gallery.map((image, index) => `<img src="${image}" alt="${service.title} documentation ${index + 1}" class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/10">`).join('');
+                activeGalleryImages = galleryImages;
+                activeGalleryIndex = 0;
+                detailImage.src = galleryImages[0];
+                detailImage.alt = `${service.title} documentation 1`;
+                renderGalleryThumbnails(service.title);
             };
+
+            bindGalleryThumbnails();
 
             cards.forEach((card) => {
                 card.addEventListener('click', () => {

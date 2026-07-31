@@ -44,6 +44,128 @@ document.querySelectorAll('[data-mobile-nav-toggle]').forEach((button) => {
     });
 });
 
+const adminNotificationButton = document.querySelector('#notifBtn');
+const adminNotificationDropdown = document.querySelector('#notifDropdown');
+
+if (adminNotificationButton && adminNotificationDropdown) {
+    const inboxUrl = '/admin/pesan-masuk';
+    const notificationsUrl = '/admin/notifikasi-pesan';
+    const pageTitle = document.title;
+
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;',
+    }[char]));
+
+    const shortText = (value, maxLength = 82) => {
+        const text = String(value || '').trim();
+
+        if (text.length <= maxLength) {
+            return text;
+        }
+
+        return `${text.slice(0, maxLength - 1)}...`;
+    };
+
+    const ensureNotificationDot = (count) => {
+        let dot = adminNotificationButton.querySelector('.dot');
+
+        if (count > 0 && !dot) {
+            dot = document.createElement('span');
+            dot.className = 'dot';
+            adminNotificationButton.appendChild(dot);
+        }
+
+        if (count <= 0) {
+            dot?.remove();
+        }
+    };
+
+    const updateSidebarBadges = (count) => {
+        document.querySelectorAll('.sidebar-nav a[href="/admin/pesan-masuk"]').forEach((link) => {
+            let badge = link.querySelector('.badge-nav');
+
+            if (count > 0 && !badge) {
+                badge = document.createElement('span');
+                badge.className = 'badge-nav';
+                badge.textContent = String(count);
+                link.appendChild(badge);
+            } else if (badge) {
+                badge.textContent = String(count);
+                badge.hidden = count <= 0;
+            }
+        });
+    };
+
+    const renderNotificationDropdown = ({ unread_count: unreadCount = 0, messages = [] } = {}) => {
+        const unreadLabel = unreadCount > 0
+            ? `${unreadCount} pesan baru`
+            : 'Tidak ada pesan baru';
+
+        const messageItems = messages.length
+            ? messages.map((message) => `
+                <a href="${inboxUrl}" style="align-items:flex-start;gap:10px;">
+                    <i class="fas fa-envelope" style="color:#1599d3;margin-top:3px;"></i>
+                    <span style="display:block;min-width:0;">
+                        <strong style="display:block;font-size:0.82rem;color:var(--text-primary);">${escapeHtml(message.name || 'Pengunjung')}</strong>
+                        <span style="display:block;margin-top:2px;font-size:0.74rem;line-height:1.35;color:var(--text-secondary);">${escapeHtml(shortText(message.message || 'Pengunjung memulai chat dengan MIRA.'))}</span>
+                        <span style="display:block;margin-top:4px;font-size:0.66rem;font-weight:800;color:var(--text-muted);">${escapeHtml(message.source || 'MIRA')} ${message.time ? `- ${escapeHtml(message.time)}` : ''}</span>
+                    </span>
+                </a>
+            `).join('')
+            : `<a href="${inboxUrl}"><i class="fas fa-check-circle" style="color:#1599d3;"></i> Semua pesan sudah dibaca</a>`;
+
+        adminNotificationDropdown.innerHTML = `
+            <div class="dropdown-header">Notifikasi</div>
+            <a href="${inboxUrl}"><i class="fas fa-envelope" style="color:#1599d3;"></i> ${unreadLabel}</a>
+            <div class="divider"></div>
+            ${messageItems}
+            <div class="divider"></div>
+            <a href="${inboxUrl}"><i class="fas fa-inbox"></i> Lihat semua</a>
+        `;
+    };
+
+    const applyNotificationState = (data) => {
+        const count = Number(data?.unread_count || 0);
+
+        ensureNotificationDot(count);
+        updateSidebarBadges(count);
+        renderNotificationDropdown(data);
+
+        document.title = count > 0 ? `(${count}) ${pageTitle}` : pageTitle;
+    };
+
+    const loadAdminNotifications = async () => {
+        try {
+            const response = await fetch(notificationsUrl, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) {
+                return;
+            }
+
+            applyNotificationState(await response.json());
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    loadAdminNotifications();
+    window.setInterval(loadAdminNotifications, 15000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            loadAdminNotifications();
+        }
+    });
+}
+
 const revealElements = document.querySelectorAll('.reveal');
 
 if ('IntersectionObserver' in window) {
@@ -146,15 +268,20 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
         profile: null,
         history: [],
         contactMessageId: null,
+        contactPhone: null,
     };
     let isTyping = false;
+    const siteContact = window.mirekaContact || {};
+    const contactPhone = siteContact.whatsapp_phone || '+62 821 1555 2333';
+    const contactEmail = siteContact.email || 'mireka.infrastruktur@gmail.com';
+    const contactAddress = siteContact.address || 'Jl. Saluyu Indah II No. 20, Derwati, Rancasari, Kota Bandung, Jawa Barat';
 
     const answers = {
         layanan: 'PT Mitra Reka Infrastruktur menyediakan layanan konsultansi teknik dan manajemen, bukan sekadar produk.\n\nCakupan utama layanan kami:\n\n1. Perencanaan umum dan studi kelayakan\n2. Perencanaan teknik dan rekayasa konstruksi\n3. Survey teknis, GIS, hidrografi, geologi, dan geofisika\n4. Dokumen lingkungan dan pengembangan wilayah\n5. Tata ruang, perkotaan, lansekap, dan pemanfaatan ruang\n6. Pengawasan teknik dan pendampingan konstruksi\n7. Penelitian, bantuan teknis, konsultansi manajemen, dan jasa khusus\n\nContoh yang sering ditanyakan:\n- Rekayasa bangunan gedung hunian/non-hunian\n- Rekayasa sumber daya air, irigasi, sanitasi, dan pengendalian banjir\n- Rekayasa transportasi seperti jalan, jembatan, dan dokumen tender\n- Survey teristris, fotogrametri, hidrografi/batimetri, GIS, dan kadastral\n- Studi kelayakan, studi makro, studi perencanaan umum, dan bantuan teknis\n\nKamu sedang butuh untuk bidang apa: bangunan, sumber daya air, transportasi, tata ruang, survey, lingkungan, atau studi kelayakan?',
         sektor: 'Bidang layanan Mitra Reka terbagi dalam dua kelompok besar:\n\nLayanan konstruksi:\n- Rekayasa konstruksi bangunan gedung hunian dan non-hunian\n- Rekayasa teknik sipil sumber daya air\n- Rekayasa teknik sipil transportasi\n- Rekayasa lainnya, termasuk air bersih, sanitasi, lingkungan permukiman, dan persampahan\n- Pengembangan pemanfaatan ruang, wilayah, perkotaan, lingkungan bangunan, dan lansekap\n\nLayanan non-konstruksi:\n- Pengembangan pertanian dan pedesaan\n- Transportasi\n- Telematika\n- Jasa survey\n- Studi penelitian dan bantuan teknis\n- Konsultansi manajemen\n- Jasa khusus seperti surveyor independen, sertifikasi, inspeksi teknik, dan teknologi informasi\n\nKalau mau cepat, sebutkan sektor dan kebutuhan dokumennya. Misalnya: survey topografi, DED jalan, studi kelayakan, dokumen lingkungan, atau pengawasan proyek.',
         legalitas: 'Legalitas PT Mitra Reka Infrastruktur:\n\n- NIB: 1502240032249\n- NPWP: 04.960.553.8-429.000\n- Akta pendirian: No. 18, 29 Januari 2024\n- Pengesahan Kemenkumham: AHU-0011128.AH.01.01 Tahun 2024\n- Terdaftar dalam asosiasi profesional seperti INKINDO dan KADIN\n- Memiliki SBU konstruksi dan bidang non-konstruksi sesuai layanan perusahaan\n\nUntuk kebutuhan tender atau administrasi proyek, tim kami bisa bantu arahkan dokumen legalitas yang diperlukan.',
-        kontak: 'Kamu bisa menghubungi tim PT Mitra Reka Infrastruktur melalui:\n\nWhatsApp/Telepon: +62 821 1555 2333\nEmail: mireka.infrastruktur@gmail.com\nAlamat: Jl. Saluyu Indah II No. 20, Derwati, Rancasari, Kota Bandung, Jawa Barat\n\nKalau mau cepat, klik tanda panah di kanan atas chat ini untuk langsung membuka WhatsApp admin. Kirim ringkasan kebutuhan: nama proyek, lokasi, jenis layanan, target output, dan tenggat waktu.',
-        biaya: 'Untuk estimasi biaya, tim Mitra Reka biasanya perlu membaca beberapa data awal terlebih dulu:\n\n- Jenis layanan yang dibutuhkan\n- Lokasi pekerjaan\n- Luas/volume/ruang lingkup pekerjaan\n- Target output, misalnya laporan survey, DED, RAB, dokumen tender, kajian, atau laporan pengawasan\n- Tenggat waktu dan kebutuhan administrasi tender\n\nSetelah itu kami bisa bantu susun arahan ruang lingkup dan kebutuhan penawaran. Kirim ringkasan proyek ke WhatsApp +62 821 1555 2333 agar tim bisa menindaklanjuti.',
+        kontak: `Kamu bisa menghubungi tim PT Mitra Reka Infrastruktur melalui:\n\nWhatsApp/Telepon: ${contactPhone}\nEmail: ${contactEmail}\nAlamat: ${contactAddress}\n\nKalau mau cepat, klik tanda panah di kanan atas chat ini untuk langsung membuka WhatsApp admin. Kirim ringkasan kebutuhan: nama proyek, lokasi, jenis layanan, target output, dan tenggat waktu.`,
+        biaya: `Untuk estimasi biaya, tim Mitra Reka biasanya perlu membaca beberapa data awal terlebih dulu:\n\n- Jenis layanan yang dibutuhkan\n- Lokasi pekerjaan\n- Luas/volume/ruang lingkup pekerjaan\n- Target output, misalnya laporan survey, DED, RAB, dokumen tender, kajian, atau laporan pengawasan\n- Tenggat waktu dan kebutuhan administrasi tender\n\nSetelah itu kami bisa bantu susun arahan ruang lingkup dan kebutuhan penawaran. Kirim ringkasan proyek ke WhatsApp ${contactPhone} agar tim bisa menindaklanjuti.`,
         tender: 'Untuk kebutuhan tender atau proposal, Mitra Reka dapat membantu menyiapkan dan meninjau dokumen teknis sesuai ruang lingkup pekerjaan.\n\nYang biasanya dibutuhkan:\n- KAK/TOR atau brief pekerjaan\n- Lokasi dan kondisi eksisting\n- Output yang diminta pemberi kerja\n- Jadwal pelaksanaan\n- Kebutuhan tenaga ahli dan peralatan\n- Format dokumen administrasi/teknis bila sudah ada\n\nJika Anda sedang menyiapkan tender, sebutkan jenis paket pekerjaannya agar MIRA bisa arahkan layanan yang paling relevan.',
         survey: 'Untuk pekerjaan survey, Mitra Reka mencakup beberapa layanan seperti:\n\n- Survey teristris/topografi\n- Penginderaan jauh/fotogrametri\n- Survey hidrografi/batimetri\n- Sistem informasi geografi/GIS\n- Kadastral\n- Survey geologi dan geofisika\n\nOutput dapat diarahkan menjadi peta, data ukur, laporan survey, basis perencanaan, atau bahan teknis untuk DED/studi. Kebutuhan paling awal biasanya lokasi, luas area, jenis survey, dan format output yang diminta.',
         perencanaan: 'Untuk perencanaan teknis dan DED, Mitra Reka dapat menangani pekerjaan seperti:\n\n- Rekayasa bangunan gedung hunian/non-hunian\n- Rekayasa sumber daya air, irigasi, sanitasi, drainase, dan pengendalian banjir\n- Rekayasa transportasi seperti jalan, jembatan, dan dokumen tender\n- Pengembangan wilayah, perkotaan, pemanfaatan ruang, lansekap, dan lingkungan bangunan\n\nOutput yang umum: konsep desain, gambar kerja, spesifikasi teknis, RAB, dokumen tender, rekomendasi teknis, dan pendampingan fase konstruksi.',
@@ -164,7 +291,7 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
         manajemen: 'Struktur manajemen Mitra Reka di company profile mencakup:\n\n- Komisaris Utama: Ir. Satria Wiguna Raisa Putra, S.T\n\nUntuk detail struktur lengkap, dokumen profil perusahaan bisa menjadi rujukan utama. Kalau kebutuhan Anda untuk tender, biasanya informasi manajemen, legalitas, asosiasi, dan SBU perlu disiapkan bersama.',
         selain: 'Selain layanan yang sudah disebutkan, Mitra Reka juga memiliki cakupan non-konstruksi dan jasa khusus.\n\nContoh tambahan yang bisa dibantu:\n- Telematika, termasuk telekomunikasi, perangkat keras, konten, dan aplikasi/perangkat lunak\n- Konsultansi manajemen, termasuk pelatihan SDM dan konsultasi manajemen fungsional\n- Jasa khusus seperti teknologi informasi, penilai/appraisal, surveyor independen, sertifikasi, inspeksi teknik, dan kehumasan\n- Pengembangan pertanian dan pedesaan\n- Transportasi dan regulasi/usaha jasa angkutan\n\nKalau kamu punya kebutuhan yang belum masuk daftar, jelaskan konteks proyeknya. MIRA akan bantu cocokkan ke layanan Mitra Reka yang paling dekat.',
         greeting: 'Halo, senang bisa bantu. Saya MIRA, asisten PT Mitra Reka Infrastruktur.\n\nAnda bisa tanya soal layanan, bidang pekerjaan, legalitas, survey, DED/perencanaan, studi kelayakan, dokumen lingkungan, pengawasan teknik, proposal/tender, profil perusahaan, atau kontak tim.',
-        default: 'Saya belum menemukan kategori yang sangat spesifik dari pertanyaan itu, tapi saya tetap bisa bantu arahkan.\n\nMitra Reka adalah konsultan teknik dan manajemen untuk perencanaan umum, studi kelayakan, perencanaan teknik, dokumen lingkungan, pengawasan teknik, penelitian, survey, dan pengembangan wilayah.\n\nAgar jawabannya lebih tepat, coba tambahkan salah satu info ini:\n- Jenis proyeknya apa\n- Lokasinya di mana\n- Butuh output apa, misalnya survey, DED, RAB, dokumen lingkungan, studi, atau pengawasan\n- Apakah untuk tender, perizinan, pelaksanaan, atau kajian awal\n\nKalau ingin cepat, hubungi WhatsApp +62 821 1555 2333.',
+        default: `Saya belum menemukan kategori yang sangat spesifik dari pertanyaan itu, tapi saya tetap bisa bantu arahkan.\n\nMitra Reka adalah konsultan teknik dan manajemen untuk perencanaan umum, studi kelayakan, perencanaan teknik, dokumen lingkungan, pengawasan teknik, penelitian, survey, dan pengembangan wilayah.\n\nAgar jawabannya lebih tepat, coba tambahkan salah satu info ini:\n- Jenis proyeknya apa\n- Lokasinya di mana\n- Butuh output apa, misalnya survey, DED, RAB, dokumen lingkungan, studi, atau pengawasan\n- Apakah untuk tender, perizinan, pelaksanaan, atau kajian awal\n\nKalau ingin cepat, hubungi WhatsApp ${contactPhone}.`,
     };
 
     const loadState = () => {
@@ -172,10 +299,13 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
             const savedState = JSON.parse(window.localStorage.getItem(storageKey) || window.localStorage.getItem(legacyStorageKey) || '{}');
 
             if (savedState && typeof savedState === 'object') {
+                const hasCurrentContactPhone = savedState.contactPhone === contactPhone;
+
                 chatState = {
                     profile: savedState.profile || null,
                     contactMessageId: savedState.contactMessageId || null,
-                    history: Array.isArray(savedState.history)
+                    contactPhone,
+                    history: hasCurrentContactPhone && Array.isArray(savedState.history)
                         ? savedState.history.map((message) => ({
                             ...message,
                             text: String(message.text || '').replaceAll('SIVA', 'MIRA'),
@@ -184,11 +314,12 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
                 };
             }
         } catch {
-            chatState = { profile: null, history: [], contactMessageId: null };
+            chatState = { profile: null, history: [], contactMessageId: null, contactPhone };
         }
     };
 
     const saveState = () => {
+        chatState.contactPhone = contactPhone;
         window.localStorage.setItem(storageKey, JSON.stringify(chatState));
     };
 

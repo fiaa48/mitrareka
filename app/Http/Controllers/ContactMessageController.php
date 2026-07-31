@@ -43,4 +43,5 @@ class ContactMessageController extends Controller
             'status' => 'updated',
         ]);
     }
+    
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ServiceOffering;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -232,25 +233,53 @@ class SurveyServiceController extends Controller
             ],
         ];
 
+        $managedSurveyGallery = ServiceOffering::query()
+            ->where('type', 'non_construction')
+            ->where(function ($query) {
+                $query->where('title', 'like', '%Jasa Survey%')
+                    ->orWhere('title', 'like', '%Jasa Survei%');
+            })
+            ->latest()
+            ->get()
+            ->flatMap(fn (ServiceOffering $service) => $service->imageUrls())
+            ->unique()
+            ->values();
+
+        $managedGalleryCount = $managedSurveyGallery->count();
+
         $surveyServices = collect($surveyServices)
-            ->map(function (array $service, int $index) {
+            ->map(function (array $service, int $index) use ($managedSurveyGallery, $managedGalleryCount) {
                 $imageInfo = pathinfo($service['image']);
                 $galleryBase = $imageInfo['dirname'] . '/' . $imageInfo['filename'];
+                $defaultGallery = collect([
+                    $galleryBase . '-1.jpg',
+                    $galleryBase . '-2.jpg',
+                    $galleryBase . '-3.jpg',
+                ])->map(fn (string $image) => asset($image));
+
+                if ($managedGalleryCount > 0) {
+                    // Rotasi urutan pool foto database berdasarkan index item, supaya
+                    // tiap item survei menampilkan foto utama yang berbeda-beda
+                    // (foto besar item ke-N dimulai dari foto ke-N di pool database).
+                    $gallery = $managedSurveyGallery
+                        ->values()
+                        ->sortBy(fn ($image, $i) => ($i - $index + $managedGalleryCount) % $managedGalleryCount)
+                        ->values();
+                } else {
+                    $gallery = $defaultGallery;
+                }
 
                 return array_merge($service, [
                     'id' => 'survey-' . $index,
                     'number' => str_pad($index + 1, 2, '0', STR_PAD_LEFT),
                     'summary' => Str::limit($service['what'], 132),
+                    'image_url' => $gallery->first() ?? asset($service['image']),
                     'objectives' => [
                         $service['why'],
                         'Menyediakan data teknis yang dapat diverifikasi sebagai dasar perencanaan, kajian, desain, atau evaluasi konstruksi.',
                         'Mengurangi ketidakpastian kondisi lapangan sehingga keputusan proyek dapat disusun lebih tepat, efisien, dan terukur.',
                     ],
-                    'gallery' => [
-                        $galleryBase . '-1.jpg',
-                        $galleryBase . '-2.jpg',
-                        $galleryBase . '-3.jpg',
-                    ],
+                    'gallery' => $gallery->values()->all(),
                 ]);
             })
             ->values();

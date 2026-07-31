@@ -9,7 +9,7 @@ return [
         'established' => '2024',
         'address' => 'Jl. Saluyu Indah II No. 20, Derwati, Rancasari, Kota Bandung, Jawa Barat',
         'email' => 'mireka.infrastruktur@gmail.com',
-        'phone' => '+62 821 1555 2333',
+        'phone' => '+6281220300730',
         'npwp' => '04.960.553.8-429.000',
         'nib' => '1502240032249',
         'bank' => 'Bank Mandiri Cabang Bandung Gatot Subroto',

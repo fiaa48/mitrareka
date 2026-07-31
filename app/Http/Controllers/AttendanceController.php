@@ -60,8 +60,13 @@ class AttendanceController extends Controller
     public function show(): View
     {
         $employee = Employee::query()->findOrFail(session('employee_id'));
+        $todayAttendance = Attendance::query()
+            ->with('workLocation')
+            ->where('employee_id', $employee->id)
+            ->whereDate('attendance_date', today())
+            ->first();
 
-        return view('attendance.check', compact('employee'));
+        return view('attendance.check', compact('employee', 'todayAttendance'));
     }
 
     public function store(Request $request): JsonResponse
@@ -157,6 +162,7 @@ class AttendanceController extends Controller
         return response()->json([
             'message' => $data['action'] === 'check_in' ? 'Check-in berhasil disimpan.' : 'Check-out berhasil disimpan.',
             'status' => $attendance->status,
+            'checked_out' => (bool) $attendance->check_out_at,
             'time' => $now->format('H:i'),
             'distance' => round($distance),
         ]);

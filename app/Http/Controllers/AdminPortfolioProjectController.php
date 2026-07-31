@@ -10,16 +10,22 @@ use Illuminate\View\View;
 
 class AdminPortfolioProjectController extends Controller
 {
-    public function index(): View
-    {
-        $projects = PortfolioProject::query()
-            ->orderBy('sort_order')
-            ->latest()
-            ->get();
+public function index(): View
+{
+    $projects = PortfolioProject::query()
+        ->when(request('search'), function ($query, $search) {
+            $query->where(function ($query) use ($search) {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('client', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%");
+            });
+        })
+        ->when(request('category'), fn ($query, $category) => $query->where('category', $category))
+        ->latest()
+        ->get();
 
-        return view('admin.portfolio', compact('projects'));
-    }
-
+    return view('admin.portfolio', compact('projects'));
+}
     public function create(): View
     {
         return view('admin.portfolio-create');

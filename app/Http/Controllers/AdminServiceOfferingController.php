@@ -13,6 +13,14 @@ class AdminServiceOfferingController extends Controller
     public function index(): View
     {
         $services = ServiceOffering::query()
+            ->when(request('search'), function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('title', 'like', "%{$search}%")
+                        ->orWhere('code', 'like', "%{$search}%")
+                        ->orWhere('summary', 'like', "%{$search}%");
+                });
+            })
+            ->when(request('type'), fn ($query, $type) => $query->where('type', $type))
             ->orderBy('type')
             ->orderBy('sort_order')
             ->latest()
@@ -20,7 +28,6 @@ class AdminServiceOfferingController extends Controller
 
         return view('admin.services', compact('services'));
     }
-
     public function create(): View
     {
         return view('admin.services-create');
@@ -31,13 +38,22 @@ class AdminServiceOfferingController extends Controller
         $data = $this->validatedData($request);
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('service-offerings', 'public');
+            $paths = $this->storeUploadedImages($request);
+            $data['image_path'] = $paths[0] ?? null;
+            $data['image_paths'] = $paths;
+        }
+
+        // ─── PERBAIKAN: Simpan nama asli PDF ───
+        if ($request->hasFile('pdf')) {
+            $file = $request->file('pdf');
+            $data['pdf_path'] = $file->store('service-documents', 'public');
+            $data['pdf_original_name'] = $file->getClientOriginalName();
         }
 
         $data['items'] = $this->splitItems($data['items'] ?? '');
         $data['is_published'] = $request->boolean('is_published', true);
 
-        unset($data['image']);
+        unset($data['image'], $data['pdf'], $data['deleted_images']);
 
         ServiceOffering::query()->create($data);
 
@@ -53,19 +69,52 @@ class AdminServiceOfferingController extends Controller
     {
         $data = $this->validatedData($request);
 
-        if ($request->hasFile('image')) {
-            if ($layanan->image_path) {
-                Storage::disk('public')->delete($layanan->image_path);
+        // Path gambar yang dicentang untuk dihapus dari form edit.
+        $deletedImages = collect($request->input('deleted_images', []));
+
+        // Sisa gambar lama setelah yang dihapus dibuang.
+        $remainingPaths = collect($layanan->imagePaths())
+            ->reject(fn (string $path) => $deletedImages->contains($path))
+            ->values();
+
+        $hasNewImages = $request->hasFile('image');
+
+        if ($hasNewImages || $deletedImages->isNotEmpty()) {
+            $newPaths = $hasNewImages ? $this->storeUploadedImages($request) : [];
+
+            $paths = $remainingPaths
+                ->concat($newPaths)
+                ->unique()
+                ->values()
+                ->all();
+
+            foreach ($deletedImages as $deletedPath) {
+                if (! str_starts_with($deletedPath, 'http') && ! str_starts_with($deletedPath, 'images/')) {
+                    Storage::disk('public')->delete($deletedPath);
+                }
             }
 
-            $data['image_path'] = $request->file('image')->store('service-offerings', 'public');
-            $data['legacy_image'] = null;
+            $data['image_path'] = $paths[0] ?? null;
+            $data['image_paths'] = $paths;
+
+            if (empty($paths)) {
+                $data['legacy_image'] = null;
+            }
+        }
+
+        // ─── PERBAIKAN: Update PDF dengan nama asli ───
+        if ($request->hasFile('pdf')) {
+            $this->deleteStoredPdf($layanan);
+
+            $file = $request->file('pdf');
+            $data['pdf_path'] = $file->store('service-documents', 'public');
+            $data['pdf_original_name'] = $file->getClientOriginalName();
         }
 
         $data['items'] = $this->splitItems($data['items'] ?? '');
         $data['is_published'] = $request->boolean('is_published');
 
-        unset($data['image']);
+        unset($data['image'], $data['pdf'], $data['deleted_images']);
 
         $layanan->update($data);
 
@@ -74,9 +123,8 @@ class AdminServiceOfferingController extends Controller
 
     public function destroy(ServiceOffering $layanan): RedirectResponse
     {
-        if ($layanan->image_path) {
-            Storage::disk('public')->delete($layanan->image_path);
-        }
+        $this->deleteStoredImages($layanan);
+        $this->deleteStoredPdf($layanan);
 
         $layanan->delete();
 
@@ -91,10 +139,41 @@ class AdminServiceOfferingController extends Controller
             'title' => ['required', 'string', 'max:180'],
             'summary' => ['required', 'string', 'max:1200'],
             'items' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'array'],
+            'image.*' => ['image', 'max:4096'],
+            'deleted_images' => ['nullable', 'array'],
+            'deleted_images.*' => ['string'],
+            'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
+            'masa_berlaku' => ['nullable', 'string', 'max:50'],
+            'penerbit' => ['nullable', 'string', 'max:150'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_published' => ['nullable', 'boolean'],
         ]);
+    }
+
+    private function storeUploadedImages(Request $request): array
+    {
+        return collect($request->file('image', []))
+            ->filter()
+            ->map(fn ($file) => $file->store('service-offerings', 'public'))
+            ->values()
+            ->all();
+    }
+
+    private function deleteStoredImages(ServiceOffering $service): void
+    {
+        foreach ($service->imagePaths() as $path) {
+            if (! str_starts_with($path, 'http') && ! str_starts_with($path, 'images/')) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+    }
+
+    private function deleteStoredPdf(ServiceOffering $service): void
+    {
+        if ($service->pdf_path && ! str_starts_with($service->pdf_path, 'http')) {
+            Storage::disk('public')->delete($service->pdf_path);
+        }
     }
 
     private function splitItems(string $items): array

@@ -18,14 +18,16 @@ class AdminAttendanceController extends Controller
     {
         $data = $request->validate([
             'date' => ['nullable', 'date'],
+            'location' => ['nullable', 'integer', 'exists:work_locations,id'],
         ]);
 
         $selectedDate = Carbon::parse($data['date'] ?? today())->startOfDay();
-        $employeesCount = Employee::query()->where('is_active', true)->count();
+        $employees = Employee::query()->where('is_active', true)->orderBy('name')->get();
+        $employeesCount = $employees->count();
         $attendances = Attendance::query()
             ->with(['employee', 'workLocation'])
             ->whereDate('attendance_date', $selectedDate)
-            ->latest('check_in_at')
+            ->whereHas('employee', fn ($query) => $query->where('is_active', true))
             ->get();
 
         $locations = WorkLocation::query()
@@ -39,6 +41,22 @@ class AdminAttendanceController extends Controller
             }
         }
 
+        $selectedLocation = $locations->firstWhere('id', (int) ($data['location'] ?? 0)) ?? $locations->first();
+        $attendanceRows = $employees->map(function (Employee $employee) use ($attendances) {
+            $attendance = $attendances->firstWhere('employee_id', $employee->id);
+
+            return [
+                'employee' => $employee,
+                'attendance' => $attendance,
+                'workLocation' => $attendance?->workLocation,
+                'check_in_at' => $attendance?->check_in_at,
+                'check_out_at' => $attendance?->check_out_at,
+                'status' => $attendance
+                    ? ($attendance->check_out_at ? 'checked_out' : $attendance->status)
+                    : 'missing',
+            ];
+        });
+
         $stats = [
             'present' => $attendances->whereIn('status', ['present', 'late'])->count(),
             'late' => $attendances->where('status', 'late')->count(),
@@ -46,7 +64,7 @@ class AdminAttendanceController extends Controller
             'missing' => max($employeesCount - $attendances->count(), 0),
         ];
 
-        return view('admin.attendance', compact('attendances', 'locations', 'stats', 'employeesCount', 'selectedDate'));
+        return view('admin.attendance', compact('attendances', 'attendanceRows', 'locations', 'selectedLocation', 'stats', 'employeesCount', 'selectedDate'));
     }
 
     public function refreshToken(Request $request): RedirectResponse
@@ -58,7 +76,7 @@ class AdminAttendanceController extends Controller
         $location = WorkLocation::query()->findOrFail($data['work_location_id']);
         $this->createQrToken($location);
 
-        return redirect('/admin/absensi')->with('status', 'Token QR baru berhasil dibuat.');
+        return redirect('/admin/absensi?location=' . $location->id)->with('status', 'Token QR baru berhasil dibuat.');
     }
 
     private function createQrToken(WorkLocation $location): AttendanceQrToken

@@ -3,7 +3,7 @@
 @section('content')
     @include('partials.page-hero', [
         'eyebrow' => 'Tentang Kami',
-        'title' => 'Profil perusahaan, pengurus, dan struktur organisasi.',
+        'title' => 'Profil Perusahaan, Pengurus, dan Struktur Organisasi.',
         'subtitle' => 'Mitra Reka Infrastruktur dibangun sebagai konsultan mandiri yang memadukan tenaga ahli berpengalaman, sistem administrasi profesional, dan pendekatan teknis yang tepat guna.',
         'image' => 'hero.jpg',
     ])
@@ -12,7 +12,7 @@
         <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 lg:grid-cols-[0.78fr_1.22fr] lg:px-6">
             <div class="reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Latar Belakang</p>
-                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Berpikir ke depan, bekerja cepat, dan menyelesaikan masalah secara terukur.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Berpikir ke Depan, Bekerja Cepat, dan Menyelesaikan Masalah Secara Terukur.</h2>
             </div>
             <div class="grid gap-6 text-[#4b5565] md:grid-cols-2">
                 <p class="reveal leading-8">Menghadapi perubahan yang cepat dan kompleks, perusahaan dituntut berpandangan ke depan dengan visi dan misi yang akurat, kreativitas, kecepatan bertindak, serta dukungan teknologi.</p>
@@ -28,7 +28,7 @@
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:px-6">
             <div class="reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#1599d3]">Kebersamaan Tim</p>
-                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Didukung tim yang solid dan saling menguatkan.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Didukung Tim yang Solid dan Saling Menguatkan.</h2>
                 <p class="mt-5 max-w-2xl text-base font-medium leading-8 text-[#4b5565]">Kolaborasi internal menjadi bagian penting dalam menjaga kualitas layanan, kecepatan koordinasi, dan ketepatan hasil kerja di setiap proyek.</p>
             </div>
             <figure class="reveal overflow-hidden rounded-lg border border-[#1599d3]/20 bg-white p-2 shadow-xl shadow-[#07113d]/10" style="--delay: 80ms">
@@ -62,7 +62,7 @@
             @endphp
             <div class="mb-10 reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Pengurus Perusahaan</p>
-                <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Manajemen inti perusahaan.</h2>
+                <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Manajemen Inti Perusahaan.</h2>
             </div>
             <div class="management-chart reveal">
                 <article class="management-node management-node-lead" style="--tone: #f39a1e; --tone-soft: #fff4df;">
@@ -102,7 +102,7 @@
         <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
             <div class="mb-12 max-w-4xl reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Struktur Organisasi</p>
-                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-4xl">Struktur pengurus dan pembagian fungsi perusahaan.</h2>
+                <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-4xl">Struktur Pengurus dan Pembagian Fungsi Perusahaan.</h2>
                 <p class="mt-4 max-w-3xl text-base font-medium leading-8 text-[#4b5565]">Alur organisasi ditata dari pengawasan, kepemimpinan, operasional, hingga divisi pendukung agar setiap fungsi terlihat jelas.</p>
             </div>
             <div class="org-chart reveal">

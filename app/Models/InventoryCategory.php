@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class NewsCategory extends Model
+class InventoryCategory extends Model
 {
     protected $fillable = [
         'name',

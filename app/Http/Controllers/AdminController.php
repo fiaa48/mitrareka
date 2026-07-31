@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\AdminProfile;
 use App\Models\ContactMessage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -27,10 +31,12 @@ class AdminController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $isValidUsername = hash_equals(config('admin.username'), $credentials['username']);
-        $isValidPassword = hash_equals(config('admin.password'), $credentials['password']);
+        $adminProfile = AdminProfile::query()
+            ->whereRaw('LOWER(username) = ?', [strtolower(trim($credentials['username']))])
+            ->where('is_active', true)
+            ->first();
 
-        if (! $isValidUsername || ! $isValidPassword) {
+        if (! $adminProfile || ! $adminProfile->passwordMatches($credentials['password'])) {
             return back()
                 ->withErrors(['username' => 'Username atau password admin salah.'])
                 ->onlyInput('username');
@@ -38,9 +44,10 @@ class AdminController extends Controller
 
         $request->session()->regenerate();
         $request->session()->put('admin_authenticated', true);
-        $request->session()->put('admin_username', $credentials['username']);
+        $request->session()->put('admin_id', $adminProfile->id);
+        $request->session()->put('admin_username', $adminProfile->loginUsername());
 
-        return redirect()->intended('/admin')->with('status', 'Berhasil masuk ke admin panel.');
+        return redirect()->intended('/admin')->with('status', 'Berhasil masuk ke admin.');
     }
 
     public function settings(): View
@@ -60,8 +67,11 @@ class AdminController extends Controller
 
     public function profile(): View
     {
+        $adminProfile = AdminProfile::current();
+
         return view('admin.profile', [
-            'adminProfile' => AdminProfile::current(),
+            'adminProfile' => $adminProfile,
+            'canEditCompanyContact' => $adminProfile->isSatria(),
         ]);
     }
 
@@ -69,26 +79,284 @@ class AdminController extends Controller
     {
         $profile = AdminProfile::current();
 
-        $data = $request->validate([
+        $rules = [
+            'username' => ['required', 'string', 'max:80', 'alpha_dash', Rule::unique('admin_profiles', 'username')->ignore($profile->id)],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
             'role' => ['required', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'max:2048'],
-        ]);
+        ];
+
+        if ($profile->isSatria()) {
+            $rules += [
+                'email' => ['required', 'email', 'max:255'],
+                'whatsapp_phone' => ['required', 'string', 'max:50'],
+                'instagram_url' => ['nullable', 'string', 'max:255'],
+                'tiktok_url' => ['nullable', 'string', 'max:255'],
+                'bank_relation' => ['nullable', 'string', 'max:255'],
+                'addresses' => ['nullable', 'array'],
+                'addresses.*.label' => ['nullable', 'string', 'max:80'],
+                'addresses.*.address' => ['nullable', 'string', 'max:500'],
+            ];
+        }
+
+        $data = $request->validate($rules);
 
         if ($request->hasFile('photo')) {
             if ($profile->photo_path) {
                 Storage::disk('public')->delete($profile->photo_path);
             }
-
             $data['photo_path'] = $request->file('photo')->store('admin-profiles', 'public');
         }
 
         unset($data['photo']);
 
-        $profile->update($data);
+        if ($profile->isSatria()) {
+            $data['addresses'] = collect($data['addresses'] ?? [])
+                ->map(fn ($address) => [
+                    'label' => trim((string) ($address['label'] ?? 'Alamat Kantor')),
+                    'address' => trim((string) ($address['address'] ?? '')),
+                ])
+                ->filter(fn ($address) => $address['address'] !== '')
+                ->values()
+                ->all();
+        }
 
-        return back()->with('status', 'Profil admin berhasil diperbarui.');
+        $profile->update($data);
+        $request->session()->put('admin_username', $profile->loginUsername());
+
+        // ── Refresh data agar session terbaru ──
+        $profile->refresh();
+        if (Auth::check()) {
+            $user = Auth::user();
+            if ($user instanceof \Illuminate\Database\Eloquent\Model && method_exists($user, 'refresh')) {
+                $user->refresh();
+            }
+        }
+
+        return redirect('/admin?t=' . time())
+            ->with('status', 'Profil admin berhasil diperbarui.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $profile = AdminProfile::current();
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'new_password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        if (! $profile->passwordMatches($data['current_password'])) {
+            return back()->withErrors(['current_password' => 'Kata sandi lama tidak sesuai.']);
+        }
+
+        $profile->setPassword($data['new_password']);
+        $profile->save();
+
+        return back()->with('status', 'Kata sandi berhasil diperbarui.');
+    }
+
+    public function admins(): View
+    {
+        $admins = AdminProfile::query()->orderBy('name')->get();
+        $currentAdmin = AdminProfile::current();
+
+        return view('admin.admins.index', [
+            'admins' => $admins,
+            'currentAdmin' => $currentAdmin,
+            'canManageAdmins' => $currentAdmin->canManageAdmins(),
+            'maxAdmins' => AdminProfile::MAX_ADMINS,
+        ]);
+    }
+
+    public function createAdmin(): View|RedirectResponse
+    {
+        $this->authorizeSatria();
+
+        if (AdminProfile::query()->count() >= AdminProfile::MAX_ADMINS) {
+            return redirect('/admin/admins')->withErrors(['admins' => 'Maksimal hanya 5 akun admin.']);
+        }
+
+        return view('admin.admins.create');
+    }
+
+    public function storeAdmin(Request $request): RedirectResponse
+    {
+        $this->authorizeSatria();
+
+        if (AdminProfile::query()->count() >= AdminProfile::MAX_ADMINS) {
+            return back()->withErrors(['admins' => 'Maksimal hanya 5 akun admin.'])->withInput();
+        }
+
+        $data = $this->validateAdminPayload($request);
+
+        $wantsSuperAdmin = ($data['role'] ?? null) === 'Super Admin';
+        $pin = $data['pin'];
+        unset($data['pin'], $data['pin_confirmation']);
+
+        DB::transaction(function () use ($data, $pin, $wantsSuperAdmin) {
+            if ($wantsSuperAdmin) {
+                $oldSuperAdmin = AdminProfile::query()->where('is_super_admin', true)->first();
+                if ($oldSuperAdmin) {
+                    // Pindahkan data kontak perusahaan ke admin baru
+                    $data['email'] = $oldSuperAdmin->email;
+                    $data['whatsapp_phone'] = $oldSuperAdmin->whatsapp_phone;
+                    $data['instagram_url'] = $oldSuperAdmin->instagram_url;
+                    $data['tiktok_url'] = $oldSuperAdmin->tiktok_url;
+                    $data['bank_relation'] = $oldSuperAdmin->bank_relation;
+                    $data['addresses'] = $oldSuperAdmin->addresses;
+                    // Turunkan Super Admin lama jadi admin biasa & kosongkan kontaknya
+                    $oldSuperAdmin->update([
+                        'is_super_admin' => false,
+                        'role' => 'Admin',
+                        'email' => $oldSuperAdmin->email,
+                        'whatsapp_phone' => null,
+                        'instagram_url' => null,
+                        'tiktok_url' => null,
+                        'bank_relation' => null,
+                        'addresses' => null,
+                    ]);
+                }
+
+                $data['is_super_admin'] = true;
+                $data['role'] = 'Super Admin';
+            }
+
+            $admin = new AdminProfile($data);
+            $admin->setPassword($pin);
+            $admin->is_active = true;
+            $admin->save();
+        });
+
+        return redirect('/admin/admins')->with('status', 'Admin berhasil ditambahkan.');
+    }
+
+    public function editAdmin(AdminProfile $admin): View
+    {
+        $current = AdminProfile::current();
+
+        abort_unless(
+            $current->canManageAdmins() || $current->id === $admin->id,
+            403,
+            'Anda hanya bisa mengedit profil Anda sendiri.'
+        );
+
+        return view('admin.admins.edit', [
+            'admin' => $admin,
+            'canManageAdmins' => $current->canManageAdmins(),
+        ]);
+    }
+
+    public function updateAdmin(Request $request, AdminProfile $admin): RedirectResponse
+    {
+        $current = AdminProfile::current();
+
+        abort_unless(
+            $current->canManageAdmins() || $current->id === $admin->id,
+            403,
+            'Anda hanya bisa mengedit profil Anda sendiri.'
+        );
+
+        $rules = [
+            'username' => ['required', 'string', 'max:80', 'alpha_dash', Rule::unique('admin_profiles', 'username')->ignore($admin->id)],
+            'name' => ['required', 'string', 'max:255'],
+            'whatsapp_phone' => ['nullable', 'string', 'max:50'],
+            'pin' => ['nullable', 'string', 'min:4'],
+        ];
+
+        $wantsSuperAdmin = false;
+
+        if ($current->canManageAdmins()) {
+            $rules['role'] = ['required', 'string', 'max:255'];
+            $rules['is_active'] = ['nullable', 'boolean'];
+            $wantsSuperAdmin = $request->input('role') === 'Super Admin';
+        }
+
+        $data = $request->validate($rules);
+
+        $pin = $data['pin'] ?? null;
+        unset($data['pin'], $data['pin_confirmation']);
+
+        if ($current->canManageAdmins()) {
+            $data['is_active'] = $request->boolean('is_active');
+        } else {
+            unset($data['role'], $data['is_active']);
+        }
+
+        DB::transaction(function () use ($admin, $current, $data, $pin, $wantsSuperAdmin) {
+            if ($wantsSuperAdmin && ! $admin->isSatria()) {
+                // Pindahkan data kontak perusahaan dari Super Admin lama ke admin baru
+                $data['email'] = $current->email;
+                $data['whatsapp_phone'] = $current->whatsapp_phone;
+                $data['instagram_url'] = $current->instagram_url;
+                $data['tiktok_url'] = $current->tiktok_url;
+                $data['bank_relation'] = $current->bank_relation;
+                $data['addresses'] = $current->addresses;
+
+                // Turunkan Super Admin lama (yang sedang login) jadi admin biasa
+                // (kosongkan data kontak perusahaan dari akun lama, karena sudah dipindah)
+                $current->update([
+                    'is_super_admin' => false,
+                    'role' => 'Admin',
+                    'email' => $current->email,
+                    'whatsapp_phone' => null,
+                    'instagram_url' => null,
+                    'tiktok_url' => null,
+                    'bank_relation' => null,
+                    'addresses' => null,
+                ]);
+
+                $data['is_super_admin'] = true;
+                $data['role'] = 'Super Admin';
+            }
+
+            $admin->fill($data);
+
+            if ($pin) {
+                $admin->setPassword($pin);
+            }
+
+            $admin->save();
+        });
+
+        return redirect('/admin/admins')->with('status', 'Admin berhasil diperbarui.');
+    }
+
+    public function activateAdmin(AdminProfile $admin): RedirectResponse
+    {
+        $this->authorizeSatria();
+        $admin->update(['is_active' => true]);
+
+        return back()->with('status', 'Admin berhasil diaktifkan.');
+    }
+
+    public function deactivateAdmin(AdminProfile $admin): RedirectResponse
+    {
+        $this->authorizeSatria();
+
+        if ($admin->isSatria()) {
+            return back()->withErrors(['admin' => 'Akun Super Admin tidak boleh dinonaktifkan.']);
+        }
+
+        $admin->update(['is_active' => false]);
+
+        return back()->with('status', 'Admin berhasil dinonaktifkan.');
+    }
+
+    public function destroyAdmin(AdminProfile $admin): RedirectResponse
+    {
+        $this->authorizeSatria();
+
+        if ($admin->isSatria() || $admin->id === AdminProfile::current()->id) {
+            return back()->withErrors(['admin' => 'Akun ini tidak boleh dihapus.']);
+        }
+
+        if ($admin->photo_path) {
+            Storage::disk('public')->delete($admin->photo_path);
+        }
+
+        $admin->delete();
+
+        return back()->with('status', 'Admin berhasil dihapus.');
     }
 
     public function inbox(): View
@@ -108,12 +376,54 @@ class AdminController extends Controller
         return view('admin.inbox', compact('messages', 'unreadMessagesCount'));
     }
 
+    public function messageNotifications(): JsonResponse
+    {
+        $unreadCount = ContactMessage::query()
+            ->whereNull('read_at')
+            ->count();
+
+        $messages = ContactMessage::query()
+            ->whereNull('read_at')
+            ->latest('updated_at')
+            ->limit(5)
+            ->get()
+            ->map(fn (ContactMessage $message) => [
+                'id' => $message->id,
+                'name' => $message->name,
+                'company' => $message->company,
+                'message' => $message->message ?: 'Pengunjung memulai chat dengan MIRA.',
+                'source' => strtoupper($message->source ?: 'mira'),
+                'time' => optional($message->updated_at)->format('H:i'),
+            ]);
+
+        return response()->json([
+            'unread_count' => $unreadCount,
+            'messages' => $messages,
+        ]);
+    }
+
     public function logout(Request $request): RedirectResponse
     {
-        $request->session()->forget(['admin_authenticated', 'admin_username']);
+        $request->session()->forget(['admin_authenticated', 'admin_id', 'admin_username']);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect('/admin/login')->with('status', 'Admin berhasil logout.');
+    }
+
+    private function authorizeSatria(): void
+    {
+        abort_unless(AdminProfile::current()->canManageAdmins(), 403, 'Hanya admin Satria yang bisa mengakses aksi ini.');
+    }
+
+    private function validateAdminPayload(Request $request): array
+    {
+        return $request->validate([
+            'username' => ['required', 'string', 'max:80', 'alpha_dash', Rule::unique('admin_profiles', 'username')],
+            'name' => ['required', 'string', 'max:255'],
+            'role' => ['required', 'string', 'max:255'],
+            'whatsapp_phone' => ['nullable', 'string', 'max:50'],
+            'pin' => ['required', 'string', 'min:4'],
+        ]);
     }
 }
