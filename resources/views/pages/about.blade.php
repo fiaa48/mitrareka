@@ -5,7 +5,9 @@
         'eyebrow' => 'Tentang Kami',
         'title' => 'Profil Perusahaan, Pengurus, dan Struktur Organisasi.',
         'subtitle' => 'Mitra Reka Infrastruktur dibangun sebagai konsultan mandiri yang memadukan tenaga ahli berpengalaman, sistem administrasi profesional, dan pendekatan teknis yang tepat guna.',
-        'image' => 'hero.jpg',
+        'image' => isset($companyProfile) && $companyProfile->hero_image_path
+            ? 'storage/' . $companyProfile->hero_image_path
+            : 'hero.jpg',
     ])
 
     <section class="bg-white">
@@ -25,14 +27,34 @@
     </section>
 
     <section class="bg-[#f6f8fb]">
+        @php
+            $teamImages = isset($companyProfile)
+                ? collect($companyProfile->team_image_paths ?: [])->map(fn ($path) => asset('storage/' . $path))->values()
+                : collect();
+        @endphp
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:px-6">
             <div class="reveal">
                 <p class="text-sm font-black uppercase tracking-[0.22em] text-[#1599d3]">Kebersamaan Tim</p>
                 <h2 class="mt-4 text-3xl font-black leading-tight text-[#07113d] sm:text-5xl">Didukung Tim yang Solid dan Saling Menguatkan.</h2>
                 <p class="mt-5 max-w-2xl text-base font-medium leading-8 text-[#4b5565]">Kolaborasi internal menjadi bagian penting dalam menjaga kualitas layanan, kecepatan koordinasi, dan ketepatan hasil kerja di setiap proyek.</p>
             </div>
-            <figure class="reveal overflow-hidden rounded-lg border border-[#1599d3]/20 bg-white p-2 shadow-xl shadow-[#07113d]/10" style="--delay: 80ms">
-                <img src="{{ asset('images/mireka/team-about.jpeg') }}" alt="Kebersamaan tim PT Mitra Reka Infrastruktur" class="aspect-[4/3] w-full rounded-md object-cover">
+            <figure class="reveal relative overflow-hidden rounded-lg border border-[#1599d3]/20 bg-white p-2 shadow-xl shadow-[#07113d]/10" style="--delay: 80ms" data-team-slider>
+                <div class="flex transition-transform duration-500 ease-out" data-team-track>
+                    @forelse ($teamImages as $image)
+                        <img src="{{ $image }}" alt="Kebersamaan tim PT Mitra Reka Infrastruktur" class="aspect-[4/3] min-w-full rounded-md object-cover">
+                    @empty
+                        <img src="{{ asset('images/mireka/team-about.jpeg') }}" alt="Kebersamaan tim PT Mitra Reka Infrastruktur" class="aspect-[4/3] min-w-full rounded-md object-cover">
+                    @endforelse
+                </div>
+                @if ($teamImages->count() > 1)
+                    <button type="button" data-team-prev aria-label="Foto sebelumnya" class="absolute left-5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-[#07113d]/75 text-white transition hover:bg-[#07113d]">&#10094;</button>
+                    <button type="button" data-team-next aria-label="Foto berikutnya" class="absolute right-5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-[#07113d]/75 text-white transition hover:bg-[#07113d]">&#10095;</button>
+                    <div class="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
+                        @foreach ($teamImages as $image)
+                            <button type="button" data-team-dot="{{ $loop->index }}" aria-label="Tampilkan foto {{ $loop->iteration }}" class="h-2.5 w-2.5 rounded-full bg-white/70"></button>
+                        @endforeach
+                    </div>
+                @endif
             </figure>
         </div>
     </section>
@@ -231,4 +253,24 @@
             </div>
         </div>
     </section>
+    <script>
+        document.querySelectorAll('[data-team-slider]').forEach((slider) => {
+            const track = slider.querySelector('[data-team-track]');
+            const dots = [...slider.querySelectorAll('[data-team-dot]')];
+            if (dots.length < 2) return;
+            let active = 0;
+            const show = (index) => {
+                active = (index + dots.length) % dots.length;
+                track.style.transform = `translateX(-${active * 100}%)`;
+                dots.forEach((dot, i) => dot.classList.toggle('bg-[#1599d3]', i === active));
+                dots.forEach((dot, i) => dot.classList.toggle('bg-white/70', i !== active));
+            };
+            let timer = setInterval(() => show(active + 1), 5000);
+            const restart = () => { clearInterval(timer); timer = setInterval(() => show(active + 1), 5000); };
+            slider.querySelector('[data-team-prev]')?.addEventListener('click', () => { show(active - 1); restart(); });
+            slider.querySelector('[data-team-next]')?.addEventListener('click', () => { show(active + 1); restart(); });
+            dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+            show(0);
+        });
+    </script>
 @endsection

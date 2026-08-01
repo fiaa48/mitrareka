@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ServiceOffering;
-use Illuminate\Support\Str;
+use App\Models\SurveyService;
 use Illuminate\View\View;
 
 class SurveyServiceController extends Controller
 {
     public function __invoke(): View
     {
-        $surveyServices = [
+        /*$surveyServices = [
             [
                 'title' => 'Survei LHR',
                 'image' => 'images/services/lhr.jpg',
@@ -231,58 +230,17 @@ class SurveyServiceController extends Controller
                 'benefits' => ['Memberikan data kuat tekan aktual dari sampel struktur', 'Meningkatkan kepastian asesmen teknis', 'Menjadi rujukan kalibrasi hasil NDT'],
                 'deliverables' => ['Sampel inti beton', 'Hasil uji kuat tekan laboratorium', 'Dokumentasi titik coring', 'Laporan evaluasi dan rekomendasi'],
             ],
-        ];
+        ];*/
 
-        $managedSurveyGallery = ServiceOffering::query()
-            ->where('type', 'non_construction')
-            ->where(function ($query) {
-                $query->where('title', 'like', '%Jasa Survey%')
-                    ->orWhere('title', 'like', '%Jasa Survei%');
-            })
-            ->latest()
-            ->get()
-            ->flatMap(fn (ServiceOffering $service) => $service->imageUrls())
-            ->unique()
-            ->values();
-
-        $managedGalleryCount = $managedSurveyGallery->count();
-
-        $surveyServices = collect($surveyServices)
-            ->map(function (array $service, int $index) use ($managedSurveyGallery, $managedGalleryCount) {
-                $imageInfo = pathinfo($service['image']);
-                $galleryBase = $imageInfo['dirname'] . '/' . $imageInfo['filename'];
-                $defaultGallery = collect([
-                    $galleryBase . '-1.jpg',
-                    $galleryBase . '-2.jpg',
-                    $galleryBase . '-3.jpg',
-                ])->map(fn (string $image) => asset($image));
-
-                if ($managedGalleryCount > 0) {
-                    // Rotasi urutan pool foto database berdasarkan index item, supaya
-                    // tiap item survei menampilkan foto utama yang berbeda-beda
-                    // (foto besar item ke-N dimulai dari foto ke-N di pool database).
-                    $gallery = $managedSurveyGallery
-                        ->values()
-                        ->sortBy(fn ($image, $i) => ($i - $index + $managedGalleryCount) % $managedGalleryCount)
-                        ->values();
-                } else {
-                    $gallery = $defaultGallery;
-                }
-
-                return array_merge($service, [
-                    'id' => 'survey-' . $index,
-                    'number' => str_pad($index + 1, 2, '0', STR_PAD_LEFT),
-                    'summary' => Str::limit($service['what'], 132),
-                    'image_url' => $gallery->first() ?? asset($service['image']),
-                    'objectives' => [
-                        $service['why'],
-                        'Menyediakan data teknis yang dapat diverifikasi sebagai dasar perencanaan, kajian, desain, atau evaluasi konstruksi.',
-                        'Mengurangi ketidakpastian kondisi lapangan sehingga keputusan proyek dapat disusun lebih tepat, efisien, dan terukur.',
-                    ],
-                    'gallery' => $gallery->values()->all(),
-                ]);
-            })
-            ->values();
+        $surveyServices = SurveyService::query()->where('is_published', true)->orderBy('sort_order')->get()
+            ->values()->map(function (SurveyService $service, int $index) {
+                $gallery = $service->imageUrls();
+                $fallback = asset('images/services/jasa-survei-hero.jpg');
+                return ['id' => $service->id, 'number' => str_pad($index + 1, 2, '0', STR_PAD_LEFT), 'title' => $service->title,
+                    'summary' => \Illuminate\Support\Str::limit($service->description ?: $service->title, 132), 'what' => $service->description ?: '-',
+                    'objectives' => $service->objectives ?: [], 'benefits' => $service->benefits ?: [], 'applications' => $service->applications ?: [], 'deliverables' => $service->deliverables ?: [],
+                    'icon' => 'map', 'image_url' => $gallery[0] ?? $fallback, 'gallery' => $gallery ?: [$fallback]];
+            });
 
         return view('pages.services-survey', compact('surveyServices'));
     }

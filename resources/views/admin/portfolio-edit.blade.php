@@ -319,7 +319,7 @@
                             @error('category') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
 
-                        <!-- 2 kolom: Klien + Lokasi -->
+                        <!-- Klien, provinsi, dan lokasi detail -->
                         <div class="form-group">
                             <label><i class="fas fa-user"></i> Klien</label>
                             <div class="input-wrap">
@@ -328,9 +328,22 @@
                         </div>
 
                         <div class="form-group">
+                            <label><i class="fas fa-map"></i> Provinsi</label>
+                            <div class="input-wrap">
+                                <select name="province">
+                                    <option value="">Pilih provinsi</option>
+                                    @foreach ($provinces as $province)
+                                        <option value="{{ $province }}" @selected(old('province', $project->provinceName()) === $province)>{{ $province }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('province') <span class="error-text">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="form-group">
                             <label><i class="fas fa-map-marker-alt"></i> Lokasi</label>
                             <div class="input-wrap">
-                                <input name="location" value="{{ old('location', $project->location) }}" placeholder="Kota / provinsi">
+                                <input name="location" value="{{ old('location', $project->location) }}" placeholder="Kota / kabupaten / wilayah">
                             </div>
                         </div>
 
@@ -352,28 +365,38 @@
                         </div>
 
                         <!-- ════════════════════════════════════════════════════════════ -->
+                        <div class="form-group" style="grid-column:1/-1;">
+                            <label><i class="fas fa-image"></i> Foto Latar Detail</label>
+                            @if ($project->coverImageUrl())
+                                <div style="display:flex;align-items:center;gap:12px;margin:0 0 10px;"><img src="{{ $project->coverImageUrl() }}" alt="Foto latar saat ini" style="width:120px;height:76px;object-fit:cover;border-radius:8px"><label style="font-size:.8rem"><input type="checkbox" name="remove_cover_image" value="1"> Hapus foto latar</label></div>
+                            @endif
+                            <div class="input-wrap"><input type="file" name="cover_image" accept="image/*"></div>
+                            <small style="display:block;margin-top:8px;color:var(--text-muted)">Unggah foto baru untuk mengganti foto utama detail di halaman website.</small>
+                            @error('cover_image') <span class="error-text">{{ $message }}</span> @enderror
+                        </div>
+
                         <!-- BAGIAN GAMBAR - DESAIN BARU                              -->
                         <!-- ════════════════════════════════════════════════════════════ -->
                         <div class="form-group" style="grid-column:1/-1;">
-                            <label><i class="fas fa-image"></i> Gambar Project</label>
+                            <label><i class="fas fa-images"></i> Galeri Project <span id="galleryCount" style="margin-left:auto">{{ count($project->imagePaths()) }}/5</span></label>
 
                             <!-- Preview gambar yang sudah ada -->
-                            @if ($project->imageUrl())
-                                <div class="image-preview">
-                                    <img src="{{ $project->imageUrl() }}" alt="{{ $project->title }}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius);">
-                                </div>
-                            @endif
+                            <div id="galleryPreview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:12px;">
+                                @foreach ($project->imageUrls() as $index => $url)
+                                    <div class="gallery-photo" style="position:relative;border:1px solid var(--border-color);border-radius:10px;overflow:hidden;background:#fff"><img src="{{ $url }}" alt="{{ $project->title }} {{ $index + 1 }}" style="width:100%;height:100px;object-fit:cover;display:block"><input class="delete-photo" type="checkbox" name="deleted_images[]" value="{{ $project->imagePaths()[$index] }}" hidden><button class="remove-gallery-image" type="button" aria-label="Hapus gambar {{ $index + 1 }}" style="position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:#dc2626;color:#fff;box-shadow:0 2px 7px #0005;cursor:pointer"><i class="fas fa-times"></i></button></div>
+                                @endforeach
+                            </div>
 
                             <!-- Upload gambar (custom, tanpa "No file chosen") -->
                             <div class="file-input-wrapper">
                                 <label for="imageUpload" class="file-label">
-                                    <i class="fas fa-upload"></i> Pilih Gambar
+                                    <i class="fas fa-upload"></i> Tambah Gambar
                                 </label>
-                                <input type="file" name="image" id="imageUpload" accept="image/*">
-                                <span class="file-name" id="fileNames">Tidak ada file dipilih</span>
+                                <input type="file" name="images[]" id="imageUpload" accept="image/*" multiple>
+                                <span class="file-name" id="fileNames">Maksimal 5 gambar</span>
                             </div>
-                            <span style="font-size:0.7rem;color:var(--text-muted);">Kosongkan jika tidak ingin mengganti gambar.</span>
-                            @error('image') <span class="error-text">{{ $message }}</span> @enderror
+                            <span style="font-size:0.7rem;color:var(--text-muted);">Hapus gambar lama untuk menambah gambar saat batas maksimal tercapai.</span>
+                            @error('images') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
 
                         <!-- Checkbox: Tampilkan + Unggulan (full-width) -->
@@ -462,13 +485,25 @@
             const fileNamesSpan = document.getElementById('fileNames');
             if (imageUpload && fileNamesSpan) {
                 imageUpload.addEventListener('change', function() {
-                    if (this.files.length > 0) {
-                        fileNamesSpan.textContent = this.files[0].name;
-                    } else {
-                        fileNamesSpan.textContent = 'Tidak ada file dipilih';
-                    }
+                    const existing={{ count($project->imagePaths()) }}-[...document.querySelectorAll('.delete-photo:checked')].length;
+                    const files=[...this.files].slice(0, Math.max(0, 5-existing));
+                    if(files.length < this.files.length) alert('Batas maksimal upload adalah 5 gambar.');
+                    const transfer=new DataTransfer(); files.forEach(file=>transfer.items.add(file)); this.files=transfer.files;
+                    fileNamesSpan.textContent = files.length ? files.length+' gambar dipilih' : 'Maksimal 5 gambar';
+                    document.querySelectorAll('.new-photo').forEach(el=>el.remove());
+                    files.forEach(file=>{const img=document.createElement('img');img.className='new-photo';img.src=URL.createObjectURL(file);img.alt='Preview gambar baru';img.style.cssText='width:120px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--border-color)';document.getElementById('galleryPreview').appendChild(img);});
                 });
             }
+
+            document.querySelectorAll('.remove-gallery-image').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    const photo = this.closest('.gallery-photo');
+                    photo.querySelector('.delete-photo').checked = true;
+                    photo.style.display = 'none';
+                    const remaining = document.querySelectorAll('.gallery-photo:not([style*="display: none"])').length;
+                    document.getElementById('galleryCount').textContent = remaining + '/5';
+                });
+            });
 
             // ── 3D Tilt effect on card ──
             const card = document.getElementById('formCard');

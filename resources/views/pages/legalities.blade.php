@@ -1,6 +1,14 @@
 @extends('layouts.company', ['title' => 'Legalitas | PT Mitra Reka Infrastruktur'])
 
 @section('content')
+    @php
+        $legalDocuments = collect($companyProfile->legal_documents ?: config('mireka.legalities', []));
+        $sbuDocuments = collect($companyProfile->sbu_documents ?: config('mireka.sbu', []));
+        $nonConstructionLegalities = collect($companyProfile->non_construction_legalities ?: [
+            'Jasa Khusus', 'Jasa Konsultansi Manajemen', 'Jasa Studi Penelitian dan Bantuan Teknik',
+            'Jasa Survey', 'Keuangan', 'Telematika', 'Transportasi',
+        ]);
+    @endphp
     @include('partials.page-hero', [
         'eyebrow' => 'Legalitas',
         'title' => 'Kredensial, Asosiasi, dan Sertifikat Badan Usaha.',
@@ -16,7 +24,7 @@
                 <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Fondasi Administrasi Perusahaan.</h2>
             </div>
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                @foreach (config('mireka.legalities') as $index => $item)
+                @foreach ($legalDocuments as $index => $item)
                     <article class="reveal rounded-xl border-2 border-black/10 bg-[#f6f8fb] p-6 shadow-md transition-shadow hover:shadow-lg" style="--delay: {{ ($index % 3) * 80 }}ms">
                         <p class="text-xs font-black uppercase tracking-[0.18em] text-[#f39a1e]">{{ $item['title'] }}</p>
                         <h3 class="mt-3 text-2xl font-black leading-tight text-[#07113d]">{{ $item['value'] }}</h3>
@@ -39,14 +47,14 @@
                 // Gabungkan data SBU dan dokumen layanan dari database
                 $allItems = collect();
 
-                // 1. Ambil data SBU dari database (model Sbu)
-                if (isset($sbuItems) && $sbuItems->isNotEmpty()) {
-                    foreach ($sbuItems as $sbu) {
+                // 1. Ambil data SBU yang dikelola dari halaman admin
+                if ($sbuDocuments->isNotEmpty()) {
+                    foreach ($sbuDocuments as $sbu) {
                         $allItems->push([
-                            'code'   => $sbu->code,
-                            'title'  => $sbu->title,
-                            'valid'  => $sbu->valid ?? '—',
-                            'issuer' => $sbu->issuer ?? '—',
+                            'code'   => $sbu['code'] ?? '',
+                            'title'  => $sbu['title'] ?? '',
+                            'valid'  => $sbu['valid'] ?? '—',
+                            'issuer' => $sbu['issuer'] ?? '—',
                             'type'   => 'sbu',
                             'color'  => '#f39a1e',
                         ]);
@@ -117,7 +125,7 @@
                 <h2 class="mt-4 text-3xl font-black leading-tight sm:text-5xl">Bidang Pendukung untuk Kebutuhan Jasa Profesional.</h2>
             </div>
             <div class="grid gap-3 sm:grid-cols-2 reveal" style="--delay: 120ms">
-                @foreach (['Jasa Khusus', 'Jasa Konsultansi Manajemen', 'Jasa Studi Penelitian dan Bantuan Teknik', 'Jasa Survey', 'Keuangan', 'Telematika', 'Transportasi'] as $item)
+                @foreach ($nonConstructionLegalities as $item)
                     <div class="rounded-xl border-2 border-white/15 bg-white/[0.08] px-5 py-4 text-sm font-bold text-white/88 shadow-sm transition-shadow hover:shadow-md">{{ $item }}</div>
                 @endforeach
             </div>

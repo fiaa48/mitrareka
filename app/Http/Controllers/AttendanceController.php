@@ -5,47 +5,35 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\AttendanceQrToken;
 use App\Models\Employee;
+use App\Models\WorkLocation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
     public function showLogin(Request $request): View|RedirectResponse
     {
-        if ($request->session()->get('employee_authenticated')) {
-            return redirect('/absensi');
-        }
-
-        return view('attendance.login');
+        return $request->session()->get('employee_authenticated') ? redirect()->route('attendance.dashboard') : view('attendance.login');
     }
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'employee_code' => ['required', 'string'],
-            'pin' => ['required', 'string'],
-        ]);
-
-        $employee = Employee::query()
-            ->where('employee_code', strtoupper(trim($credentials['employee_code'])))
-            ->where('is_active', true)
-            ->first();
-
-        if (! $employee || ! $employee->pin_hash || ! Hash::check($credentials['pin'], $employee->pin_hash)) {
-            return back()
-                ->withErrors(['employee_code' => 'Kode karyawan atau PIN salah.'])
-                ->onlyInput('employee_code');
+        $data = $request->validate(['employee_code' => ['required', 'string'], 'pin' => ['required', 'string']]);
+        $login = trim($data['employee_code']);
+        $employee = Employee::query()->where('is_active', true)->where(fn ($query) => $query->where('employee_code', strtoupper($login))->orWhere('username', $login))->first();
+        if (! $employee || ! $employee->pin_hash || ! Hash::check($data['pin'], $employee->pin_hash)) {
+            return back()->withErrors(['employee_code' => 'Kode/username atau PIN salah.'])->onlyInput('employee_code');
         }
-
         $request->session()->regenerate();
         $request->session()->put('employee_authenticated', true);
         $request->session()->put('employee_id', $employee->id);
 
-        return redirect()->intended('/absensi')->with('status', 'Berhasil login karyawan.');
+        return redirect()->route('attendance.dashboard');
     }
 
     public function logout(Request $request): RedirectResponse
@@ -54,125 +42,163 @@ class AttendanceController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/absensi/login')->with('status', 'Berhasil logout.');
+        return redirect()->route('attendance.login')->with('status', 'Berhasil logout.');
     }
 
     public function show(): View
     {
-        $employee = Employee::query()->findOrFail(session('employee_id'));
-        $todayAttendance = Attendance::query()
-            ->with('workLocation')
-            ->where('employee_id', $employee->id)
-            ->whereDate('attendance_date', today())
-            ->first();
+        $employee = $this->employee();
+        $todayAttendance = $this->todayAttendance($employee);
+
+        return view('attendance.dashboard', compact('employee', 'todayAttendance'));
+    }
+
+    public function office(): View
+    {
+        $employee = $this->employee();
+        $todayAttendance = $this->todayAttendance($employee);
 
         return view('attendance.check', compact('employee', 'todayAttendance'));
     }
 
-    public function store(Request $request): JsonResponse
+    public function method(): View
     {
-        $data = $request->validate([
-            'qr_token' => ['required', 'string'],
-            'action' => ['required', 'in:check_in,check_out'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'accuracy' => ['nullable', 'numeric', 'min:0'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $token = AttendanceQrToken::query()
-            ->with('workLocation')
-            ->where('token', strtoupper(trim($data['qr_token'])))
-            ->where('expires_at', '>=', now())
-            ->first();
-
-        if (! $token || ! $token->workLocation || ! $token->workLocation->is_active) {
-            return response()->json([
-                'message' => 'Token QR tidak valid atau sudah kedaluwarsa.',
-            ], 422);
-        }
-
-        $location = $token->workLocation;
-        $distance = $this->distanceInMeters(
-            (float) $data['latitude'],
-            (float) $data['longitude'],
-            (float) $location->latitude,
-            (float) $location->longitude,
-        );
-
-        if ($distance > $location->radius_meters) {
-            return response()->json([
-                'message' => 'Lokasi kamu di luar radius ' . $location->radius_meters . ' meter dari ' . $location->name . '.',
-                'distance' => round($distance),
-            ], 422);
-        }
-
-        $employee = Employee::query()
-            ->where('is_active', true)
-            ->findOrFail($request->session()->get('employee_id'));
-        $now = now();
-        $attendance = Attendance::query()->firstOrNew([
-            'employee_id' => $employee->id,
-            'attendance_date' => today()->toDateString(),
-        ]);
-
-        if ($data['action'] === 'check_in') {
-            if ($attendance->check_in_at) {
-                return response()->json([
-                    'message' => 'Kamu sudah check-in hari ini.',
-                ], 422);
-            }
-
-            $attendance->fill([
-                'work_location_id' => $location->id,
-                'check_in_at' => $now,
-                'check_in_latitude' => $data['latitude'],
-                'check_in_longitude' => $data['longitude'],
-                'check_in_accuracy' => isset($data['accuracy']) ? (int) $data['accuracy'] : null,
-                'status' => $this->isLate($now, $location->start_time, $location->grace_minutes) ? 'late' : 'present',
-                'note' => $data['note'] ?? null,
-            ]);
-        }
-
-        if ($data['action'] === 'check_out') {
-            if (! $attendance->exists || ! $attendance->check_in_at) {
-                return response()->json([
-                    'message' => 'Kamu perlu check-in dulu sebelum check-out.',
-                ], 422);
-            }
-
-            if ($attendance->check_out_at) {
-                return response()->json([
-                    'message' => 'Kamu sudah check-out hari ini.',
-                ], 422);
-            }
-
-            $attendance->fill([
-                'work_location_id' => $location->id,
-                'check_out_at' => $now,
-                'check_out_latitude' => $data['latitude'],
-                'check_out_longitude' => $data['longitude'],
-                'check_out_accuracy' => isset($data['accuracy']) ? (int) $data['accuracy'] : null,
-                'note' => $data['note'] ?? $attendance->note,
-            ]);
-        }
-
-        $attendance->save();
-
-        return response()->json([
-            'message' => $data['action'] === 'check_in' ? 'Check-in berhasil disimpan.' : 'Check-out berhasil disimpan.',
-            'status' => $attendance->status,
-            'checked_out' => (bool) $attendance->check_out_at,
-            'time' => $now->format('H:i'),
-            'distance' => round($distance),
-        ]);
+        return view('attendance.method', ['employee' => $this->employee()]);
     }
 
-    private function isLate(Carbon $now, string $startTime, int $graceMinutes): bool
+    public function history(Request $request): View
     {
-        $deadline = Carbon::parse(today()->toDateString() . ' ' . $startTime)->addMinutes($graceMinutes);
+        $employee = $this->employee();
+        $month = $request->validate(['month' => ['nullable', 'date_format:Y-m']])['month'] ?? now('Asia/Jakarta')->format('Y-m');
+        $attendances = $employee->attendances()->with('workLocation')->where('attendance_date', 'like', $month.'%')->latest('attendance_date')->get();
 
-        return $now->greaterThan($deadline);
+        return view('attendance.history', compact('employee', 'attendances', 'month'));
+    }
+
+    public function profile(): View
+    {
+        return view('attendance.profile', ['employee' => $this->employee()]);
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $employee = $this->employee();
+        $data = $request->validate([
+            'username' => ['nullable', 'string', 'max:50', Rule::unique('employees', 'username')->ignore($employee->id)],
+            'photo' => ['nullable', 'image', 'max:5120'],
+            'password' => ['nullable', 'string', 'min:4', 'max:100', 'confirmed'],
+        ]);
+        if ($request->hasFile('photo')) {
+            $data['photo_path'] = $request->file('photo')->store('employee-profiles', 'public');
+        }
+        if (filled($data['password'] ?? null)) {
+            $data['pin_hash'] = Hash::make($data['password']);
+        }
+        unset($data['photo'], $data['password']);
+        $employee->update($data);
+
+        return back()->with('status', 'Profil berhasil diperbarui.');
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate(['qr_token' => ['required', 'string'], 'action' => ['required', 'in:check_in,check_out'], 'latitude' => ['required', 'numeric', 'between:-90,90'], 'longitude' => ['required', 'numeric', 'between:-180,180'], 'accuracy' => ['nullable', 'numeric', 'min:0'], 'note' => ['nullable', 'string', 'max:500']]);
+        $token = AttendanceQrToken::query()
+            ->where('token', strtoupper(trim($data['qr_token'])))
+            ->where('is_active', true)
+            ->first();
+        if (! $token) {
+            return response()->json(['message' => 'QR absensi tidak valid.'], 422);
+        }
+        $now = now('Asia/Jakarta');
+        if ($message = $this->attendanceWindowMessage($data['action'], $now)) {
+            return response()->json(['message' => $message], 422);
+        }
+        $matchedLocation = WorkLocation::query()->where('is_active', true)->get()
+            ->map(function (WorkLocation $location) use ($data) {
+                $location->attendance_distance = $this->distanceInMeters((float) $data['latitude'], (float) $data['longitude'], (float) $location->latitude, (float) $location->longitude);
+                return $location;
+            })
+            ->filter(fn (WorkLocation $location) => $location->attendance_distance <= $location->radius_meters)
+            ->sortBy('attendance_distance')
+            ->first();
+
+        if (! $matchedLocation) {
+            return response()->json(['message' => 'Lokasi kamu berada di luar area kantor.', 'distance' => null], 422);
+        }
+
+        return $this->saveAttendance($this->employee(), $data, $now, $matchedLocation, 'office', null, null, null, round($matchedLocation->attendance_distance));
+    }
+
+    public function fieldStore(Request $request): JsonResponse
+    {
+        $data = $request->validate(['action' => ['required', 'in:check_in,check_out'], 'latitude' => ['required', 'numeric', 'between:-90,90'], 'longitude' => ['required', 'numeric', 'between:-180,180'], 'accuracy' => ['nullable', 'numeric', 'min:0'], 'address' => ['nullable', 'string', 'max:500'], 'activity' => ['required', 'string', 'max:1000'], 'selfie' => ['required', 'image', 'max:5120']]);
+        // Relasi lokasi kantor tetap diperlukan oleh skema database, tetapi titik absensi
+        // lapangan disimpan dari GPS perangkat pada kolom latitude/longitude dan address.
+        $location = WorkLocation::query()->where('is_active', true)->first();
+        if (! $location) {
+            return response()->json(['message' => 'Lokasi kantor belum dikonfigurasi oleh admin.'], 422);
+        }
+        $now = now('Asia/Jakarta');
+        if ($message = $this->attendanceWindowMessage($data['action'], $now)) {
+            return response()->json(['message' => $message], 422);
+        }
+        $path = $request->file('selfie')->store('attendance-selfies', 'public');
+
+        return $this->saveAttendance($this->employee(), $data, $now, $location, 'field', $path, $data['address'] ?? null, $data['activity'], null);
+    }
+
+    private function saveAttendance(Employee $employee, array $data, Carbon $now, WorkLocation $location, string $method, ?string $selfie, ?string $address, ?string $activity, ?int $distance): JsonResponse
+    {
+        $attendance = Attendance::query()->firstOrNew(['employee_id' => $employee->id, 'attendance_date' => $now->toDateString()]);
+        if ($data['action'] === 'check_in') {
+            if ($attendance->check_in_at) {
+                return response()->json(['message' => 'Anda sudah melakukan absen masuk hari ini.'], 422);
+            }
+            $attendance->fill(['work_location_id' => $location->id, 'check_in_at' => $now, 'check_in_method' => $method, 'check_in_latitude' => $data['latitude'], 'check_in_longitude' => $data['longitude'], 'check_in_accuracy' => isset($data['accuracy']) ? (int) $data['accuracy'] : null, 'check_in_address' => $address, 'check_in_selfie_path' => $selfie, 'check_in_activity' => $activity, 'status' => $method === 'office' && $now->format('H:i') > '08:00' ? 'late' : 'present', 'note' => $activity ?? ($data['note'] ?? null)]);
+        } else {
+            if (! $attendance->exists || ! $attendance->check_in_at) {
+                return response()->json(['message' => 'Kamu perlu absen masuk dulu sebelum pulang.'], 422);
+            }
+            if ($attendance->check_out_at) {
+                return response()->json(['message' => 'Anda sudah melakukan absen pulang hari ini.'], 422);
+            }
+            $attendance->fill(['work_location_id' => $location->id, 'check_out_at' => $now, 'check_out_method' => $method, 'check_out_latitude' => $data['latitude'], 'check_out_longitude' => $data['longitude'], 'check_out_accuracy' => isset($data['accuracy']) ? (int) $data['accuracy'] : null, 'check_out_address' => $address, 'check_out_selfie_path' => $selfie, 'check_out_activity' => $activity, 'note' => $activity ?? $attendance->note]);
+        }
+        $attendance->save();
+
+        return response()->json(['message' => $data['action'] === 'check_in' ? 'Absen masuk berhasil disimpan.' : 'Absen pulang berhasil disimpan.', 'status' => $attendance->status, 'checked_out' => (bool) $attendance->check_out_at, 'time' => $now->format('H:i'), 'distance' => $distance, 'method' => $method]);
+    }
+
+    private function employee(): Employee
+    {
+        return Employee::query()->where('is_active', true)->findOrFail(session('employee_id'));
+    }
+
+    private function todayAttendance(Employee $employee): ?Attendance
+    {
+        return Attendance::query()->with('workLocation')->where('employee_id', $employee->id)->whereDate('attendance_date', now('Asia/Jakarta')->toDateString())->first();
+    }
+
+    private function attendanceWindowMessage(string $action, Carbon $now): ?string
+    {
+        $time = $now->format('H:i:s');
+
+        // Pukul 00.00 memulai hari kalender berikutnya; absensi hari sebelumnya
+        // tidak boleh lagi dibuat melalui jalur kantor maupun lapangan.
+        if ($time < '08:00:00') {
+            return 'Jam absensi hari ini telah berakhir. Silakan melakukan absensi pada jadwal hari berikutnya.';
+        }
+
+        if ($action === 'check_in') {
+            return $time <= '12:30:59'
+                ? null
+                : 'Jam absen masuk sudah ditutup. Silakan melakukan absen sesuai jadwal yang telah ditentukan.';
+        }
+
+        return $time >= '16:00:00' && $time <= '23:59:59'
+            ? null
+            : 'Jam absen pulang belum dibuka.';
     }
 
     private function distanceInMeters(float $lat1, float $lon1, float $lat2, float $lon2): float
@@ -183,11 +209,6 @@ class AttendanceController extends Controller
         $latDelta = deg2rad($lat2 - $lat1);
         $lonDelta = deg2rad($lon2 - $lon1);
 
-        $angle = 2 * asin(sqrt(
-            sin($latDelta / 2) ** 2 +
-            cos($latFrom) * cos($latTo) * sin($lonDelta / 2) ** 2
-        ));
-
-        return $angle * $earthRadius;
+        return 2 * $earthRadius * asin(sqrt(sin($latDelta / 2) ** 2 + cos($latFrom) * cos($latTo) * sin($lonDelta / 2) ** 2));
     }
 }

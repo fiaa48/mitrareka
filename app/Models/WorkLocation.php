@@ -10,6 +10,8 @@ class WorkLocation extends Model
     protected $fillable = [
         'name',
         'address',
+        'province',
+        'city',
         'latitude',
         'longitude',
         'radius_meters',
@@ -25,6 +27,7 @@ class WorkLocation extends Model
         'is_active' => 'boolean',
     ];
 
+    // Relasi historis tetap dipertahankan untuk data QR lama; QR baru bersifat perusahaan.
     public function qrTokens(): HasMany
     {
         return $this->hasMany(AttendanceQrToken::class);

@@ -38,7 +38,11 @@ public function index(): View
         $data = $request->validate([
             'employee_code' => ['required', 'string', 'max:30', 'unique:employees,employee_code'],
             'name' => ['required', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:120'],
+            'nik' => ['nullable', 'string', 'max:60'],
             'position' => ['nullable', 'string', 'max:120'],
+            'division' => ['nullable', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:30'],
             'pin' => ['required', 'string', 'min:4', 'max:20'],
             'is_active' => ['nullable', 'boolean'],
         ]);
@@ -46,7 +50,11 @@ public function index(): View
         Employee::create([
             'employee_code' => strtoupper(trim($data['employee_code'])),
             'name'          => $data['name'],
+            'email'         => $data['email'] ?? null,
+            'nik'           => $data['nik'] ?? null,
             'position'      => $data['position'] ?? null,
+            'division'      => $data['division'] ?? null,
+            'phone'         => $data['phone'] ?? null,
             'pin_hash'      => Hash::make($data['pin']),
             'is_active'     => $request->boolean('is_active', true),
         ]);
@@ -70,14 +78,22 @@ public function index(): View
                 Rule::unique('employees', 'employee_code')->ignore($employee->id),
             ],
             'name' => ['required', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:120'],
+            'nik' => ['nullable', 'string', 'max:60'],
             'position' => ['nullable', 'string', 'max:120'],
+            'division' => ['nullable', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:30'],
             'pin' => ['nullable', 'string', 'min:4', 'max:20'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $employee->employee_code = strtoupper(trim($data['employee_code']));
         $employee->name = $data['name'];
+        $employee->email = $data['email'] ?? null;
+        $employee->nik = $data['nik'] ?? null;
         $employee->position = $data['position'] ?? null;
+        $employee->division = $data['division'] ?? null;
+        $employee->phone = $data['phone'] ?? null;
         $employee->is_active = $request->boolean('is_active');
 
         if (!empty($data['pin'])) {

@@ -864,7 +864,7 @@
                             @error('category') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
 
-                        <!-- 2 kolom: Klien + Lokasi -->
+                        <!-- Klien, provinsi, dan lokasi detail -->
                         <div class="form-group">
                             <label><i class="fas fa-user"></i> Klien</label>
                             <div class="input-wrap">
@@ -873,9 +873,22 @@
                         </div>
 
                         <div class="form-group">
+                            <label><i class="fas fa-map"></i> Provinsi</label>
+                            <div class="input-wrap">
+                                <select name="province">
+                                    <option value="">Pilih provinsi</option>
+                                    @foreach ($provinces as $province)
+                                        <option value="{{ $province }}" @selected(old('province') === $province)>{{ $province }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('province') <span class="error-text">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="form-group">
                             <label><i class="fas fa-map-marker-alt"></i> Lokasi</label>
                             <div class="input-wrap">
-                                <input name="location" value="{{ old('location') }}" placeholder="Kota / wilayah">
+                                <input name="location" value="{{ old('location') }}" placeholder="Kota / kabupaten / wilayah">
                             </div>
                         </div>
 
@@ -897,25 +910,28 @@
                         </div>
 
                         <!-- ════════════════════════════════════════════════════════════ -->
+                        <div class="form-group" style="grid-column:1/-1;">
+                            <label><i class="fas fa-image"></i> Foto Latar Detail</label>
+                            <div class="input-wrap"><input type="file" name="cover_image" accept="image/*"></div>
+                            <small style="display:block;margin-top:8px;color:var(--text-muted)">Opsional. Foto ini menjadi foto utama pada halaman detail Portofolio di website.</small>
+                            @error('cover_image') <span class="error-text">{{ $message }}</span> @enderror
+                        </div>
+
                         <!-- GAMBAR PROJECT (DESAIN SAMA DENGAN EDIT)                 -->
                         <!-- ════════════════════════════════════════════════════════════ -->
                         <div class="form-group" style="grid-column:1/-1;">
-                            <label><i class="fas fa-image"></i> Gambar Project <span class="required">*</span></label>
+                            <label><i class="fas fa-images"></i> Galeri Project <span class="required">*</span></label>
 
                             <!-- Preview (akan muncul setelah upload) -->
                             <div id="imagePreviewContainer" style="display:none;">
-                                <div class="image-preview-wrapper">
-                                    <img id="imagePreview" src="#" alt="Preview Gambar" class="image-preview">
-                                    <button type="button" class="remove-image" id="removeImageBtn" aria-label="Hapus gambar">
-                                        <i class="fas fa-times"></i>
-                                    </button>
-                                </div>
+                                <div id="imagePreview" class="image-preview-wrapper" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;padding:10px;height:auto;"></div>
                             </div>
 
                             <!-- Input file (sama seperti di edit) -->
-                            <input type="file" name="image" id="imageInput" accept="image/*" class="file-input" required>
+                            <input type="file" name="images[]" id="imageInput" accept="image/*" class="file-input" multiple required>
+                            <small id="imageHelp" style="display:block;margin-top:8px;color:var(--text-muted)">Maksimal 5 gambar, ukuran maksimal 4 MB per gambar.</small>
 
-                            @error('image') <span class="error-text">{{ $message }}</span> @enderror
+                            @error('images') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
 
                         <!-- Checkbox: Tampilkan + Unggulan (full-width) -->
@@ -1038,27 +1054,16 @@
             const imageInput = document.getElementById('imageInput');
             const previewContainer = document.getElementById('imagePreviewContainer');
             const previewImg = document.getElementById('imagePreview');
-            const removeBtn = document.getElementById('removeImageBtn');
+            const imageHelp = document.getElementById('imageHelp');
 
             imageInput.addEventListener('change', function(e) {
-                const file = this.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        previewImg.src = e.target.result;
-                        previewContainer.style.display = 'block';
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    previewContainer.style.display = 'none';
-                    previewImg.src = '#';
-                }
-            });
-
-            removeBtn.addEventListener('click', function() {
-                imageInput.value = '';
-                previewContainer.style.display = 'none';
-                previewImg.src = '#';
+                const files = [...this.files].slice(0, 5);
+                if (files.length < this.files.length) alert('Maksimal upload adalah 5 gambar.');
+                const transfer = new DataTransfer(); files.forEach(file => transfer.items.add(file)); this.files = transfer.files;
+                previewImg.innerHTML = '';
+                files.forEach(file => { const image = document.createElement('img'); image.src = URL.createObjectURL(file); image.alt = 'Preview gambar project'; image.style.cssText = 'width:100%;height:110px;object-fit:cover;border-radius:8px'; previewImg.appendChild(image); });
+                previewContainer.style.display = files.length ? 'block' : 'none';
+                imageHelp.textContent = files.length + '/5 gambar dipilih.';
             });
 
             // ── 3D Tilt effect pada card ──

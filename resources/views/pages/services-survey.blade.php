@@ -94,12 +94,26 @@
             <article id="survey-detail-panel" class="rounded-xl bg-[#f8fbff] shadow-sm ring-1 ring-black/5 transition duration-300">
                 <div class="grid overflow-hidden rounded-xl lg:grid-cols-[0.95fr_1.05fr]">
                     {{-- Bagian Gambar Utama --}}
-                    <div class="relative min-h-[280px] bg-[#dbe4ef] lg:min-h-[400px] lg:max-h-[460px]">
-                        <img id="survey-detail-image" src="{{ $activeService['gallery'][0] ?? $activeService['image_url'] }}" alt="{{ $activeService['title'] }}" class="absolute inset-0 h-full w-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#07113d]/60 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-6 left-6 rounded-xl bg-white/95 px-5 py-4 shadow-lg">
-                            <p id="survey-detail-number" class="text-sm font-black uppercase tracking-[0.18em] text-[#f39a1e]">{{ $activeService['number'] }}</p>
-                            <p class="mt-1 text-sm font-bold text-[#07113d]">Dokumentasi Survei</p>
+                    <div class="self-start bg-[#f4f7fb]">
+                        <div class="relative min-h-[280px] bg-[#dbe4ef] lg:min-h-[400px] lg:max-h-[460px]">
+                            <img id="survey-detail-image" src="{{ $activeService['gallery'][0] ?? $activeService['image_url'] }}" alt="{{ $activeService['title'] }}" class="absolute inset-0 h-full w-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#07113d]/60 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-6 left-6 rounded-xl bg-white/95 px-5 py-4 shadow-lg">
+                                <p id="survey-detail-number" class="text-sm font-black uppercase tracking-[0.18em] text-[#f39a1e]">{{ $activeService['number'] }}</p>
+                                <p class="mt-1 text-sm font-bold text-[#07113d]">Dokumentasi Survei</p>
+                            </div>
+                        </div>
+                        <div id="survey-detail-gallery" class="p-3 lg:hidden">
+                            <p class="mb-2 text-xs font-black uppercase tracking-[0.16em] text-[#07113d]">Galeri Dokumentasi</p>
+                            <div id="survey-gallery-thumbnails" class="flex gap-2 overflow-x-auto pb-1">
+                                @foreach ($activeService['gallery'] as $galleryImage)
+                                    @unless ($loop->first)
+                                        <button type="button" data-gallery-thumb="{{ $loop->index }}" class="gallery-thumb h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2 ring-transparent transition hover:ring-[#f39a1e] focus:outline-none focus:ring-[#f39a1e]" aria-label="Tampilkan foto dokumentasi {{ $loop->iteration }}">
+                                            <img src="{{ $galleryImage }}" alt="{{ $activeService['title'] }} documentation thumbnail {{ $loop->iteration }}" class="h-full w-full object-cover">
+                                        </button>
+                                    @endunless
+                                @endforeach
+                            </div>
                         </div>
                     </div>
 
@@ -159,11 +173,10 @@
                                 </ul>
                             </div>
 
-                            {{-- Bagian Galeri --}}
-                            <div>
+                            <div class="hidden lg:block">
                                 <h4 class="text-sm font-black uppercase tracking-[0.16em] text-[#07113d]">Galeri Dokumentasi</h4>
-                                <div id="survey-detail-gallery" class="mt-4 rounded-xl bg-[#f4f7fb] p-2 ring-1 ring-black/5">
-                                    <div id="survey-gallery-thumbnails" class="flex gap-2 overflow-x-auto pb-2">
+                                <div class="mt-4 rounded-xl bg-[#f4f7fb] p-2 ring-1 ring-black/5">
+                                    <div class="flex gap-2 overflow-x-auto pb-2">
                                         @foreach ($activeService['gallery'] as $galleryImage)
                                             @unless ($loop->first)
                                                 <button type="button" data-gallery-thumb="{{ $loop->index }}" class="gallery-thumb h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2 ring-transparent transition hover:ring-[#f39a1e] focus:outline-none focus:ring-[#f39a1e]" aria-label="Tampilkan foto dokumentasi {{ $loop->iteration }}">
@@ -242,8 +255,8 @@
             };
 
             const bindGalleryThumbnails = () => {
-                galleryThumbnails.querySelectorAll('[data-gallery-thumb]').forEach((thumb) => {
-                    thumb.addEventListener('click', () => setGalleryImage(Number(thumb.dataset.galleryThumb)));
+                document.querySelectorAll('[data-gallery-thumb]').forEach((thumb) => {
+                    thumb.onclick = () => setGalleryImage(Number(thumb.dataset.galleryThumb));
                 });
             };
 

@@ -9,8 +9,14 @@ class Employee extends Model
 {
     protected $fillable = [
         'employee_code',
+        'username',
         'name',
+        'email',
+        'nik',
         'position',
+        'division',
+        'phone',
+        'photo_path',
         'pin_hash',
         'is_active',
     ];

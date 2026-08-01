@@ -286,7 +286,7 @@
                 @csrf
 
                 <div class="form-group">
-                    <label for="employee_code"><i class="fas fa-user"></i> Kode Karyawan</label>
+                    <label for="employee_code"><i class="fas fa-user"></i> Kode Karyawan / Username</label>
                     <div class="input-wrapper">
                         <input type="text" id="employee_code" name="employee_code" value="{{ old('employee_code') }}" placeholder="Contoh: MR-001" required autofocus>
                     </div>

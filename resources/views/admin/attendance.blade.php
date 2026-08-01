@@ -525,6 +525,51 @@
             color: #b91c1c;
         }
 
+        .recap-panel { margin: 0 0 24px; overflow: visible; }
+        .attendance-summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .recap-panel .card-header { padding: 20px 24px; }
+        .recap-filter { padding: 18px 24px; background: var(--bg-body); border-bottom: 1px solid var(--border-color); }
+        .recap-filter form { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)) auto auto; gap: 12px; align-items: end; }
+        .recap-filter label { display: grid; gap: 6px; color: var(--text-secondary); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .recap-filter select { min-width: 0; width: 100%; border: 1px solid var(--border-color); border-radius: 9px; padding: 10px 12px; color: var(--text-primary); background: var(--bg-card); font: inherit; }
+        .recap-action { border: 0; border-radius: 9px; padding: 10px 14px; color: #fff; font: inherit; font-size: .82rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+        .recap-action.filter { background: #07113d; }
+        .recap-action.reset { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); text-decoration: none; }
+        .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .export-button { border: 0; border-radius: 9px; padding: 9px 13px; color: #fff; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .export-button.excel { background: #059669; }
+        .export-button.pdf { background: #dc2626; }
+        .recap-table { min-width: 620px; }
+        .method-tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 9px; font-size: .68rem; font-weight: 800; }
+        .method-office { color: #0c62a2; background: rgba(21,153,211,.12); }
+        .method-field { color: #087443; background: rgba(16,185,129,.12); }
+        .detail-button { display: inline-flex; align-items: center; border: 1px solid rgba(21,153,211,.35); border-radius: 8px; background: rgba(21,153,211,.08); color: #0c62a2; padding: 7px 10px; font: inherit; font-size: .75rem; font-weight: 800; cursor: pointer; text-decoration: none; }
+        .detail-button:hover, .employee-name-button:hover { background: rgba(21,153,211,.16); }
+        .employee-name-button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; padding: 0; color: var(--text-primary); text-align: left; cursor: pointer; font: inherit; }
+        .employee-name-button .employee-avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; overflow: hidden; border-radius: 50%; background: rgba(21,153,211,.12); color: #0c62a2; font-size: .73rem; font-weight: 900; }
+        .employee-name-button .employee-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .employee-name-button small { display: block; margin-top: 2px; color: var(--text-secondary); font-size: .68rem; font-weight: 600; }
+        .badge-missing { background: rgba(100,116,139,.12); color: #475569; }
+        .attendance-modal { max-width: 1120px; width: min(1120px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+        .employee-recap-head { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: stretch; margin-top: 16px; }
+        .employee-profile-summary { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-body); }
+        .employee-profile-photo { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid #1599d3; }
+        .employee-profile-placeholder { display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: #e0f2fe; color: #0c62a2; font-weight: 900; }
+        .employee-profile-summary small { display: block; color: var(--text-secondary); font-size: .67rem; margin-top: 3px; }
+        .employee-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(90px, 1fr)); gap: 10px; }
+        .employee-stat { padding: 11px 10px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-body); text-align: center; }
+        .employee-stat span { display: block; color: var(--text-secondary); font-size: .58rem; font-weight: 800; text-transform: uppercase; }
+        .employee-stat strong { display: block; margin-top: 6px; color: var(--text-primary); font-size: 1.15rem; }
+        .employee-recap-table { width: 100%; min-width: 850px; margin-top: 16px; border-collapse: collapse; }
+        .employee-recap-table th { background: #07113d; color: #fff; font-size: .64rem; text-transform: uppercase; letter-spacing: .03em; }
+        .employee-recap-table th, .employee-recap-table td { padding: 9px 10px; border: 1px solid var(--border-color); font-size: .72rem; text-align: left; }
+        .employee-recap-table tbody tr:nth-child(even) { background: var(--bg-body); }
+        .attendance-detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+        .attendance-detail-grid div { border: 1px solid var(--border-color); border-radius: 10px; padding: 11px; }
+        .attendance-detail-grid span { display: block; font-size: .63rem; text-transform: uppercase; color: var(--text-muted); font-weight: 800; letter-spacing: .06em; margin-bottom: 4px; }
+        .attendance-detail-grid strong { font-size: .85rem; color: var(--text-primary); overflow-wrap: anywhere; }
+        .attendance-selfie { width: 100%; max-height: 230px; margin-top: 14px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-color); }
+
         /* ─── QR Card ─── */
         .qr-card {
             background: var(--bg-card);
@@ -756,6 +801,11 @@
             box-shadow: 0 30px 80px rgba(0,0,0,0.3);
             animation: modalPop 0.3s ease;
         }
+        .modal-box.attendance-modal {
+            width: min(1280px, calc(100vw - 48px));
+            max-width: min(1280px, calc(100vw - 48px));
+            padding: 1.5rem;
+        }
         @keyframes modalPop {
             0% { opacity: 0; transform: scale(0.94) translateY(16px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -875,6 +925,22 @@
             .modal-box { padding: 1.25rem; }
             .modal-box .info-grid { grid-template-columns: 1fr; }
             .qr-card .btn-group { grid-template-columns: 1fr; }
+            .recap-filter form { grid-template-columns: 1fr 1fr; }
+            .recap-filter label:last-of-type { grid-column: 1 / -1; }
+            .recap-action { width: 100%; text-align: center; }
+            .attendance-detail-grid { grid-template-columns: 1fr; }
+            .modal-overlay { padding: 10px; }
+            .modal-box.attendance-modal { width: calc(100vw - 20px); max-width: calc(100vw - 20px); padding: 1rem; }
+            .employee-recap-head { grid-template-columns: 1fr; }
+            .employee-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 1024px) {
+            .attendance-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 640px) {
+            .attendance-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
         }
 
         @media (min-width: 1025px) {
@@ -987,11 +1053,7 @@
         $selectedLocation = $locations->where('id', $selectedLocationId)->first() ?? $defaultLocation;
 
         // Ambil token dari lokasi yang dipilih
-        $activeToken = $selectedLocation ? $selectedLocation->qrTokens->first() : null;
-        $qrUrl = $activeToken ? 'https://api.qrserver.com/v1/create-qr-code/?size=720x720&data=' . urlencode($activeToken->token) : null;
-        $isExpired = $activeToken ? $activeToken->expires_at->isPast() : true;
-        $remaining = $activeToken ? now()->diffInMinutes($activeToken->expires_at, false) : 0;
-        $progress = $activeToken ? ($remaining > 0 ? min(100, ($remaining / 1440) * 100) : 0) : 0;
+        $qrUrl = $activeToken ? 'https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&format=png&data=' . urlencode($activeToken->token) : null;
     @endphp
 
     <div class="min-h-screen lg:flex">
@@ -1002,9 +1064,10 @@
         <!-- ─── SIDEBAR ─── -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <img src="{{ asset('images/mireka/logo-cap.svg') }}"
-                        alt="Mitra Reka"
-                        class="h-10 w-10 rounded object-contain">
+                <a href="/admin" class="brand-link">
+                    <span style="display:flex;width:44px;height:44px;flex:0 0 44px;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:#fff;">
+                        <img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Mitra Reka" style="width:36px;height:36px;object-fit:contain;">
+                    </span>
                     <div class="brand-text">
                         Mitra Reka
                         <small>Infrastruktur</small>
@@ -1036,6 +1099,12 @@
                 </a>
                 <a href="/admin/absensi" class="active">
                     <i class="fas fa-clipboard-check"></i> Absensi
+                </a>
+                <a href="{{ route('admin.attendance.qr.index') }}">
+                    <i class="fas fa-qrcode"></i> QR Code Absensi
+                </a>
+                <a href="{{ route('admin.work-locations.index') }}">
+                    <i class="fas fa-building"></i> Master Lokasi Kantor
                 </a>
                 <a href="/admin/pesan-masuk" style="justify-content:space-between;">
                     <span style="display:flex;align-items:center;gap:12px;"><i class="fas fa-envelope"></i> Pesan Masuk</span>
@@ -1118,12 +1187,18 @@
                 @endif
 
                 <!-- ── 1. STATISTIK ── -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"> <!-- jarak bawah lebih besar -->
+                @php
+                    $rekapPeriod = request('month', now()->format('Y-m'));
+                    [$rekapYear, $rekapMonth] = array_pad(explode('-', $rekapPeriod, 2), 2, now()->format('m'));
+                    $recapEmployees = request('employee_id') ? $employees->where('id', (int) request('employee_id')) : $employees;
+                @endphp
+                <div class="attendance-summary-grid">
                     @foreach ([
+                        ['label' => 'Total Karyawan', 'value' => $employeesCount, 'icon' => 'fa-users', 'color' => 'text-[#1599d3]'],
                         ['label' => 'Hadir', 'value' => $stats['present'] ?? 0, 'icon' => 'fa-check-circle', 'color' => 'text-emerald-500'],
                         ['label' => 'Terlambat', 'value' => $stats['late'] ?? 0, 'icon' => 'fa-clock', 'color' => 'text-amber-500'],
-                        ['label' => 'Sudah Pulang', 'value' => $stats['checked_out'] ?? 0, 'icon' => 'fa-home', 'color' => 'text-blue-500'],
-                        ['label' => 'Belum Absen', 'value' => $stats['missing'] ?? 0, 'icon' => 'fa-user-slash', 'color' => 'text-red-400'],
+                        ['label' => 'Absen Lapangan', 'value' => $attendances->where('check_in_method', 'field')->count(), 'icon' => 'fa-map-location-dot', 'color' => 'text-emerald-500'],
+                        ['label' => 'Absen Kantor', 'value' => $attendances->where('check_in_method', '!=', 'field')->count(), 'icon' => 'fa-building', 'color' => 'text-blue-500'],
                     ] as $stat)
                         <div class="stat-card">
                             <div class="flex items-center gap-2">
@@ -1161,53 +1236,62 @@
                 </div>
 
                 <!-- ── 3. TABEL + QR ── -->
-                <div class="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-6 mt-8"> <!-- jarak atas lebih besar -->
+                <div class="grid grid-cols-1 gap-6 mt-8"> <!-- jarak atas lebih besar -->
                     <!-- TABEL ABSENSI -->
-                    <div class="card-section">
+                    <div class="card-section recap-panel">
                         <div class="card-header">
-                            <h2><i class="fas fa-list-ul"></i> Absensi Hari Ini</h2>
-                            <div class="flex items-center gap-3">
-                                <span class="text-sm text-[var(--text-secondary)]">{{ $selectedDate->format('d M Y') }}</span>
-                                <form action="/admin/absensi" method="GET" class="flex gap-2">
-                                    <input type="date" name="date" class="rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#1599d3] focus:outline-none" value="{{ $selectedDate->toDateString() }}">
-                                    <button class="rounded-lg bg-[#07113d] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#1599d3] transition">Lihat</button>
-                                </form>
-                            </div>
+                            <div><h2><i class="fas fa-clipboard-list"></i> Rekap Absensi</h2><p class="text-sm text-[var(--text-secondary)] mt-1">Pantau kehadiran karyawan berdasarkan periode yang dipilih.</p></div>
+                            <form action="{{ route('admin.attendance.export', 'excel') }}" method="GET" class="export-actions">
+                                <input type="hidden" name="month" value="{{ $rekapPeriod }}">
+                                <button type="submit" class="export-button excel"><i class="fas fa-file-excel mr-1"></i> Export Excel</button>
+                                <button type="submit" formaction="{{ route('admin.attendance.export', 'pdf') }}" class="export-button pdf"><i class="fas fa-file-pdf mr-1"></i> Export PDF</button>
+                            </form>
+                        </div>
+                        <div class="recap-filter">
+                            <form action="/admin/absensi" method="GET" id="recapFilterForm">
+                                <input type="hidden" name="month" id="periodValue" value="{{ $rekapPeriod }}">
+                                <label>Bulan<select id="filterMonth">@foreach (range(1, 12) as $number)<option value="{{ str_pad($number, 2, '0', STR_PAD_LEFT) }}" {{ (int) $rekapMonth === $number ? 'selected' : '' }}>{{ Carbon\Carbon::create()->month($number)->translatedFormat('F') }}</option>@endforeach</select></label>
+                                <label>Tahun<select id="filterYear">@foreach (range((int) now()->format('Y') - 4, (int) now()->format('Y') + 1) as $year)<option value="{{ $year }}" {{ (int) $rekapYear === $year ? 'selected' : '' }}>{{ $year }}</option>@endforeach</select></label>
+                                <label>Karyawan<select name="employee_id"><option value="">Semua karyawan</option>@foreach ($employees as $employee)<option value="{{ $employee->id }}" {{ (int) request('employee_id') === $employee->id ? 'selected' : '' }}>{{ $employee->name }}</option>@endforeach</select></label>
+                                <button class="recap-action filter" type="submit"><i class="fas fa-filter mr-1"></i> Filter</button>
+                                <a class="recap-action reset" href="/admin/absensi"><i class="fas fa-rotate-left mr-1"></i> Reset</a>
+                            </form>
                         </div>
                         <div class="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr><th>Karyawan</th><th>Lokasi</th><th>Masuk</th><th>Pulang</th><th>Status</th></tr>
-                                </thead>
+                            <table class="recap-table">
+                                <thead><tr><th>Nama Karyawan</th><th>Status Terakhir</th></tr></thead>
                                 <tbody>
-                                    @forelse ($attendanceRows as $row)
+                                    @forelse ($recapEmployees as $employee)
                                         @php
-                                            $status = $row['status'];
-                                            $statusLabel = [
-                                                'late' => 'Terlambat',
-                                                'checked_out' => 'Sudah Pulang',
-                                                'missing' => 'Belum Absen',
-                                                'present' => 'Hadir',
-                                            ][$status] ?? 'Hadir';
-                                            $statusClass = [
-                                                'late' => 'badge-late',
-                                                'checked_out' => 'badge-checked-out',
-                                                'missing' => 'badge-missing',
-                                                'present' => 'badge-present',
-                                            ][$status] ?? 'badge-present';
+                                            $attendance = $attendances->where('employee_id', $employee->id)->sortByDesc('attendance_date')->first();
+                                            $employeeRecords = $attendances->where('employee_id', $employee->id)->sortBy('attendance_date')->values();
+                                            $isField = $attendance?->check_in_method === 'field';
+                                            $locationText = $attendance ? ($isField ? ($attendance->check_in_address ?: $attendance->check_in_latitude . ', ' . $attendance->check_in_longitude) : ($attendance->workLocation?->name ?? 'Kantor')) : '-';
+                                            $noteText = $attendance ? ($attendance->check_out_activity ?: $attendance->check_in_activity ?: $attendance->note ?: '-') : '-';
+                                            $statusLabel = ! $attendance ? 'Belum absen' : ($attendance->status === 'late' ? 'Terlambat' : 'Hadir');
+                                            $statusClass = ! $attendance ? 'badge-missing' : ($attendance->status === 'late' ? 'badge-late' : 'badge-present');
+                                            $photo = $attendance ? ($attendance->check_out_selfie_path ?: $attendance->check_in_selfie_path) : null;
+                                            $coordinates = $attendance ? trim(($attendance->check_in_latitude ?? '-') . ', ' . ($attendance->check_in_longitude ?? '-')) : '-';
+                                            $initial = strtoupper(mb_substr($employee->name, 0, 1));
+                                            $employeePhoto = $employee->photo_path ? asset('storage/'.$employee->photo_path) : '';
+                                            $recordsData = $employeeRecords->map(function ($record) {
+                                                $field = $record->check_in_method === 'field';
+                                                return [
+                                                    'date' => $record->attendance_date->format('d M Y'), 'day' => $record->attendance_date->translatedFormat('l'),
+                                                    'in' => $record->check_in_at?->format('H:i') ?? '-', 'out' => $record->check_out_at?->format('H:i') ?? '-',
+                                                    'method' => $field ? 'Lapangan' : 'Kantor',
+                                                    'location' => $field ? ($record->check_in_address ?: 'Koordinat lapangan') : ($record->workLocation?->name ?? 'Kantor'),
+                                                    'note' => $record->check_out_activity ?: $record->check_in_activity ?: $record->note ?: '-',
+                                                    'status' => $record->status === 'late' ? 'Terlambat' : 'Hadir',
+                                                ];
+                                            });
                                         @endphp
-                                        <tr>
-                                            <td>
-                                                <strong>{{ $row['employee']->name }}</strong>
-                                                <div class="text-xs text-[var(--text-secondary)]">{{ $row['employee']->employee_code }} - {{ $row['employee']->position }}</div>
-                                            </td>
-                                            <td class="text-[var(--text-secondary)]">{{ $row['workLocation']?->name ?? '-' }}</td>
-                                            <td>{{ optional($row['check_in_at'])->format('H:i') ?? '-' }}</td>
-                                            <td>{{ optional($row['check_out_at'])->format('H:i') ?? '-' }}</td>
+                                        <tr data-name="{{ $employee->name }}" data-code="{{ $employee->employee_code }}" data-division="{{ $employee->division ?: '-' }}" data-initial="{{ $initial }}" data-photo="{{ $employeePhoto }}" data-records="{{ json_encode($recordsData) }}">
+                                            <td><a href="{{ route('admin.attendance.employee-detail', ['employee' => $employee, 'month' => $rekapPeriod]) }}" class="employee-name-button"><span class="employee-avatar">{{ $initial }}</span><span><strong>{{ $employee->name }}</strong><small>{{ $employee->employee_code }} · lihat rekap bulan ini</small></span></a></td>
                                             <td><span class="badge-status {{ $statusClass }}">{{ $statusLabel }}</span></td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="5" class="py-8 text-center text-[var(--text-muted)]"><i class="fas fa-calendar-day text-2xl block mb-2 opacity-40"></i>Belum ada absensi hari ini.</td></tr>
+                                        <tr><td colspan="2" class="py-8 text-center text-[var(--text-muted)]"><i class="fas fa-users text-2xl block mb-2 opacity-40"></i>Belum ada karyawan aktif.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -1215,11 +1299,12 @@
                     </div>
 
                     <!-- ── QR CARD (1 QR saja) ── -->
+                    @if (false)
                     <div class="qr-card">
                         <h3 class="text-lg font-black flex items-center gap-2">
                             <i class="fas fa-qrcode text-[#1599d3]"></i> QR Absensi
                         </h3>
-                        <p class="text-sm text-[var(--text-secondary)] mb-3">Pilih lokasi kerja, lalu scan QR dari HP karyawan.</p>
+                        <p class="text-sm text-[var(--text-secondary)] mb-3">Satu QR aktif digunakan seluruh karyawan dan dapat dicetak untuk area kantor.</p>
 
                         <!-- Pilihan Lokasi -->
                         <form action="/admin/absensi" method="GET" id="locationForm">
@@ -1242,9 +1327,6 @@
                         @if ($activeToken)
                             <div class="qr-image">
                                 <img src="{{ $qrUrl }}" alt="QR Absensi - {{ $selectedLocation->name ?? '' }}">
-                                @if ($isExpired)
-                                    <div class="overlay"><span>Kadaluwarsa</span></div>
-                                @endif
                             </div>
 
                             <div class="token-box">
@@ -1255,14 +1337,8 @@
                             </div>
 
                             <div class="expiry">
-                                <span>Berlaku sampai {{ $activeToken->expires_at->format('d M Y H:i') }}</span>
-                                <span class="status {{ $isExpired ? 'text-red-500' : ($remaining < 60 ? 'text-amber-500' : 'text-emerald-500') }}">
-                                    {{ $isExpired ? 'Kadaluwarsa' : ($remaining < 60 ? 'Hampir habis ('.ceil($remaining).' menit)' : 'Aktif ('.ceil($remaining/60).' jam)') }}
-                                </span>
-                            </div>
-
-                            <div class="progress-bar">
-                                <div class="fill {{ $isExpired ? 'bg-red-500' : ($remaining < 60 ? 'bg-amber-400' : 'bg-emerald-500') }}" style="width: {{ $progress }}%"></div>
+                                <span>Dibuat {{ $activeToken->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</span>
+                                <span class="status text-emerald-500"><i class="fas fa-circle-check"></i> Aktif</span>
                             </div>
 
                             <div class="btn-group">
@@ -1270,14 +1346,16 @@
                                     data-qr-src="{{ $qrUrl }}"
                                     data-qr-title="{{ $selectedLocation->name ?? 'Absensi' }}"
                                     data-qr-token="{{ $activeToken->token }}"
-                                    data-qr-expires="{{ $activeToken->expires_at->format('d M Y H:i') }}"
+                                    data-qr-expires="Aktif sejak {{ $activeToken->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB"
                                     data-qr-count="{{ $attendances->where('work_location_id', $selectedLocation->id)->count() }}">
                                     <i class="fas fa-expand"></i> Perbesar QR
                                 </button>
+                                <a class="btn btn-outline" href="{{ route('admin.attendance.qr.download', 'png') }}"><i class="fas fa-download"></i> PNG</a>
+                                <a class="btn btn-outline" href="{{ route('admin.attendance.qr.download', 'pdf') }}"><i class="fas fa-file-pdf"></i> PDF</a>
                                 <form action="/admin/absensi/token" method="POST" class="contents">
                                     @csrf
                                     <input type="hidden" name="work_location_id" value="{{ $selectedLocation->id }}">
-                                    <button class="btn btn-primary"><i class="fas fa-sync-alt"></i> Generate Baru</button>
+                                    <button class="btn btn-primary" type="submit" onclick="return confirm('Apakah Anda yakin ingin membuat QR Code baru? QR Code lama tidak akan dapat digunakan lagi.')"><i class="fas fa-sync-alt"></i> Generate Baru</button>
                                 </form>
                             </div>
                         @else
@@ -1291,12 +1369,28 @@
                             </div>
                         @endif
                     </div>
+                    @endif
 
                 </div>
 
             </div><!-- end content-body -->
 
         </main>
+    </div>
+
+    <div class="modal-overlay" id="attendanceModal">
+        <div class="modal-box attendance-modal">
+            <div class="modal-header"><h2><i class="fas fa-clipboard-list text-[#1599d3] mr-2"></i>Rekap Absensi</h2><button type="button" class="close-btn" id="attendanceModalClose"><i class="fas fa-times"></i></button></div>
+            <div class="employee-recap-head">
+                <div class="employee-profile-summary"><img id="employeeRecapPhoto" class="employee-profile-photo" alt="Foto karyawan" hidden><span id="employeeRecapInitial" class="employee-profile-placeholder">—</span><div><strong id="employeeRecapName">—</strong><small id="employeeRecapCode">—</small><small id="employeeRecapDivision">—</small></div></div>
+                <div class="employee-stat-grid">
+                    <div class="employee-stat"><span>Total hari kerja</span><strong id="recapDays">0</strong></div><div class="employee-stat"><span>Hadir</span><strong id="recapPresent">0</strong></div><div class="employee-stat"><span>Terlambat</span><strong id="recapLate">0</strong></div><div class="employee-stat"><span>Absen kantor</span><strong id="recapOffice">0</strong></div><div class="employee-stat"><span>Absen lapangan</span><strong id="recapField">0</strong></div><div class="employee-stat"><span>Tidak hadir</span><strong id="recapAbsent">0</strong></div>
+                </div>
+            </div>
+            <div class="table-wrap"><table class="employee-recap-table"><thead><tr><th>No</th><th>Tanggal</th><th>Hari</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Jenis Absen</th><th>Lokasi</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="employeeRecapRows"></tbody></table></div>
+            <div id="employeeRecapEmpty" class="py-8 text-center text-[var(--text-muted)]" hidden>Belum ada absensi pada periode ini.</div>
+            </div>
+        </div>
     </div>
 
     <!-- ─── MODAL QR ─── -->
@@ -1326,6 +1420,49 @@
     <script>
         (function() {
             'use strict';
+
+            const recapForm = document.getElementById('recapFilterForm');
+            if (recapForm) recapForm.addEventListener('submit', function() {
+                document.getElementById('periodValue').value = document.getElementById('filterYear').value + '-' + document.getElementById('filterMonth').value;
+            });
+
+            const attendanceModal = document.getElementById('attendanceModal');
+            const closeAttendanceModal = () => attendanceModal.classList.remove('active');
+            document.querySelectorAll('.attendance-detail-button').forEach((button) => button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                const records = JSON.parse(row.dataset.records || '[]');
+                const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
+                document.getElementById('employeeRecapName').textContent = row.dataset.name || '—';
+                document.getElementById('employeeRecapCode').textContent = row.dataset.code || '—';
+                document.getElementById('employeeRecapDivision').textContent = row.dataset.division || '—';
+                const photo = document.getElementById('employeeRecapPhoto');
+                const initial = document.getElementById('employeeRecapInitial');
+                photo.hidden = !row.dataset.photo;
+                photo.src = row.dataset.photo || '';
+                initial.hidden = Boolean(row.dataset.photo);
+                initial.textContent = row.dataset.initial || '—';
+                const present = records.filter((record) => record.status === 'Hadir').length;
+                const late = records.filter((record) => record.status === 'Terlambat').length;
+                const office = records.filter((record) => record.method === 'Kantor').length;
+                const field = records.filter((record) => record.method === 'Lapangan').length;
+                document.getElementById('recapDays').textContent = records.length;
+                document.getElementById('recapPresent').textContent = present;
+                document.getElementById('recapLate').textContent = late;
+                document.getElementById('recapOffice').textContent = office;
+                document.getElementById('recapField').textContent = field;
+                document.getElementById('recapAbsent').textContent = 0;
+                const recapRows = document.getElementById('employeeRecapRows');
+                recapRows.innerHTML = records.map((record, index) => {
+                    const lateClass = record.status === 'Terlambat' ? 'badge-late' : 'badge-present';
+                    const methodClass = record.method === 'Lapangan' ? 'method-field' : 'method-office';
+                    const methodIcon = record.method === 'Lapangan' ? 'fa-location-dot' : 'fa-building';
+                    return `<tr><td>${index + 1}</td><td>${escapeHtml(record.date)}</td><td>${escapeHtml(record.day)}</td><td>${escapeHtml(record.in)}</td><td>${escapeHtml(record.out)}</td><td><span class="method-tag ${methodClass}"><i class="fas ${methodIcon}"></i>${escapeHtml(record.method)}</span></td><td>${escapeHtml(record.location)}</td><td>${escapeHtml(record.note)}</td><td><span class="badge-status ${lateClass}">${escapeHtml(record.status)}</span></td></tr>`;
+                }).join('');
+                document.getElementById('employeeRecapEmpty').hidden = records.length > 0;
+                attendanceModal.classList.add('active');
+            }));
+            document.getElementById('attendanceModalClose').addEventListener('click', closeAttendanceModal);
+            attendanceModal.addEventListener('click', function(event) { if (event.target === this) closeAttendanceModal(); });
 
             // Sidebar
             const sidebar = document.getElementById('sidebar');
@@ -1474,6 +1611,12 @@
                     setTimeout(() => { btn.innerHTML = orig; }, 2000);
                 });
             }
+
+            document.querySelectorAll('tr[data-photo]').forEach((row) => {
+                const photo = row.dataset.photo;
+                const avatar = row.querySelector('.employee-avatar');
+                if (photo && avatar) avatar.innerHTML = `<img src="${photo}" alt="Foto profil">`;
+            });
 
             setInterval(() => {
                 if (!document.hidden && !modal.classList.contains('active')) {

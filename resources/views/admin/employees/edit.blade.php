@@ -686,9 +686,8 @@
         <!-- ─── SIDEBAR ─── -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <img src="{{ asset('images/mireka/logo-cap.svg') }}"
-                        alt="Mitra Reka"
-                        class="h-10 w-10 rounded object-contain">
+                <a href="/admin" class="brand-link">
+                    <span style="display:flex;width:44px;height:44px;flex:0 0 44px;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:#fff;"><img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Mitra Reka" style="width:36px;height:36px;object-fit:contain;"></span>
                     <div class="brand-text">
                         Mitra Reka
                         <small>Infrastruktur</small>
@@ -838,6 +837,10 @@
                                 <input name="position" value="{{ old('position', $employee->position) }}" placeholder="Contoh: Staff Administrasi">
                             </div>
                         </div>
+                        <div class="form-group"><label>NIK/NIP</label><div class="input-wrap"><input name="nik" value="{{ old('nik', $employee->nik) }}"></div></div>
+                        <div class="form-group"><label>Divisi</label><div class="input-wrap"><input name="division" value="{{ old('division', $employee->division) }}"></div></div>
+                        <div class="form-group"><label>Email</label><div class="input-wrap"><input type="email" name="email" value="{{ old('email', $employee->email) }}"></div></div>
+                        <div class="form-group"><label>Nomor HP</label><div class="input-wrap"><input name="phone" value="{{ old('phone', $employee->phone) }}"></div></div>
 
                         <!-- PIN Baru (dengan toggle) -->
                         <div class="form-group">

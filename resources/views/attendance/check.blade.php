@@ -1,700 +1,110 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Absensi Karyawan - Mitra Reka</title>
-    {{-- Font & Ikon --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+@extends('attendance.layout')
 
-    <style>
-        /* Reset & Base */
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body {
-            font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
-            background: #f6f8fb;
-            color: #111827;
-            -webkit-font-smoothing: antialiased;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-            background-image: radial-gradient(circle at 10% 20%, rgba(7,17,61,0.03) 0%, transparent 50%),
-                              radial-gradient(circle at 90% 80%, rgba(12,98,162,0.04) 0%, transparent 50%);
-        }
-        a { text-decoration: none; color: inherit; }
-        button { cursor: pointer; border: none; background: none; font: inherit; }
+@section('title', 'Absen Kantor')
 
-        /* Utility */
-        .rounded-soft { border-radius: 12px; }
-        .border-soft { border: 1px solid rgba(0,0,0,0.06); }
-        .shadow-soft { box-shadow: 0 8px 30px rgba(0,0,0,0.05); }
+@section('styles')
+<style>
+    .office-shell{max-width:620px;margin:0 auto}.office-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:22px}.back-link{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;transition:.2s}.back-link:hover{border-color:#b8d1fb;color:var(--blue);background:#f5f8ff}.office-head h1{margin:1px 0 5px;font-size:24px;letter-spacing:0}.office-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}.office-card{padding:26px}.permission-card{text-align:center;padding:42px 28px}.permission-card .permission-icon{width:78px;height:78px;border-radius:24px;background:#eaf3ff;color:var(--blue);display:grid;place-items:center;margin:0 auto 17px;font-size:31px}.permission-card h2{font-size:19px;margin:0 0 8px}.permission-card p{max-width:390px;margin:0 auto;color:var(--muted);font-size:13px;line-height:1.65}.permission-list{display:flex;justify-content:center;gap:10px;margin:19px 0}.permission-list span{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:700}.permission-list i{color:var(--blue);margin-right:5px}.office-hero{text-align:center;padding:3px 12px 23px}.office-hero .icon{width:86px;height:86px;border-radius:25px;background:#eaf3ff;color:var(--blue);display:grid;place-items:center;margin:0 auto 15px;font-size:36px;box-shadow:inset 0 0 0 8px #f6f9ff}.office-hero h2{font-size:19px;margin:0 0 8px}.office-hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.office-info{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.office-info .item{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line)}.office-info .item:last-child{border-bottom:0}.office-info .item>i{color:var(--blue);width:19px;padding-top:3px;text-align:center;font-size:16px}.office-info .copy{min-width:0;flex:1}.office-info span{display:block;color:var(--muted);font-size:11px;font-weight:600}.office-info strong{display:block;margin-top:4px;font-size:12px;line-height:1.45}.status-dot{margin:7px 2px 0 0;width:8px;height:8px;border-radius:50%;background:#21b86b;box-shadow:0 0 0 4px #dcfce7}.status-dot.wait{background:#f59e0b;box-shadow:0 0 0 4px #fef3c7}.scan-start{width:100%;margin-top:18px;padding:14px 16px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:800 14px Inter;box-shadow:0 10px 22px #1769e03d;cursor:pointer;transition:transform .2s,background .2s}.scan-start:hover:not(:disabled){background:#1159bf;transform:translateY(-1px)}.scan-start:disabled{opacity:.55;cursor:not-allowed}.sub-action{width:100%;margin-top:10px}.confirm-panel,.result-panel{display:none}.confirm-panel.active,.result-panel.active{display:block}.confirm-ok{text-align:center;padding:0 0 22px}.confirm-ok .success-mark,.result-graphic{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:35px}.success-mark{background:#dcfce7;color:#16a34a;box-shadow:0 0 0 11px #f3fdf6}.confirm-ok h2{font-size:19px;margin:0}.confirm-ok p{font-size:12px;color:var(--muted);line-height:1.6;margin:7px 0 0}.valid-badge{flex:0 0 auto;margin-top:4px;padding:3px 7px;border-radius:5px;background:#dcfce7;color:#15803d;font-size:10px;font-weight:800}.valid-badge.pending{background:#fef3c7;color:#b45309}.validation{display:flex;gap:10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:11px;padding:12px 13px;color:#166534;font-size:12px;line-height:1.55;margin-top:13px}.validation i{padding-top:2px}.result-panel .office-card{min-height:455px;display:flex;flex-direction:column}.result-content{text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 4px 23px}.result-graphic{background:#dcfce7;color:#16a34a;box-shadow:0 0 0 12px #f2fbf5}.result-graphic.error{background:#fee2e2;color:#dc2626;box-shadow:0 0 0 12px #fff4f4}.result-content h2{font-size:19px;margin:0 0 8px}.result-content>p{color:var(--muted);font-size:12px;line-height:1.65;margin:0 auto;max-width:310px}.result-detail{margin-top:20px;text-align:left;border:1px solid var(--line);border-radius:12px;overflow:hidden}.result-detail div{display:flex;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45}.result-detail div:last-child{border-bottom:0}.result-detail i{color:var(--blue);width:16px;padding-top:1px}.result-detail strong{margin-left:auto;text-align:right;font-size:11px}.result-detail strong.danger{color:#dc2626}.result-note{margin-top:14px;padding:12px 13px;text-align:left;border-radius:10px;background:#fff1f2;color:#9f1239;font-size:11px;line-height:1.55}.result-note strong{display:block;margin-bottom:4px}.scanner{position:fixed;inset:0;z-index:30;background:#03070b;display:none;align-items:center;justify-content:center}.scanner.active{display:flex}.scanner-inner{width:min(460px,100%);height:100%;position:relative;overflow:hidden;background:#000;box-shadow:0 20px 70px #000}.scanner video{width:100%;height:100%;object-fit:cover}.scanner-top{position:absolute;z-index:3;top:0;left:0;right:0;padding:25px 60px 70px;color:#fff;text-align:center;background:linear-gradient(180deg,#000b,transparent)}.scanner-top h2{font-size:16px;margin:0 0 9px}.scanner-top p{font-size:12px;margin:0;line-height:1.55}.scanner-back{position:absolute;z-index:4;top:18px;left:16px;width:40px;height:40px;border:0;border-radius:50%;background:#ffffff2b;color:#fff;font-size:18px;cursor:pointer}.scanner-mask{position:absolute;z-index:2;top:50%;left:50%;width:min(72vw,286px);aspect-ratio:1;transform:translate(-50%,-50%);box-shadow:0 0 0 100vmax #0009;pointer-events:none}.scan-corner{position:absolute;width:32px;height:32px;border-color:#39dc7a;border-style:solid;filter:drop-shadow(0 0 5px #20b862)}.scan-corner.tl{top:0;left:0;border-width:4px 0 0 4px;border-radius:8px 0 0}.scan-corner.tr{top:0;right:0;border-width:4px 4px 0 0;border-radius:0 8px 0 0}.scan-corner.bl{bottom:0;left:0;border-width:0 0 4px 4px;border-radius:0 0 0 8px}.scan-corner.br{bottom:0;right:0;border-width:0 4px 4px 0;border-radius:0 0 8px}.scan-line{position:absolute;left:11px;right:11px;top:16px;height:2px;background:#5cf39a;box-shadow:0 0 12px 2px #5cf39a;animation:scan-line 2.2s ease-in-out infinite}@keyframes scan-line{50%{transform:translateY(min(63vw,242px))}}.scanner-foot{position:absolute;z-index:3;bottom:32px;left:24px;right:24px;display:flex;align-items:center;gap:9px;color:#fff;font-size:12px;line-height:1.5}.scanner-foot i{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#ffffff21;color:#65f3a0}.scanner-status{position:absolute;z-index:3;bottom:87px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:11px;font-weight:700}.scanner-status:before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px #4ade8030}@media(min-width:801px){.scanner-inner{height:min(800px,100%);border-radius:25px}}@media(max-width:800px){.office-shell{max-width:470px}.office-card{padding:21px 17px}.office-head h1{font-size:21px}.page{padding-top:20px}.scanner-inner{width:100%}.scanner-mask{width:min(76vw,286px)}.scanner-foot{bottom:25px}}@media(max-width:380px){.office-card{padding:18px 14px}.office-info .item{padding:12px}.office-hero{padding-left:0;padding-right:0}}
+</style>
+@endsection
 
-        /* Card utama */
-        .attendance-card {
-            width: 100%;
-            max-width: 1024px;
-            background: #fff;
-            border-radius: 20px;
-            border: 1px solid rgba(0,0,0,0.06);
-            box-shadow: 0 20px 60px rgba(7,17,61,0.08);
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            display: grid;
-            grid-template-columns: 0.9fr 1.1fr;
-        }
-        @media (max-width: 768px) {
-            .attendance-card {
-                grid-template-columns: 1fr;
-                border-radius: 16px;
-            }
-        }
+@section('content')
+@php
+    $action = ! $todayAttendance?->check_in_at ? 'check_in' : (! $todayAttendance?->check_out_at ? 'check_out' : null);
+    $actionLabel = $action === 'check_out' ? 'Absen Pulang' : 'Absen Masuk';
+@endphp
+<div class="office-shell">
+    <header class="office-head"><a class="back-link" href="{{ route('attendance.method') }}" aria-label="Kembali"><i class="fa-solid fa-arrow-left"></i></a><div><h1>Absen Kantor</h1><p>Pindai QR Code yang tersedia di area kantor untuk mencatat kehadiran.</p></div></header>
 
-        /* Kolom kiri */
-        .attendance-left {
-            background: #07113d;
-            padding: 2rem;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-        }
-        @media (max-width: 768px) {
-            .attendance-left { padding: 1.5rem; }
-        }
-        .attendance-left .brand {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-        .attendance-left .brand .logo-img {
-            height: 44px;
-            width: 44px;
-            object-fit: contain;
-            background: #fff;
-            border-radius: 10px;
-            padding: 6px;
-        }
-        .attendance-left .brand .name {
-            font-weight: 800;
-            font-size: 1rem;
-            letter-spacing: 0.02em;
-            line-height: 1.2;
-        }
-        .attendance-left .brand .sub {
-            font-size: 0.65rem;
-            font-weight: 600;
-            color: rgba(255,255,255,0.6);
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-        .attendance-left .today-info { margin-top: 2rem; }
-        .attendance-left .today-info .label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.18em;
-            color: #37b7ff;
-        }
-        .attendance-left .today-info h1 {
-            margin-top: 0.5rem;
-            font-size: 2.2rem;
-            font-weight: 900;
-            line-height: 1.1;
-        }
-        .attendance-left .today-info p {
-            margin-top: 0.75rem;
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: rgba(255,255,255,0.75);
-            line-height: 1.6;
-        }
-        .attendance-left .schedule {
-            margin-top: 1.5rem;
-            display: grid;
-            gap: 0.5rem;
-            font-size: 0.85rem;
-        }
-        .attendance-left .schedule .row {
-            display: flex;
-            justify-content: space-between;
-            padding-top: 0.5rem;
-            border-top: 1px solid rgba(255,255,255,0.1);
-        }
-        .attendance-left .schedule .row strong {
-            color: #fff;
-            font-weight: 800;
-        }
-        .attendance-left .device-status {
-            margin-top: auto;
-            padding-top: 1.5rem;
-            border-top: 1px solid rgba(255,255,255,0.08);
-        }
-        .attendance-left .device-status p {
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.6);
-            margin-top: 0.25rem;
-        }
-        .attendance-left .device-status p i {
-            color: #f39a1e;
-            margin-right: 0.4rem;
-        }
+    <section class="card office-card permission-card" id="permissionGate"><div class="permission-icon"><i class="fa-solid fa-shield-halved"></i></div><h2>Menyiapkan Absensi</h2><p id="permissionText">Izinkan kamera dan lokasi agar absensi kantor dapat dilakukan dengan aman.</p><div class="permission-list"><span><i class="fa-solid fa-camera"></i>Kamera</span><span><i class="fa-solid fa-location-dot"></i>Lokasi GPS</span></div><button class="scan-start" id="retryPermission"><i class="fa-solid fa-rotate-right"></i> Coba Lagi</button></section>
 
-        /* Kolom kanan */
-        .attendance-right {
-            padding: 2rem;
-        }
-        @media (max-width: 768px) {
-            .attendance-right { padding: 1.5rem; }
-        }
-        .attendance-right .header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-        .attendance-right .header .label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.18em;
-            color: #0c62a2;
-        }
-        .attendance-right .header h2 {
-            margin-top: 0.25rem;
-            font-size: 1.8rem;
-            font-weight: 900;
-            line-height: 1.2;
-        }
-        .btn-logout {
-            padding: 0.4rem 1rem;
-            border-radius: 8px;
-            border: 1px solid rgba(0,0,0,0.12);
-            font-weight: 700;
-            font-size: 0.75rem;
-            color: #4b5565;
-            transition: background 0.2s, color 0.2s;
-            background: transparent;
-        }
-        .btn-logout:hover {
-            background: #fee9e7;
-            color: #b91c1c;
-            border-color: #fee9e7;
-        }
-
-        /* Alert */
-        .alert {
-            padding: 0.75rem 1rem;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            margin-top: 1.25rem;
-            border: 1px solid transparent;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .alert-success {
-            background: #e6f3fb;
-            color: #0c62a2;
-            border-color: rgba(12,98,162,0.15);
-        }
-        .alert-error {
-            background: #fee9e7;
-            color: #b91c1c;
-            border-color: rgba(185,28,28,0.12);
-        }
-        .alert-hidden { display: none; }
-
-        /* Info Box */
-        .info-box {
-            background: #f4f7fb;
-            padding: 1rem;
-            border-radius: 10px;
-            border: 1px solid rgba(0,0,0,0.04);
-            font-size: 0.85rem;
-            line-height: 1.7;
-            color: #4b5565;
-            margin-top: 1.25rem;
-        }
-        .info-box .title {
-            font-weight: 800;
-            color: #0c62a2;
-            font-size: 0.9rem;
-        }
-        .info-box ul {
-            margin-top: 0.5rem;
-            list-style: none;
-            padding: 0;
-        }
-        .info-box ul li {
-            padding-left: 1.2rem;
-            position: relative;
-        }
-        .info-box ul li::before {
-            content: "•";
-            position: absolute;
-            left: 0;
-            color: #f39a1e;
-            font-weight: 900;
-        }
-
-        /* Employee card */
-        .employee-card {
-            background: #f4f7fb;
-            padding: 1rem;
-            border-radius: 10px;
-            border: 1px solid rgba(0,0,0,0.04);
-            margin-top: 1.25rem;
-        }
-        .employee-card .label {
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: #4b5565;
-        }
-        .employee-card .name {
-            font-size: 1.1rem;
-            font-weight: 900;
-            margin-top: 0.2rem;
-        }
-        .employee-card .position {
-            font-size: 0.85rem;
-            color: #4b5565;
-        }
-
-        /* Form */
-        .form-group {
-            margin-top: 1.25rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-        .form-group label {
-            font-weight: 700;
-            font-size: 0.85rem;
-            color: #1f2937;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .form-group label i { color: #0c62a2; }
-        .input-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .input-wrapper input,
-        .input-wrapper textarea {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid rgba(0,0,0,0.12);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #111827;
-            background: #fafbfc;
-            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-            outline: none;
-            font-family: inherit;
-        }
-        .input-wrapper input:focus,
-        .input-wrapper textarea:focus {
-            border-color: #0c62a2;
-            box-shadow: 0 0 0 3px rgba(12,98,162,0.12);
-            background: #fff;
-        }
-        .input-wrapper input::placeholder,
-        .input-wrapper textarea::placeholder {
-            color: #9aa2ad;
-            font-weight: 500;
-        }
-        .input-wrapper .toggle-token {
-            position: absolute;
-            right: 0.75rem;
-            color: #9aa2ad;
-            font-size: 1rem;
-            padding: 0.25rem 0.4rem;
-            border-radius: 6px;
-            transition: color 0.2s, background 0.2s;
-        }
-        .input-wrapper .toggle-token:hover {
-            color: #0c62a2;
-            background: rgba(12,98,162,0.08);
-        }
-        .input-wrapper textarea { min-height: 80px; resize: vertical; }
-
-        .form-hint {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #6b7a8f;
-            margin-top: 0.25rem;
-        }
-
-        /* Button group */
-        .btn-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-            margin-top: 1.25rem;
-        }
-        @media (max-width: 480px) {
-            .btn-group { grid-template-columns: 1fr; }
-        }
-        .btn {
-            padding: 0.75rem 1.25rem;
-            border-radius: 10px;
-            font-weight: 800;
-            font-size: 0.85rem;
-            text-align: center;
-            transition: transform 0.2s, box-shadow 0.3s, background 0.2s, border-color 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            border: 1px solid transparent;
-        }
-        .btn-primary {
-            background: #0c62a2;
-            color: #fff;
-            box-shadow: 0 4px 12px rgba(12,98,162,0.2);
-        }
-        .btn-primary:hover {
-            transform: scale(1.02);
-            box-shadow: 0 8px 24px rgba(12,98,162,0.3);
-            background: #0a4f82;
-        }
-        .btn-secondary {
-            background: transparent;
-            color: #0c62a2;
-            border-color: #0c62a2;
-        }
-        .btn-secondary:hover {
-            background: #0c62a2;
-            color: #fff;
-            transform: scale(1.02);
-            box-shadow: 0 8px 24px rgba(12,98,162,0.2);
-        }
-        .btn-outline {
-            background: transparent;
-            color: #4b5565;
-            border-color: rgba(0,0,0,0.15);
-        }
-        .btn-outline:hover {
-            background: #f4f7fb;
-            border-color: #0c62a2;
-            color: #0c62a2;
-        }
-        .btn-success {
-            background: #0c62a2;
-            color: #fff;
-        }
-        .btn-success:hover {
-            background: #0a4f82;
-            transform: scale(1.02);
-        }
-        .btn-danger {
-            background: transparent;
-            color: #b91c1c;
-            border-color: #b91c1c;
-        }
-        .btn-danger:hover {
-            background: #b91c1c;
-            color: #fff;
-            transform: scale(1.02);
-        }
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        /* Video */
-        #qr-video {
-            width: 100%;
-            aspect-ratio: 16/9;
-            background: #000;
-            border-radius: 10px;
-            object-fit: cover;
-            margin-top: 0.75rem;
-            display: none;
-        }
-        #qr-video.visible { display: block; }
-
-        /* Responsive */
-        @media (max-width: 480px) {
-            .attendance-left .today-info h1 { font-size: 1.6rem; }
-            .attendance-right .header h2 { font-size: 1.4rem; }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="attendance-card">
-        {{-- KOLOM KIRI --}}
-        <div class="attendance-left">
-            <div class="brand">
-                <img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Logo Mitra Reka" class="logo-img">
-                <div>
-                    <div class="name">Mitra Reka</div>
-                    <div class="sub">Absensi Karyawan</div>
-                </div>
-            </div>
-
-            <div class="today-info">
-                <p class="label">Hari ini</p>
-                <h1>{{ now()->format('d M Y') }}</h1>
-                <p>Halo, {{ $employee->name }}. Buka halaman ini dari HP karyawan, scan QR yang tampil di layar admin, izinkan akses lokasi, lalu pilih Periksa Saat Datang atau Periksa Saat Pulang.</p>
-            </div>
-
-            <div class="schedule">
-                <div class="row"><span>Validasi</span><strong>QR + GPS</strong></div>
-                <div class="row"><span>Jam masuk</span><strong>08:00</strong></div>
-                <div class="row"><span>Jam pulang</span><strong>17:00</strong></div>
-            </div>
-
-            <div class="device-status">
-                <p id="gps-status"><i class="fas fa-satellite-dish"></i> GPS: belum dicek</p>
-                <p><i class="fas fa-qrcode"></i> Scanner: buka dari HP karyawan. Jika browser tidak mendukung kamera QR, ketik Token aktif dari halaman admin.</p>
-            </div>
+    <section class="card office-card" id="officeStart" hidden>
+        <div class="office-hero"><div class="icon"><i class="fa-solid fa-qrcode"></i></div><h2>Scan QR Code Kantor</h2><p>Kamera akan digunakan untuk memindai QR Code yang telah dicetak oleh admin.</p></div>
+        <div class="office-info">
+            <div class="item"><i class="fa-solid fa-location-dot"></i><div class="copy"><span>Lokasi GPS</span><strong id="gpsInfo">Mendeteksi lokasi...</strong></div><span class="status-dot wait" id="gpsDot"></span></div>
+            <div class="item"><i class="fa-regular fa-clock"></i><div class="copy"><span>Waktu Server</span><strong id="serverTime">-</strong></div></div>
+            <div class="item"><i class="fa-solid fa-shield-halved"></i><div class="copy"><span>Status Absensi</span><strong>{{ $action ? 'Siap untuk '.$actionLabel : 'Absensi hari ini sudah lengkap' }}</strong></div></div>
         </div>
+        <button id="startScan" class="scan-start" {{ $action ? '' : 'disabled' }}><i class="fa-solid fa-camera"></i> Mulai Scan QR Code</button>
+    </section>
 
-        {{-- KOLOM KANAN --}}
-        <div class="attendance-right">
-            <div class="header">
-                <div>
-                    <p class="label">Halaman Absensi</p>
-                    <h2>Masuk / Pulang</h2>
-                </div>
-                <form action="/absensi/logout" method="POST">
-                    @csrf
-                    <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Keluar</button>
-                </form>
+    <section class="confirm-panel" id="confirmPanel">
+        <div class="card office-card"><div class="confirm-ok"><div class="success-mark"><i class="fa-solid fa-check"></i></div><h2>QR Code Berhasil Dipindai</h2><p>Periksa kembali detail absensi sebelum melanjutkan.</p></div>
+            <div class="office-info">
+                <div class="item"><i class="fa-solid fa-building"></i><div class="copy"><span>Lokasi Kantor</span><strong>Menunggu validasi QR Code</strong></div><span class="valid-badge pending">DIPERIKSA</span></div>
+                <div class="item"><i class="fa-solid fa-location-dot"></i><div class="copy"><span>Lokasi Anda</span><strong id="confirmGps">GPS terdeteksi</strong></div><span class="valid-badge pending">DIPERIKSA</span></div>
+                <div class="item"><i class="fa-regular fa-clock"></i><div class="copy"><span>Waktu Server</span><strong id="confirmTime">-</strong></div></div>
+                <div class="item"><i class="fa-regular fa-calendar"></i><div class="copy"><span>Jenis Absensi</span><strong>{{ $actionLabel }}</strong></div></div>
             </div>
-
-            {{-- Alert Message --}}
-            <div id="attendance-message" class="alert alert-hidden"></div>
-
-            {{-- Info Cara Absen --}}
-            <div class="info-box">
-                <p class="title"><i class="fas fa-info-circle"></i> Cara absen</p>
-                <ul>
-                    <li>Admin membuka halaman Admin Absensi dan menampilkan QR lokasi kerja.</li>
-                    <li>Karyawan membuka halaman ini dari HP, login, lalu klik Scan QR.</li>
-                    <li>Arahkan kamera HP ke QR di layar admin. Kalau kamera tidak terbuka, ketik Token aktif dari halaman admin.</li>
-                    <li>Klik Periksa saat datang, atau Periksa saat pulang.</li>
-                </ul>
-            </div>
-
-            {{-- Info Karyawan --}}
-            <div class="employee-card">
-                <p class="label">Karyawan Login</p>
-                <p class="name">{{ $employee->employee_code }} - {{ $employee->name }}</p>
-                <p class="position">{{ $employee->position ?? 'Karyawan' }}</p>
-                @if ($todayAttendance ?? null)
-                    <p class="position" id="server-attendance-status">
-                        Status hari ini:
-                        <strong>
-                            {{ $todayAttendance->check_out_at ? 'Sudah pulang' : ($todayAttendance->status === 'late' ? 'Terlambat' : 'Hadir') }}
-                        </strong>
-                        @if ($todayAttendance->check_in_at)
-                            - masuk {{ $todayAttendance->check_in_at->format('H:i') }}
-                        @endif
-                        @if ($todayAttendance->check_out_at)
-                            - pulang {{ $todayAttendance->check_out_at->format('H:i') }}
-                        @endif
-                    </p>
-                @else
-                    <p class="position" id="server-attendance-status">Status hari ini: <strong>Belum absen</strong></p>
-                @endif
-            </div>
-
-            {{-- Form --}}
-            <form id="attendance-form" class="grid gap-0">
-                <div class="form-group">
-                    <label for="qr_token"><i class="fas fa-qrcode"></i> Token QR</label>
-                    <div class="input-wrapper">
-                        <input type="password" id="qr_token" name="qr_token" class="uppercase" placeholder="Scan QR atau ketik token" required>
-                        <button type="button" class="toggle-token" id="toggleToken" aria-label="Tampilkan/sembunyikan token">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                    </div>
-                    <span class="form-hint">Isinya otomatis terisi setelah scan. Bisa juga diketik manual dari tulisan Token aktif di halaman admin.</span>
-                </div>
-
-                <div class="btn-group" style="margin-top:0.75rem;">
-                    <button type="button" id="scan-button" class="btn btn-secondary"><i class="fas fa-camera"></i> Scan QR</button>
-                    <button type="button" id="location-button" class="btn btn-outline"><i class="fas fa-location-dot"></i> Cek Lokasi</button>
-                </div>
-
-                <video id="qr-video" playsinline></video>
-
-                <div class="form-group">
-                    <label for="note"><i class="fas fa-pencil"></i> Catatan</label>
-                    <div class="input-wrapper">
-                        <textarea id="note" name="note" placeholder="Opsional"></textarea>
-                    </div>
-                </div>
-
-                <div class="btn-group" style="grid-template-columns: 1fr 1fr;">
-                    <button type="button" data-action="check_in" class="attendance-action btn btn-success"><i class="fas fa-arrow-right-to-bracket"></i> Periksa Saat Datang</button>
-                    <button type="button" data-action="check_out" class="attendance-action btn btn-danger"><i class="fas fa-arrow-right-from-bracket"></i> Periksa Saat Pulang</button>
-                </div>
-            </form>
+            <div class="validation"><i class="fa-solid fa-shield-heart"></i><div>QR Code dipindai langsung melalui kamera. Sistem akan memvalidasi QR, lokasi GPS, dan jadwal saat dikonfirmasi.</div></div>
+            <button id="confirmAttendance" class="scan-start"><i class="fa-solid fa-shield-check"></i> Konfirmasi {{ $actionLabel }}</button>
+            <button id="scanAgain" class="btn outline sub-action"><i class="fa-solid fa-rotate-left"></i> Scan Ulang</button>
         </div>
-    </div>
+    </section>
 
-    {{-- Scripts --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // ---- Toggle Token Visibility ----
-            const toggleToken = document.getElementById('toggleToken');
-            const tokenInput = document.getElementById('qr_token');
-            if (toggleToken && tokenInput) {
-                toggleToken.addEventListener('click', function() {
-                    const isPassword = tokenInput.type === 'password';
-                    tokenInput.type = isPassword ? 'text' : 'password';
-                    this.querySelector('i').className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
-                });
-            }
+    <section class="result-panel" id="resultPanel"></section>
+</div>
 
-            // ---- Attendance Logic (sama seperti sebelumnya) ----
-            const form = document.querySelector('#attendance-form');
-            const message = document.querySelector('#attendance-message');
-            const gpsStatus = document.querySelector('#gps-status');
-            const video = document.querySelector('#qr-video');
-            let currentPosition = null;
-            let stream = null;
+<div class="scanner" id="scanner" aria-hidden="true"><div class="scanner-inner"><video id="qrVideo" playsinline></video><div class="scanner-top"><h2>Scan QR Code</h2><p>Arahkan kamera ke QR Code di area kantor</p></div><button id="closeScanner" class="scanner-back" aria-label="Tutup scanner"><i class="fa-solid fa-arrow-left"></i></button><div class="scanner-mask"><span class="scan-corner tl"></span><span class="scan-corner tr"></span><span class="scan-corner bl"></span><span class="scan-corner br"></span><span class="scan-line"></span></div><div class="scanner-status">Scanner siap digunakan</div><div class="scanner-foot"><i class="fa-solid fa-shield-halved"></i><span>Pastikan QR Code berada di dalam kotak dan terlihat jelas.</span></div></div></div>
+@endsection
 
-            function showMessage(text, type = 'success') {
-                message.textContent = text;
-                message.className = 'alert ' + (type === 'success' ? 'alert-success' : 'alert-error');
-                // Tambahkan ikon
-                const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
-                message.innerHTML = `<i class="fas ${icon}"></i> ${text}`;
-            }
-
-            function getLocation() {
-                return new Promise((resolve, reject) => {
-                    if (!navigator.geolocation) {
-                        reject(new Error('Browser tidak mendukung GPS.'));
-                        return;
-                    }
-                    navigator.geolocation.getCurrentPosition(
-                        (position) => {
-                            currentPosition = position;
-                            gpsStatus.innerHTML =
-                                `<i class="fas fa-satellite-dish"></i> GPS: aktif, akurasi sekitar ${Math.round(position.coords.accuracy)} meter`;
-                            resolve(position);
-                        },
-                        () => {
-                            reject(new Error('Akses lokasi ditolak atau gagal dibaca. Kalau dibuka dari IP local seperti 192.168.x.x, beberapa HP hanya mengizinkan GPS lewat HTTPS.'));
-                        }, {
-                            enableHighAccuracy: true,
-                            timeout: 15000,
-                            maximumAge: 0,
-                        }
-                    );
-                });
-            }
-
-            document.querySelector('#location-button').addEventListener('click', async () => {
-                try {
-                    await getLocation();
-                    showMessage('Lokasi berhasil dibaca.', 'success');
-                } catch (error) {
-                    showMessage(error.message, 'error');
-                }
-            });
-
-            document.querySelectorAll('.attendance-action').forEach((button) => {
-                button.addEventListener('click', async () => {
-                    try {
-                        const position = currentPosition ?? await getLocation();
-                        const payload = new FormData(form);
-                        payload.append('action', button.dataset.action);
-                        payload.append('latitude', position.coords.latitude);
-                        payload.append('longitude', position.coords.longitude);
-                        payload.append('accuracy', Math.round(position.coords.accuracy));
-
-                        button.disabled = true;
-                        const response = await fetch('/absensi', {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                    .content,
-                                'Accept': 'application/json',
-                            },
-                            body: payload,
-                        });
-                        const data = await response.json();
-
-                        if (!response.ok) {
-                            throw new Error(data.message ?? 'Absensi gagal disimpan.');
-                        }
-
-                        showMessage(
-                            `${data.message} Jam ${data.time}, jarak ${data.distance} meter dari lokasi kerja.`,
-                            'success');
-                        const serverStatus = document.getElementById('server-attendance-status');
-                        if (serverStatus) {
-                            const label = data.checked_out ? 'Sudah pulang' : (data.status === 'late' ? 'Terlambat' : 'Hadir');
-                            serverStatus.innerHTML = `Status hari ini: <strong>${label}</strong>`;
-                        }
-                    } catch (error) {
-                        showMessage(error.message, 'error');
-                    } finally {
-                        button.disabled = false;
-                    }
-                });
-            });
-
-            document.querySelector('#scan-button').addEventListener('click', async () => {
-                if (!window.isSecureContext) {
-                    showMessage(
-                        'Kamera tidak bisa dibuka karena halaman local ini belum HTTPS. Untuk tes local, ketik Token aktif dari halaman admin, atau pakai HTTPS/tunnel saat mau scan kamera.',
-                        'error');
-                    return;
-                }
-
-                if (!('BarcodeDetector' in window)) {
-                    showMessage('Scanner QR belum didukung browser ini. Untuk sementara ketik Token aktif dari halaman admin.',
-                        'error');
-                    return;
-                }
-
-                try {
-                    const detector = new BarcodeDetector({ formats: ['qr_code'] });
-                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-                    video.srcObject = stream;
-                    video.classList.add('visible');
-                    await video.play();
-
-                    const scan = async () => {
-                        const codes = await detector.detect(video);
-                        if (codes.length > 0) {
-                            form.elements.qr_token.value = codes[0].rawValue;
-                            stream.getTracks().forEach((track) => track.stop());
-                            video.classList.remove('visible');
-                            showMessage('QR berhasil dipindai.', 'success');
-                            return;
-                        }
-                        requestAnimationFrame(scan);
-                    };
-                    scan();
-                } catch (error) {
-                    showMessage('Kamera gagal dibuka. Pastikan halaman dibuka dari HP, izinkan akses kamera, atau ketik Token aktif dari halaman admin.',
-                        'error');
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const action = @json($action), scanner = document.getElementById('scanner'), video = document.getElementById('qrVideo');
+    const officeStart = document.getElementById('officeStart'), confirmPanel = document.getElementById('confirmPanel'), resultPanel = document.getElementById('resultPanel');
+    let stream, position, scannedToken;
+    const serverStartedAt = @json(now('Asia/Jakarta')->timestamp * 1000), clientStartedAt = Date.now();
+    const serverClock = () => { const now = new Date(serverStartedAt + (Date.now() - clientStartedAt)); const value = now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' WIB'; document.getElementById('serverTime').textContent = value; document.getElementById('confirmTime').textContent = value; };
+    serverClock(); setInterval(serverClock, 1000);
+    const getLocation = () => new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error('Browser tidak mendukung GPS untuk absensi kantor.'));
+        navigator.geolocation.getCurrentPosition(p => { position = p; const label = 'GPS aktif, akurasi +/- '+Math.round(p.coords.accuracy)+' meter'; document.getElementById('gpsInfo').textContent = label; document.getElementById('confirmGps').textContent = label; document.getElementById('gpsDot').classList.remove('wait'); resolve(p); }, () => reject(new Error('Akses lokasi diperlukan. Aktifkan GPS lalu coba lagi.')), {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+    });
+    const requestCameraPermission = async () => {
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('Kamera memerlukan koneksi HTTPS. Buka aplikasi melalui HTTPS untuk melakukan absensi.');
+        const permissionStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        permissionStream.getTracks().forEach(track => track.stop());
+    };
+    const permissionGate = document.getElementById('permissionGate'), permissionText = document.getElementById('permissionText');
+    const requestPermissions = async () => {
+        permissionText.textContent = 'Mohon izinkan akses kamera dan lokasi pada dialog browser yang muncul.';
+        try { await Promise.all([getLocation(), requestCameraPermission()]); permissionGate.hidden = true; officeStart.hidden = false; }
+        catch (error) { stopCamera(); officeStart.hidden = true; permissionGate.hidden = false; permissionText.textContent = 'Kamera dan lokasi GPS wajib diaktifkan untuk melakukan absensi. Periksa izin situs di browser, lalu tekan Coba Lagi.'; }
+    };
+    document.getElementById('retryPermission').addEventListener('click', requestPermissions);
+    const hidePanels = () => { officeStart.style.display = 'none'; confirmPanel.classList.remove('active'); resultPanel.classList.remove('active'); };
+    const stopCamera = () => { if (stream) stream.getTracks().forEach(track => track.stop()); stream = null; scanner.classList.remove('active'); scanner.setAttribute('aria-hidden', 'true'); };
+    const errorType = message => message.includes('QR absensi tidak valid') ? ['QR Code Tidak Valid', 'fa-qrcode', 'Pastikan QR Code yang dipindai adalah QR Code kantor yang aktif.'] : message.includes('di luar radius') ? ['Anda di Luar Area Kantor', 'fa-location-dot', 'Absensi kantor hanya dapat dilakukan dari area kantor yang ditentukan.'] : message.includes('Jam') || message.includes('jam') ? ['Waktu Absensi Tidak Tersedia', 'fa-clock', 'Periksa kembali jadwal absensi, lalu coba pada waktu yang diperbolehkan.'] : ['Absensi Belum Dapat Diproses', 'fa-circle-exclamation', 'Silakan periksa kembali data absensi Anda lalu coba lagi.'];
+    const showResult = (kind, message, detail = '') => {
+        const isSuccess = kind === 'success', [title, icon, advice] = isSuccess ? [action === 'check_in' ? 'Absen Masuk Berhasil' : 'Absen Pulang Berhasil', 'fa-clipboard-check', 'Absensi Anda telah berhasil dicatat oleh sistem.'] : errorType(message);
+        hidePanels(); resultPanel.innerHTML = `<div class="card office-card"><div class="result-content"><div class="result-graphic ${isSuccess ? '' : 'error'}"><i class="fa-solid ${icon}"></i></div><h2>${title}</h2><p>${isSuccess ? message : advice}</p><div class="result-detail"><div><i class="fa-regular fa-clock"></i><span>Waktu Server</span><strong>${document.getElementById('serverTime').textContent}</strong></div><div><i class="fa-regular fa-calendar"></i><span>Jenis Absensi</span><strong>${action === 'check_in' ? 'Absen Masuk' : 'Absen Pulang'}</strong></div>${detail ? `<div><i class="fa-solid fa-location-dot"></i><span>Informasi Lokasi</span><strong class="danger">${detail}</strong></div>` : ''}</div>${isSuccess ? '' : `<div class="result-note"><strong><i class="fa-solid fa-circle-exclamation"></i> Perhatian</strong>${message}</div>`}</div><a class="scan-start" style="display:block;text-align:center;text-decoration:none" href="${isSuccess ? '{{ route('attendance.dashboard') }}' : '{{ route('attendance.office') }}'}"><i class="fa-solid ${isSuccess ? 'fa-check' : 'fa-rotate-left'}"></i> ${isSuccess ? 'Selesai' : 'Coba Lagi'}</a></div>`; resultPanel.classList.add('active'); window.scrollTo({top:0, behavior:'smooth'});
+    };
+    document.getElementById('startScan').addEventListener('click', async () => {
+        try {
+            if (!window.isSecureContext) throw new Error('Kamera memerlukan koneksi HTTPS. Buka aplikasi melalui HTTPS untuk melakukan scan.');
+            if (!('BarcodeDetector' in window)) throw new Error('Scanner QR belum didukung browser ini. Gunakan Chrome versi terbaru pada ponsel.');
+            await getLocation();
+            const detector = new BarcodeDetector({formats:['qr_code']});
+            stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}}); video.srcObject = stream; scanner.classList.add('active'); scanner.setAttribute('aria-hidden', 'false'); await video.play();
+            const scan = async () => { if (!stream) return; try { const codes = await detector.detect(video); if (codes.length) { scannedToken = codes[0].rawValue; stopCamera(); officeStart.style.display = 'none'; confirmPanel.classList.add('active'); return; } } catch (_) {} requestAnimationFrame(scan); };
+            scan();
+        } catch (error) { stopCamera(); showResult('error', error.message); }
+    });
+    document.getElementById('closeScanner').addEventListener('click', stopCamera);
+    document.getElementById('scanAgain').addEventListener('click', () => { confirmPanel.classList.remove('active'); officeStart.style.display = 'block'; document.getElementById('startScan').click(); });
+    document.getElementById('confirmAttendance').addEventListener('click', async function () {
+        const button = this;
+        try {
+            const p = position ?? await getLocation(); button.disabled = true; button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memvalidasi...';
+            const body = new FormData(); body.append('qr_token', scannedToken); body.append('action', action); body.append('latitude', p.coords.latitude); body.append('longitude', p.coords.longitude); body.append('accuracy', Math.round(p.coords.accuracy));
+            const response = await fetch('/absensi', {method:'POST', headers:{'X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content, 'Accept':'application/json'}, body}); const data = await response.json();
+            if (!response.ok) throw Object.assign(new Error(data.message ?? 'Absensi gagal divalidasi.'), {distance:data.distance});
+            showResult('success', `${data.message} Tercatat pukul ${data.time} WIB.`);
+        } catch (error) { showResult('error', error.message, error.distance ? 'Jarak '+error.distance+' meter' : ''); }
+        finally { if (document.body.contains(button)) { button.disabled = false; button.innerHTML = '<i class="fa-solid fa-shield-check"></i> Konfirmasi {{ $actionLabel }}'; } }
+    });
+    requestPermissions();
+});
+</script>
+@endsection

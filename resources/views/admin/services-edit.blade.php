@@ -231,7 +231,7 @@
             <nav class="sidebar-nav">
                 <div class="nav-label">Menu Utama</div>
                 <a href="/admin"><i class="fas fa-chart-pie"></i> Dashboard</a>
-                <a href="/admin/layanan" class="active"><i class="fas fa-cubes"></i> Layanan</a>
+                @include('admin.partials.service-sidebar-menu')
                 <a href="/admin/portfolio"><i class="fas fa-images"></i> Portofolio</a>
                 <a href="/admin/inventaris"><i class="fas fa-newspaper"></i> Inventaris</a>
                 <div class="nav-label" style="margin-top:12px;">Manajemen</div>

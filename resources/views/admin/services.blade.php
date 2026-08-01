@@ -902,7 +902,17 @@
             <nav class="sidebar-nav">
                 <div class="nav-label">Menu Utama</div>
                 <a href="/admin"><i class="fas fa-chart-pie"></i> Dashboard</a>
-                <a href="/admin/layanan" class="active"><i class="fas fa-cubes"></i> Layanan</a>
+                <details class="sidebar-services" open>
+                    <summary><i class="fas fa-cubes"></i> Layanan</summary>
+                    <div class="nav-label" style="padding-left:38px;margin-top:4px;">Konstruksi</div>
+                    <a href="{{ route('layanan.index', ['category' => 'sipil-sda']) }}" class="sidebar-service-link {{ $selectedCategory === 'sipil-sda' ? 'active' : '' }}"><i class="fas fa-water"></i> Sipil SDA</a>
+                    <a href="{{ route('layanan.index', ['category' => 'sipil-transportasi']) }}" class="sidebar-service-link {{ $selectedCategory === 'sipil-transportasi' ? 'active' : '' }}"><i class="fas fa-road"></i> Sipil Transportasi</a>
+                    <a href="{{ route('layanan.index', ['category' => 'rekayasa-lainnya']) }}" class="sidebar-service-link {{ $selectedCategory === 'rekayasa-lainnya' ? 'active' : '' }}"><i class="fas fa-gears"></i> Rekayasa Lainnya</a>
+                    <a href="{{ route('layanan.index', ['category' => 'pemanfaatan-ruang']) }}" class="sidebar-service-link {{ $selectedCategory === 'pemanfaatan-ruang' ? 'active' : '' }}"><i class="fas fa-map"></i> Pemanfaatan Ruang</a>
+                    <a href="{{ route('layanan.index', ['category' => 'pengembangan-wilayah']) }}" class="sidebar-service-link {{ $selectedCategory === 'pengembangan-wilayah' ? 'active' : '' }}"><i class="fas fa-city"></i> Pengembangan Wilayah</a>
+                    <a href="{{ route('layanan.index', ['category' => 'lingkungan-lansekap']) }}" class="sidebar-service-link {{ $selectedCategory === 'lingkungan-lansekap' ? 'active' : '' }}"><i class="fas fa-tree"></i> Lingkungan & Lansekap</a>
+                    <a href="{{ route('admin.survey-services.index') }}" class="sidebar-service-link"><i class="fas fa-map-marked-alt"></i> Jasa Survei</a>
+                </details>
                 <a href="/admin/portfolio"><i class="fas fa-images"></i> Portofolio</a>
                 <a href="/admin/inventaris"><i class="fas fa-newspaper"></i> Inventaris</a>
 
@@ -1021,10 +1031,15 @@
                 <!-- Table Card -->
                 <div class="card-section">
                     <div class="card-header">
-                        <h2><i class="fas fa-list-ul"></i> Daftar Layanan</h2>
+                        <h2><i class="fas fa-list-ul"></i> {{ $selectedCategory && isset($categories[$selectedCategory]) ? $categories[$selectedCategory]['label'] : 'Daftar Layanan' }}</h2>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <a href="{{ route('admin.survey-services.index') }}" class="btn-primary" style="background:#0f766e;">
+                            <i class="fas fa-map-marked-alt"></i> Jasa Survei
+                        </a>
                         <a href="/admin/layanan/create" class="btn-primary">
                             <i class="fas fa-plus"></i> Tambah Layanan
                         </a>
+                        </div>
                     </div>
 
                     <div class="table-wrap">

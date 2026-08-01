@@ -189,16 +189,16 @@
         }
 
         .brand-logo {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
             object-fit: contain;
             flex-shrink: 0;
-            background: rgba(7, 17, 61, 0.85); /* background gelap agar logo putih terlihat */
-            padding: 6px;
+            background: #fff;
+            padding: 5px;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.25);
         }
 
         .brand:hover .brand-logo {
@@ -654,9 +654,9 @@
             }
 
             .brand-logo {
-                width: 40px;
-                height: 40px;
-                border-radius: 10px;
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
                 padding: 4px;
             }
 
@@ -701,9 +701,9 @@
                 font-size: 0.85rem;
             }
             .brand-logo {
-                width: 34px;
-                height: 34px;
-                border-radius: 8px;
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
                 padding: 3px;
             }
             .input-wrap input {

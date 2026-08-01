@@ -14,6 +14,12 @@ html {
     scroll-behavior: smooth;
 }
 
+.sidebar-services summary { display:flex; align-items:center; gap:12px; width:100%; padding:10px 14px; border-radius:10px; color:var(--sidebar-text,rgba(255,255,255,.7)); cursor:pointer; font-size:.875rem; font-weight:500; list-style:none !important; }
+.sidebar-services summary::marker { content:''; display:none; }
+.sidebar-services summary::-webkit-details-marker { display:none; }
+.sidebar-services summary:hover { background:var(--sidebar-hover,rgba(255,255,255,.08)); color:#fff; }
+.sidebar-services .sidebar-service-link { padding-left:38px !important; font-size:.8rem !important; }
+
 .reveal {
     opacity: 0;
     transform: translateY(28px);
@@ -304,6 +310,19 @@ body.admin-dark [class*="text-[#111827]"] {
 
 .portfolio-modal:not(.hidden) .portfolio-modal-card {
     animation: service-modal-in 320ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/* Konsistensi logo pada seluruh sidebar admin: sama seperti header website. */
+.sidebar-brand .brand-link > img,
+.sidebar > .brand > img {
+    width: 44px !important;
+    height: 44px !important;
+    flex: 0 0 44px;
+    padding: 4px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: #fff;
+    object-fit: contain;
 }
 
 @keyframes service-tile-rise {

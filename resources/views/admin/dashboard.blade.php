@@ -722,9 +722,8 @@
         <!-- ─── SIDEBAR ─── -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <img src="{{ asset('images/mireka/logo-cap.svg') }}"
-                    alt="Mitra Reka"
-                    class="h-10 w-10 rounded object-contain">
+                <a href="/admin" class="brand-link">
+                    <span style="display:flex;width:44px;height:44px;flex:0 0 44px;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:#fff;"><img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Mitra Reka" style="width:36px;height:36px;object-fit:contain;"></span>
                     <div class="brand-text">
                         Mitra Reka
                         <small>Infrastruktur</small>
@@ -741,14 +740,18 @@
                 <a href="/admin" class="active">
                     <i class="fas fa-chart-pie"></i> Dashboard
                 </a>
-                <a href="/admin/layanan">
-                    <i class="fas fa-cubes"></i> Layanan
-                </a>
+                @include('admin.partials.service-sidebar-menu')
                 <a href="/admin/portfolio">
                     <i class="fas fa-images"></i> Portofolio
                 </a>
                 <a href="/admin/inventaris">
                     <i class="fas fa-newspaper"></i> Inventaris
+                </a>
+                <a href="{{ route('admin.company-profile.edit') }}">
+                    <i class="fas fa-building"></i> Profil Perusahaan
+                </a>
+                <a href="{{ route('admin.legalities.edit') }}">
+                    <i class="fas fa-file-shield"></i> Legalitas
                 </a>
 
                 <div class="nav-label" style="margin-top:12px;">Manajemen</div>
