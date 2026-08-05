@@ -1,46 +1,393 @@
-<!DOCTYPE html>
-<html lang="id" class="light">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Profil Perusahaan - Mitra Reka</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        :root{--bg:#f4f7fb;--card:#fff;--navy:#07113d;--text:#111827;--secondary:#4b5565;--muted:#8a99b0;--border:rgba(0,0,0,.06);--shadow:rgba(7,17,61,.06);--input:#f1f4f9}.dark{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--secondary:#94a3b8;--muted:#64748b;--border:rgba(255,255,255,.06);--shadow:rgba(0,0,0,.3);--input:#1e293b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}.admin-layout{display:flex;min-height:100vh}.sidebar{position:sticky;top:0;width:280px;height:100vh;flex-shrink:0;overflow-y:auto;background:var(--navy);color:#fff}.sidebar-brand{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.08)}.brand-link{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.brand-link img{width:42px;height:42px;object-fit:contain}.brand-text{font-size:1rem;font-weight:800;line-height:1.2}.brand-text small{display:block;color:rgba(255,255,255,.5);font-size:.6rem;font-weight:400;letter-spacing:.12em;text-transform:uppercase}.sidebar-nav{display:flex;flex-direction:column;gap:2px;padding:16px 12px}.nav-label{padding:8px 12px 4px;color:rgba(255,255,255,.25);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.sidebar-nav a,.sidebar-services summary{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:10px;color:rgba(255,255,255,.7);font-size:.875rem;font-weight:500;text-decoration:none;cursor:pointer}.sidebar-nav a:hover,.sidebar-services summary:hover{background:rgba(255,255,255,.08);color:#fff}.sidebar-nav a.active{background:rgba(255,255,255,.12);box-shadow:inset 3px 0 0 #1599d3;color:#fff}.sidebar-services summary{list-style:none}.sidebar-services summary::-webkit-details-marker{display:none}.sidebar-service-link{margin-left:10px;width:calc(100% - 10px)!important;font-size:.8rem!important}.main-content{flex:1;min-width:0}.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(255,255,255,.82);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}.dark .topbar{background:rgba(15,23,42,.85)}.topbar-title{display:flex;align-items:center;gap:10px}.topbar-title h1{margin:0;font-size:1.05rem}.badge-dash{padding:4px 9px;border-radius:99px;background:rgba(21,153,211,.1);color:#0c62a2;font-size:.6rem;font-weight:800;text-transform:uppercase}.theme-toggle{border:0;background:transparent;color:var(--secondary);font-size:1.05rem;cursor:pointer;padding:7px 10px;border-radius:8px}.content{max-width:1100px;margin:auto;padding:24px}.page-head{margin-bottom:24px}.page-head h2{margin:0;color:var(--text);font-size:1.6rem;font-weight:900;letter-spacing:-.03em}.page-head p{margin:6px 0 0;color:var(--secondary);font-size:.9rem}.notice{margin-bottom:20px;padding:13px 16px;border-radius:12px;font-size:.88rem;font-weight:700}.success{border:1px solid rgba(34,197,94,.2);background:rgba(34,197,94,.09);color:#15803d}.errors{border:1px solid rgba(239,68,68,.2);background:rgba(239,68,68,.09);color:#b91c1c}.form-card{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--card);box-shadow:0 2px 8px var(--shadow)}.card-head{padding:18px 24px;border-bottom:1px solid var(--border)}.card-head h3{display:flex;align-items:center;gap:8px;margin:0;font-size:1.05rem;font-weight:800}.card-head h3 i{color:#1599d3}.card-head p{margin:5px 0 0;color:var(--muted);font-size:.8rem}.card-body{padding:24px}.section{padding:0 0 26px;margin-bottom:26px;border-bottom:1px solid var(--border)}.section:last-of-type{border:0;margin:0}.section-title{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:.9rem;font-weight:800}.section-title i{color:#1599d3}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.full{grid-column:1/-1}.field{display:grid;gap:7px}.field label{font-size:.78rem;font-weight:800;color:var(--secondary)}.hint{font-size:.72rem;font-weight:600;color:var(--muted);line-height:1.5}.field input,.field textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 13px;outline:0;background:var(--input);color:var(--text);font:inherit;font-size:.88rem}.field textarea{min-height:120px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#1599d3;box-shadow:0 0 0 3px rgba(21,153,211,.1);background:var(--card)}.upload-box{padding:14px;border:1px dashed rgba(21,153,211,.45);border-radius:12px;background:rgba(21,153,211,.04)}.image-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}.team-photo{display:grid;gap:7px}.team-photo img{width:100%;height:90px;object-fit:cover;border:1px solid var(--border);border-radius:8px}.delete-photo{display:inline-flex!important;align-items:center;gap:6px;color:#b91c1c!important;cursor:pointer}.delete-photo input{width:auto!important;padding:0!important;accent-color:#dc2626}.actions{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;margin:26px -24px -24px;padding:16px 24px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:.65rem 1.15rem;border-radius:.75rem;font-size:.8rem;font-weight:700;text-decoration:none;cursor:pointer}.btn-cancel{border:1px solid var(--border);background:var(--card);color:var(--secondary)}.btn-save{border:0;background:var(--navy);color:#fff}.btn-save:hover{background:#1599d3;box-shadow:0 6px 20px rgba(21,153,211,.25)}@media(max-width:900px){.sidebar{position:fixed;z-index:20;transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.menu-toggle{display:inline-flex!important}.content{padding:16px}}@media(min-width:901px){.menu-toggle{display:none}}@media(max-width:650px){.content{padding:14px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.card-body{padding:18px}.card-head{padding:16px 18px}.actions{margin:22px -18px -18px;padding:14px 18px}.actions .btn{flex:1}.team-photo img{height:70px}}
-        .team-photo{position:relative}.team-photo.is-removed{display:none}.remove-team-photo{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:#dc2626;color:#fff;font-size:.75rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}.remove-team-photo:hover{background:#991b1b}.remove-team-photo:focus{outline:3px solid rgba(220,38,38,.22)}
-        .data-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}.data-table{width:100%;min-width:620px;border-collapse:collapse}.data-table th{padding:10px 12px;background:var(--input);border-bottom:1px solid var(--border);color:var(--secondary);font-size:.7rem;text-align:left;text-transform:uppercase;letter-spacing:.06em}.data-table td{padding:7px;border-bottom:1px solid var(--border)}.data-table tr:last-child td{border-bottom:0}.data-table input{width:100%;border:1px solid transparent;border-radius:8px;padding:9px;background:transparent;color:var(--text);font:inherit;font-size:.85rem}.data-table input:focus{outline:0;border-color:#1599d3;box-shadow:0 0 0 3px rgba(21,153,211,.1);background:var(--card)}.table-action{border:0;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer}.add-row{margin-left:auto;border:1px dashed rgba(21,153,211,.7);border-radius:8px;padding:8px 11px;background:rgba(21,153,211,.06);color:#0c62a2;font-size:.76rem;font-weight:800;cursor:pointer}.remove-row{background:rgba(220,38,38,.08);color:#b91c1c}.table-section-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.table-section-head .section-title{margin:0}
-    </style>
-</head>
-<body>
+@extends('admin.layouts.app')
+
+@section('title', 'Profil Perusahaan - Mitra Reka')
+@section('page_badge', 'Website')
+@section('page_title', 'Profil Perusahaan')
+
+@section('content')
 @php
     $managementRows = old('management', collect(preg_split('/\r\n|\r|\n/', $profile->management ?: ''))->map(function ($line) { $parts = array_map('trim', array_pad(explode('|', $line, 2), 2, '')); return ['name' => $parts[0], 'role' => $parts[1]]; })->filter(fn ($item) => filled($item['name']))->values()->all());
     $organizationRows = old('organization', collect(preg_split('/\r\n|\r|\n/', $profile->organization ?: ''))->map(function ($line) { $parts = array_map('trim', array_pad(explode('|', $line, 2), 2, '')); return ['unit' => $parts[0], 'function' => $parts[1]]; })->filter(fn ($item) => filled($item['unit']))->values()->all());
 @endphp
-<div class="admin-layout">
-    <aside class="sidebar" id="sidebar"><div class="sidebar-brand"><a href="/admin" class="brand-link"><img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Mitra Reka"><div class="brand-text">Mitra Reka<small>Infrastruktur</small></div></a></div><nav class="sidebar-nav"><div class="nav-label">Menu Utama</div><a href="/admin"><i class="fas fa-chart-pie"></i> Dashboard</a>@include('admin.partials.service-sidebar-menu')<a href="/admin/portfolio"><i class="fas fa-images"></i> Portofolio</a><a href="/admin/inventaris"><i class="fas fa-newspaper"></i> Inventaris</a><a href="{{ route('admin.company-profile.edit') }}" class="active"><i class="fas fa-building"></i> Profil Perusahaan</a><a href="{{ route('admin.legalities.edit') }}"><i class="fas fa-file-shield"></i> Legalitas</a><div class="nav-label" style="margin-top:12px">Manajemen</div><a href="/admin/karyawan"><i class="fas fa-users"></i> Karyawan</a><a href="/admin/absensi"><i class="fas fa-clipboard-check"></i> Absensi</a><a href="/admin/pesan-masuk"><i class="fas fa-envelope"></i> Pesan Masuk</a><a href="/admin/admins"><i class="fas fa-user-shield"></i> Manajemen Admin</a></nav></aside>
-    <main class="main-content"><header class="topbar"><div class="topbar-title"><button id="sidebarToggle" class="theme-toggle menu-toggle" aria-label="Buka menu"><i class="fas fa-bars"></i></button><span class="badge-dash">Website</span><h1>Profil Perusahaan</h1></div><button id="themeToggle" class="theme-toggle" aria-label="Ubah tema"><i id="themeIcon" class="fas fa-moon"></i></button></header><div class="content"><div class="page-head"><h2>Profil Perusahaan</h2><p>Atur konten dan foto yang ditampilkan pada halaman Tentang website.</p></div>
-        @if(session('status'))<div class="notice success"><i class="fas fa-check-circle"></i> {{ session('status') }}</div>@endif
-        @if($errors->any())<div class="notice errors"><i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}</div>@endif
-        <form method="POST" action="{{ route('admin.company-profile.update') }}" enctype="multipart/form-data" class="form-card">@csrf @method('PUT')
-            <header class="card-head"><h3><i class="fas fa-building"></i> Konten Halaman Tentang</h3><p>Perubahan akan langsung digunakan pada halaman user.</p></header>
-            <div class="card-body">
-                <section class="section"><h4 class="section-title"><i class="fas fa-pen-to-square"></i> Profil Utama</h4><div class="grid"><div class="field full"><label for="about_title">Judul halaman Tentang</label><input id="about_title" name="about_title" value="{{ old('about_title',$profile->about_title) }}"></div><div class="field full"><label for="about_subtitle">Subjudul</label><textarea id="about_subtitle" name="about_subtitle">{{ old('about_subtitle',$profile->about_subtitle) }}</textarea></div></div></section>
-                <section class="section"><h4 class="section-title"><i class="fas fa-images"></i> Foto Halaman Tentang</h4><div class="grid"><div class="field"><label for="hero_image">Foto latar bagian atas</label><div class="upload-box"><input id="hero_image" type="file" name="hero_image" accept="image/*"><span class="hint">JPG, PNG, atau WebP. Maks. 5 MB. Foto baru akan mengganti foto latar sebelumnya.</span></div>@if($profile->hero_image_path)<img src="{{ asset('storage/'.$profile->hero_image_path) }}" alt="Foto latar saat ini" style="width:100%;height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">@endif</div><div class="field"><label for="team_images">Foto kebersamaan tim <span id="teamCount" class="hint">({{ count($profile->team_image_paths ?: []) }}/3 terisi)</span></label><div class="upload-box"><input id="team_images" type="file" name="team_images[]" accept="image/*" multiple><span id="teamHelp" class="hint">Boleh upload 1, 2, atau maksimal 3 foto. Klik silang pada foto lama untuk menghapusnya saat disimpan.</span></div><div class="image-preview">@foreach($profile->team_image_paths ?: [] as $path)<div class="team-photo"><img src="{{ asset('storage/'.$path) }}" alt="Foto tim"><input class="delete-team-photo" type="checkbox" name="deleted_team_images[]" value="{{ $path }}" hidden><button class="remove-team-photo" type="button" aria-label="Hapus foto"><i class="fas fa-times"></i></button></div>@endforeach</div></div></div></section>
-                <section class="section"><h4 class="section-title"><i class="fas fa-landmark"></i> Sejarah & Arah Perusahaan</h4><div class="grid"><div class="field"><label for="history_title">Judul sejarah / latar belakang</label><input id="history_title" name="history_title" value="{{ old('history_title',$profile->history_title) }}"></div><div class="field"><label for="vision">Visi</label><textarea id="vision" name="vision">{{ old('vision',$profile->vision) }}</textarea></div><div class="field full"><label for="history">Sejarah / latar belakang</label><textarea id="history" name="history">{{ old('history',$profile->history) }}</textarea></div><div class="field full"><label for="missions">Misi <span class="hint">Satu poin per baris</span></label><textarea id="missions" name="missions">{{ old('missions',implode("\n",$profile->missions?:[])) }}</textarea></div></div></section>
-                <section class="section"><div class="table-section-head"><h4 class="section-title"><i class="fas fa-users"></i> Pengurus</h4><button class="add-row" type="button" data-add-row="management"><i class="fas fa-plus"></i> Tambah Pengurus</button></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Nama</th><th>Jabatan</th><th>Aksi</th></tr></thead><tbody id="management">@foreach($managementRows as $index => $person)<tr><td><input name="management[{{ $index }}][name]" value="{{ $person['name'] ?? '' }}" aria-label="Nama pengurus"></td><td><input name="management[{{ $index }}][role]" value="{{ $person['role'] ?? '' }}" aria-label="Jabatan pengurus"></td><td><button class="table-action remove-row" type="button" aria-label="Hapus pengurus"><i class="fas fa-trash"></i></button></td></tr>@endforeach</tbody></table></div></section>
-                <section class="section"><div class="table-section-head"><h4 class="section-title"><i class="fas fa-sitemap"></i> Struktur Organisasi</h4><button class="add-row" type="button" data-add-row="organization"><i class="fas fa-plus"></i> Tambah Struktur Organisasi</button></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Nama Unit</th><th>Fungsi</th><th>Aksi</th></tr></thead><tbody id="organization">@foreach($organizationRows as $index => $item)<tr><td><input name="organization[{{ $index }}][unit]" value="{{ $item['unit'] ?? '' }}" aria-label="Nama unit organisasi"></td><td><input name="organization[{{ $index }}][function]" value="{{ $item['function'] ?? '' }}" aria-label="Fungsi unit organisasi"></td><td><button class="table-action remove-row" type="button" aria-label="Hapus struktur organisasi"><i class="fas fa-trash"></i></button></td></tr>@endforeach</tbody></table></div></section>
-                <div class="actions"><a href="/admin" class="btn btn-cancel">Batal</a><button type="submit" class="btn btn-save"><i class="fas fa-save"></i> Simpan Perubahan</button></div>
+
+<!-- Header Section -->
+<div class="relative overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-8 mb-6">
+    <div class="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
+        <i class="fas fa-building" style="font-size:12rem; transform: rotate(-12deg) translate(30px, -30px);"></i>
+    </div>
+    <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1599d3]/20 to-[#1599d3]/5 flex items-center justify-center border border-[#1599d3]/20 shadow-inner shrink-0">
+                <i class="fas fa-building text-2xl text-[#1599d3]"></i>
             </div>
-        </form>
-    </div></main>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Profil Perusahaan</h1>
+                <p class="text-sm text-slate-500 mt-1.5 font-medium max-w-lg">Atur konten dan foto yang ditampilkan pada halaman Tentang Kami di website.</p>
+            </div>
+        </div>
+    </div>
 </div>
-<script>const sidebar=document.getElementById('sidebar');document.getElementById('sidebarToggle')?.addEventListener('click',()=>sidebar.classList.toggle('open'));const themeToggle=document.getElementById('themeToggle'),themeIcon=document.getElementById('themeIcon');themeToggle.onclick=()=>{document.documentElement.classList.toggle('dark');themeIcon.className=document.documentElement.classList.contains('dark')?'fas fa-sun':'fas fa-moon'};const teamInput=document.getElementById('team_images'),teamCount=document.getElementById('teamCount'),teamHelp=document.getElementById('teamHelp'),existing={{ count($profile->team_image_paths ?: []) }};function updateTeamQuota(){const deleted=document.querySelectorAll('.delete-team-photo:checked').length;const selected=[...teamInput.files];const available=3-(existing-deleted);if(selected.length>available){const transfer=new DataTransfer();selected.slice(0,Math.max(0,available)).forEach(file=>transfer.items.add(file));teamInput.files=transfer.files;alert(`Maksimal 3 foto. Pilihan disesuaikan menjadi ${Math.max(0,available)} foto.`)}const total=existing-deleted+teamInput.files.length;teamCount.textContent=`(${total}/3 terisi)`;teamHelp.textContent=total>=3?'Kuota maksimal 3 foto sudah terpakai. Klik silang pada foto lama untuk menggantinya.':'Boleh upload 1, 2, atau maksimal 3 foto. Klik silang pada foto lama untuk menghapusnya saat disimpan.'}teamInput?.addEventListener('change',updateTeamQuota);document.querySelectorAll('.remove-team-photo').forEach(button=>button.addEventListener('click',()=>{const photo=button.closest('.team-photo'),input=photo.querySelector('.delete-team-photo');input.checked=true;photo.classList.add('is-removed');updateTeamQuota()}));updateTeamQuota();</script>
-<template id="management-template"><tr><td><input data-name="management[][name]" aria-label="Nama pengurus"></td><td><input data-name="management[][role]" aria-label="Jabatan pengurus"></td><td><button class="table-action remove-row" type="button" aria-label="Hapus pengurus"><i class="fas fa-trash"></i></button></td></tr></template>
-<template id="organization-template"><tr><td><input data-name="organization[][unit]" aria-label="Nama unit organisasi"></td><td><input data-name="organization[][function]" aria-label="Fungsi unit organisasi"></td><td><button class="table-action remove-row" type="button" aria-label="Hapus struktur organisasi"><i class="fas fa-trash"></i></button></td></tr></template>
+
+@if(session('status'))
+    <div class="mb-6 p-4 rounded-2xl border border-emerald-200 bg-emerald-50 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+            <i class="fas fa-check text-emerald-600"></i>
+        </div>
+        <div>
+            <h4 class="text-sm font-bold text-emerald-800">Berhasil</h4>
+            <p class="text-xs font-medium text-emerald-600 mt-0.5">{{ session('status') }}</p>
+        </div>
+    </div>
+@endif
+
+@if($errors->any())
+    <div class="mb-6 p-4 rounded-2xl border border-rose-200 bg-rose-50 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+            <i class="fas fa-exclamation text-rose-600"></i>
+        </div>
+        <div>
+            <h4 class="text-sm font-bold text-rose-800">Terdapat Kesalahan</h4>
+            <p class="text-xs font-medium text-rose-600 mt-0.5">{{ $errors->first() }}</p>
+        </div>
+    </div>
+@endif
+
+<form id="companyProfileForm" method="POST" action="{{ route('admin.company-profile.update') }}" enctype="multipart/form-data" class="bg-white border border-slate-200 shadow-sm rounded-3xl overflow-hidden mb-8">
+    @csrf @method('PUT')
+    
+    <div class="p-6 sm:p-8 border-b border-slate-200 bg-slate-50/50">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fas fa-edit text-[#1599d3]"></i> Form Profil Perusahaan
+        </h3>
+        <p class="text-sm text-slate-500 mt-1 font-medium">Perubahan akan langsung digunakan pada halaman user.</p>
+    </div>
+
+    <div class="p-6 sm:p-8 space-y-10">
+        
+        <!-- Profil Utama -->
+        <div>
+            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-5 pb-3 border-b border-slate-100">
+                <i class="fas fa-info-circle text-[#1599d3]"></i> Profil Utama
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label for="about_title" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Judul Halaman Tentang</label>
+                    <input type="text" id="about_title" name="about_title" value="{{ old('about_title', $profile->about_title) }}" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 focus:border-[#1599d3] transition-all bg-slate-50 focus:bg-white text-slate-900 font-medium">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="about_subtitle" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Subjudul <span class="text-slate-400 font-normal normal-case">(Penjelasan Singkat)</span></label>
+                    <textarea id="about_subtitle" name="about_subtitle" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 focus:border-[#1599d3] transition-all bg-slate-50 focus:bg-white text-slate-900 font-medium">{{ old('about_subtitle', $profile->about_subtitle) }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Foto Halaman -->
+        <div>
+            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-5 pb-3 border-b border-slate-100">
+                <i class="fas fa-images text-[#1599d3]"></i> Foto Halaman Tentang
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Foto Latar Bagian Atas</label>
+                    <div class="border-2 border-dashed border-[#1599d3]/30 bg-[#1599d3]/5 rounded-2xl p-6 text-center hover:bg-[#1599d3]/10 transition-colors relative">
+                        <input id="hero_image" type="file" name="hero_image" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <div class="text-[#1599d3] mb-2"><i class="fas fa-cloud-upload-alt text-2xl"></i></div>
+                        <p class="text-xs font-bold text-[#1599d3]">Pilih Foto Latar</p>
+                        <p class="text-[10px] font-medium text-slate-500 mt-1">JPG, PNG, atau WebP. Maks 5 MB.</p>
+                    </div>
+                    @if($profile->hero_image_path)
+                        <div class="mt-4 rounded-xl overflow-hidden border border-slate-200 relative group shadow-sm">
+                            <img src="{{ asset('storage/'.$profile->hero_image_path) }}" alt="Hero Background" class="w-full h-32 object-cover">
+                            <div class="absolute inset-0 bg-black/50 hidden group-hover:flex items-center justify-center transition-all backdrop-blur-sm">
+                                <span class="text-white text-xs font-bold px-3 py-1.5 rounded-lg bg-black/50">Foto Saat Ini</span>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">
+                        Foto Kebersamaan Tim <span id="teamCount" class="text-[#1599d3] ml-1 bg-[#1599d3]/10 px-2 py-0.5 rounded-full normal-case">({{ count($profile->team_image_paths ?: []) }}/3 terisi)</span>
+                    </label>
+                    <div class="border-2 border-dashed border-[#1599d3]/30 bg-[#1599d3]/5 rounded-2xl p-6 text-center hover:bg-[#1599d3]/10 transition-colors relative">
+                        <input id="team_images" type="file" name="team_images[]" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <div class="text-[#1599d3] mb-2"><i class="fas fa-users text-2xl"></i></div>
+                        <p class="text-xs font-bold text-[#1599d3]">Pilih Foto Tim</p>
+                        <p id="teamHelp" class="text-[10px] font-medium text-slate-500 mt-1">Boleh upload 1, 2, atau maksimal 3 foto.</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 mt-4" id="teamPreviewContainer">
+                        @foreach($profile->team_image_paths ?: [] as $path)
+                            <div class="team-photo relative rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
+                                <img src="{{ asset('storage/'.$path) }}" alt="Foto tim" class="w-full h-24 object-cover">
+                                <input class="delete-team-photo hidden" type="checkbox" name="deleted_team_images[]" value="{{ $path }}">
+                                <button type="button" class="remove-team-photo absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500/90 text-white flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-rose-600 hover:scale-110">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sejarah & Arah Perusahaan -->
+        <div>
+            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-5 pb-3 border-b border-slate-100">
+                <i class="fas fa-landmark text-[#1599d3]"></i> Sejarah & Arah Perusahaan
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="history_title" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Judul Sejarah / Latar Belakang</label>
+                    <input type="text" id="history_title" name="history_title" value="{{ old('history_title', $profile->history_title) }}" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 focus:border-[#1599d3] transition-all bg-slate-50 focus:bg-white text-slate-900 font-medium">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="history" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Sejarah / Latar Belakang</label>
+                    <textarea id="history" name="history" rows="5" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 focus:border-[#1599d3] transition-all bg-slate-50 focus:bg-white text-slate-900 font-medium leading-relaxed">{{ old('history', $profile->history) }}</textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="vision" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Visi</label>
+                    <textarea id="vision" name="vision" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 focus:border-[#1599d3] transition-all bg-slate-50 focus:bg-white text-slate-900 font-medium">{{ old('vision', $profile->vision) }}</textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="missions" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Misi <span class="text-slate-400 font-normal ml-1 normal-case">(Satu poin per baris)</span></label>
+                    <textarea id="missions" name="missions" rows="6" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 focus:border-[#1599d3] transition-all bg-slate-50 focus:bg-white text-slate-900 font-medium leading-relaxed" placeholder="- Memberikan pelayanan terbaik
+- Berinovasi secara konsisten">{{ old('missions', implode("\n", $profile->missions ?: [])) }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pengurus -->
+        <div>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-users-cog text-[#1599d3]"></i> Pengurus
+                </h4>
+                <button type="button" data-add-row="management" class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#1599d3]/10 text-[#0c62a2] text-[11px] uppercase tracking-wide font-bold rounded-lg border border-[#1599d3]/20 hover:bg-[#1599d3]/20 transition-colors">
+                    <i class="fas fa-plus"></i> Tambah Pengurus
+                </button>
+            </div>
+            
+            <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap min-w-[600px]">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-extrabold">
+                            <tr>
+                                <th class="px-5 py-3 w-5/12">Nama Lengkap</th>
+                                <th class="px-5 py-3 w-5/12">Jabatan</th>
+                                <th class="px-5 py-3 w-2/12 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="management" class="divide-y divide-slate-100 bg-white">
+                            @foreach($managementRows as $index => $person)
+                            <tr class="group hover:bg-slate-50/50 transition-colors">
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="management[{{ $index }}][name]" value="{{ $person['name'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Budi Santoso">
+                                </td>
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="management[{{ $index }}][role]" value="{{ $person['role'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Direktur Utama">
+                                </td>
+                                <td class="px-4 py-2.5 text-center">
+                                    <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus pengurus">
+                                        <i class="fas fa-trash-alt text-xs"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Struktur Organisasi -->
+        <div>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-sitemap text-[#1599d3]"></i> Struktur Organisasi
+                </h4>
+                <button type="button" data-add-row="organization" class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#1599d3]/10 text-[#0c62a2] text-[11px] uppercase tracking-wide font-bold rounded-lg border border-[#1599d3]/20 hover:bg-[#1599d3]/20 transition-colors">
+                    <i class="fas fa-plus"></i> Tambah Unit
+                </button>
+            </div>
+            
+            <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap min-w-[600px]">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-extrabold">
+                            <tr>
+                                <th class="px-5 py-3 w-5/12">Nama Unit</th>
+                                <th class="px-5 py-3 w-5/12">Fungsi Utama</th>
+                                <th class="px-5 py-3 w-2/12 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="organization" class="divide-y divide-slate-100 bg-white">
+                            @foreach($organizationRows as $index => $item)
+                            <tr class="group hover:bg-slate-50/50 transition-colors">
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="organization[{{ $index }}][unit]" value="{{ $item['unit'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Divisi Teknik">
+                                </td>
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="organization[{{ $index }}][function]" value="{{ $item['function'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Mengelola operasional teknis">
+                                </td>
+                                <td class="px-4 py-2.5 text-center">
+                                    <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus struktur organisasi">
+                                        <i class="fas fa-trash-alt text-xs"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Actions -->
+    <div class="px-6 py-4 sm:px-8 sm:py-5 border-t border-slate-200 bg-slate-50 flex flex-col-reverse sm:flex-row justify-end gap-3 items-center sticky bottom-0 z-20">
+        <a href="{{ route('admin.dashboard') }}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold bg-white hover:bg-slate-50 transition-colors text-center">Batal</a>
+        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#1599d3] text-white text-sm font-bold shadow-lg shadow-[#1599d3]/30 hover:bg-[#0f7fb3] hover:shadow-[#1599d3]/40 transition-all flex items-center justify-center gap-2">
+            <i class="fas fa-save"></i> Simpan Perubahan
+        </button>
+    </div>
+</form>
+
+@endsection
+
+@push('scripts')
 <script>
-    const rowCounters = { management: {{ count($managementRows) }}, organization: {{ count($organizationRows) }} };
-    document.querySelectorAll('[data-add-row]').forEach(button => button.addEventListener('click', () => { const key = button.dataset.addRow, fragment = document.getElementById(`${key}-template`).content.cloneNode(true); fragment.querySelectorAll('[data-name]').forEach(input => input.name = input.dataset.name.replace('[]', `[${rowCounters[key]}]`)); rowCounters[key]++; document.getElementById(key).appendChild(fragment); }));
-    document.addEventListener('click', event => { const button = event.target.closest('.remove-row'); if (button) button.closest('tr').remove(); });
+    document.addEventListener('DOMContentLoaded', () => {
+        // Handle Team Image Quota
+        const teamInput = document.getElementById('team_images');
+        const teamCount = document.getElementById('teamCount');
+        const teamHelp = document.getElementById('teamHelp');
+        const existingPhotosCount = {{ count($profile->team_image_paths ?: []) }};
+        
+        function updateTeamQuota() {
+            const deletedCount = document.querySelectorAll('.delete-team-photo:checked').length;
+            const selectedFiles = teamInput.files ? [...teamInput.files] : [];
+            const availableQuota = 3 - (existingPhotosCount - deletedCount);
+            
+            if (selectedFiles.length > availableQuota) {
+                const transfer = new DataTransfer();
+                selectedFiles.slice(0, Math.max(0, availableQuota)).forEach(file => transfer.items.add(file));
+                teamInput.files = transfer.files;
+                alert(`Maksimal 3 foto. Pilihan disesuaikan menjadi ${Math.max(0, availableQuota)} foto.`);
+            }
+            
+            const total = existingPhotosCount - deletedCount + (teamInput.files ? teamInput.files.length : 0);
+            teamCount.textContent = `(${total}/3 terisi)`;
+            
+            if (total >= 3) {
+                teamHelp.textContent = 'Kuota maksimal 3 foto sudah terpakai. Hapus foto lama untuk menggantinya.';
+                teamHelp.classList.replace('text-slate-500', 'text-rose-500');
+            } else {
+                teamHelp.textContent = 'Boleh upload 1, 2, atau maksimal 3 foto.';
+                teamHelp.classList.replace('text-rose-500', 'text-slate-500');
+            }
+        }
+
+        if (teamInput) {
+            teamInput.addEventListener('change', updateTeamQuota);
+        }
+
+        document.querySelectorAll('.remove-team-photo').forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                confirmDialog({
+                    title: 'Hapus Foto Tim?',
+                    description: 'Apakah Anda yakin ingin menghapus foto tim ini? Tindakan ini akan langsung menghapus foto secara permanen.',
+                    confirmText: 'Ya, Hapus!',
+                    cancelText: 'Batal',
+                    variant: 'destructive',
+                    onConfirm: () => {
+                        const photoContainer = button.closest('.team-photo');
+                        const checkbox = photoContainer.querySelector('.delete-team-photo');
+                        checkbox.checked = true;
+                        
+                        // Langsung submit form profil perusahaan
+                        const form = document.getElementById('companyProfileForm');
+                        if(form) form.submit();
+                    }
+                });
+            });
+        });
+        
+        updateTeamQuota();
+
+        // Handle Dynamic Tables (Management & Organization)
+        document.querySelectorAll('[data-add-row]').forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.getAttribute('data-add-row');
+                const tbody = document.getElementById(targetId);
+                const index = Date.now(); // Unique index
+                
+                const tr = document.createElement('tr');
+                tr.className = 'group hover:bg-slate-50/50 transition-colors';
+                
+                if (targetId === 'management') {
+                    tr.innerHTML = `
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="management[${index}][name]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Budi Santoso">
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="management[${index}][role]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Direktur Utama">
+                        </td>
+                        <td class="px-4 py-2.5 text-center">
+                            <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </td>
+                    `;
+                } else if (targetId === 'organization') {
+                    tr.innerHTML = `
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="organization[${index}][unit]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Divisi Teknik">
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="organization[${index}][function]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Mengelola operasional teknis">
+                        </td>
+                        <td class="px-4 py-2.5 text-center">
+                            <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </td>
+                    `;
+                }
+                
+                tbody.appendChild(tr);
+                
+                // Focus on the first input of the newly added row
+                setTimeout(() => {
+                    tr.querySelector('input').focus();
+                }, 10);
+            });
+        });
+
+        // Event delegation for remove row buttons
+        document.body.addEventListener('click', function(e) {
+            const removeBtn = e.target.closest('.remove-row');
+            if (removeBtn) {
+                const tr = removeBtn.closest('tr');
+                let typeText = 'baris ini';
+                if (tr.closest('#management')) typeText = 'pengurus ini';
+                if (tr.closest('#organization')) typeText = 'struktur organisasi ini';
+
+                confirmDialog({
+                    title: 'Hapus Data?',
+                    description: `Apakah Anda yakin ingin menghapus data ${typeText}? Tindakan ini akan langsung menghapus data secara permanen.`,
+                    confirmText: 'Ya, Hapus!',
+                    cancelText: 'Batal',
+                    variant: 'destructive',
+                    onConfirm: () => {
+                        tr.remove();
+                        const form = document.getElementById('companyProfileForm');
+                        if(form) form.submit();
+                    }
+                });
+            }
+        });
+    });
 </script>
-</body>
-</html>
+@endpush

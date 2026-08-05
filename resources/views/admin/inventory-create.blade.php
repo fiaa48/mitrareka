@@ -1,369 +1,12 @@
-<!DOCTYPE html>
-<html lang="id" class="light">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Tambah Inventaris - Mitra Reka</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <style>
-        /* ─── CSS Variables for Theme ─── */
-        :root {
-            --bg-body: #f4f7fb;
-            --bg-card: #ffffff;
-            --bg-sidebar: #07113d;
-            --text-primary: #111827;
-            --text-secondary: #4b5565;
-            --text-muted: #8a99b0;
-            --border-color: rgba(0,0,0,0.06);
-            --shadow-color: rgba(7,17,61,0.06);
-            --hover-bg: rgba(0,0,0,0.02);
-            --input-bg: #f1f4f9;
-            --sidebar-text: rgba(255,255,255,0.7);
-            --sidebar-hover: rgba(255,255,255,0.08);
-            --sidebar-active: rgba(255,255,255,0.12);
-            --sidebar-border: rgba(255,255,255,0.08);
-            --topbar-bg: rgba(255,255,255,0.80);
-            --badge-new-bg: #1599d3;
-            --badge-new-text: #07113d;
-            --accent: #1599d3;
-            --accent-dark: #0f7fb3;
-        }
-        .dark {
-            --bg-body: #0f172a;
-            --bg-card: #1e293b;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --border-color: rgba(255,255,255,0.06);
-            --shadow-color: rgba(0,0,0,0.3);
-            --hover-bg: rgba(255,255,255,0.03);
-            --input-bg: #1e293b;
-            --topbar-bg: rgba(15,23,42,0.85);
-            --badge-new-bg: #1599d3;
-            --badge-new-text: #ffffff;
-        }
+@extends('admin.layouts.app')
 
-        * { box-sizing: border-box; }
-        body {
-            background: var(--bg-body);
-            color: var(--text-primary);
-            transition: background 0.3s ease, color 0.3s ease;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            margin: 0;
-            min-height: 100vh;
-        }
-        a { text-decoration: none; color: inherit; }
-        button { cursor: pointer; border: none; background: none; font: inherit; }
+@section('title', 'Admin Tambah Inventaris - Mitra Reka')
+@section('page_badge', 'Website')
+@section('page_title', 'Tambah Inventaris')
 
-        /* ─── Sidebar ─── */
-        .sidebar {
-            background: var(--bg-sidebar);
-            color: #fff;
-            width: 280px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            border-right: 1px solid var(--sidebar-border);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow-y: auto;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-        }
-        .sidebar::-webkit-scrollbar { width: 4px; }
-        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
-
-        .sidebar-brand {
-            padding: 20px 24px;
-            border-bottom: 1px solid var(--sidebar-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .sidebar-brand .brand-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: #fff;
-        }
-        .sidebar-brand .brand-text {
-            font-size: 1rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-        }
-        .sidebar-brand .brand-text small {
-            display: block;
-            font-size: 0.6rem;
-            font-weight: 400;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-        }
-        .sidebar-close {
-            background: none;
-            border: none;
-            color: rgba(255,255,255,0.5);
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 6px;
-            transition: background 0.2s;
-        }
-        .sidebar-close:hover { background: rgba(255,255,255,0.08); color: #fff; }
-
-        .sidebar-nav {
-            padding: 16px 12px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .sidebar-nav .nav-label {
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: rgba(255,255,255,0.25);
-            padding: 8px 12px 4px;
-        }
-        .sidebar-nav a,
-        .sidebar-nav button {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--sidebar-text);
-            text-decoration: none;
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            width: 100%;
-            text-align: left;
-            transition: background 0.15s, color 0.15s;
-            font-family: inherit;
-        }
-        .sidebar-nav a i,
-        .sidebar-nav button i {
-            width: 20px;
-            text-align: center;
-            font-size: 1rem;
-        }
-        .sidebar-nav a:hover,
-        .sidebar-nav button:hover {
-            background: var(--sidebar-hover);
-            color: #fff;
-        }
-        .sidebar-nav a.active {
-            background: var(--sidebar-active);
-            color: #fff;
-            box-shadow: inset 3px 0 0 #1599d3;
-        }
-        .sidebar-nav .badge-nav {
-            margin-left: auto;
-            background: #1599d3;
-            color: #07113d;
-            font-size: 0.6rem;
-            font-weight: 800;
-            padding: 0.1rem 0.6rem;
-            border-radius: 100px;
-            line-height: 1.5;
-        }
-
-        /* ─── Topbar ─── */
-        .topbar {
-            background: var(--topbar-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            position: sticky;
-            top: 0;
-            z-index: 30;
-            transition: background 0.3s, border-color 0.3s;
-        }
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
-        .menu-trigger {
-            display: none;
-            background: none;
-            border: none;
-            font-size: 1.3rem;
-            color: var(--text-primary);
-            cursor: pointer;
-            padding: 6px 10px;
-            border-radius: 8px;
-            transition: background 0.2s;
-        }
-        .menu-trigger:hover { background: var(--hover-bg); }
-
-        .topbar-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .topbar-title .badge-dash {
-            font-size: 0.6rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: #0c62a2;
-            background: rgba(21,153,211,0.10);
-            padding: 2px 12px;
-            border-radius: 100px;
-            display: inline-block;
-        }
-        .topbar-title h1 {
-            font-size: 1.5rem;
-            font-weight: 900;
-            white-space: nowrap;
-            color: var(--text-primary);
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .topbar-actions .btn-icon {
-            width: 40px;
-            height: 40px;
-            border: none;
-            background: transparent;
-            border-radius: 50%;
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s, transform 0.15s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-        .topbar-actions .btn-icon:hover {
-            background: var(--hover-bg);
-            color: var(--text-primary);
-        }
-        .topbar-actions .btn-icon:active { transform: scale(0.92); }
-        .topbar-actions .btn-icon .dot {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #ef4444;
-            border: 2px solid var(--bg-card);
-            transition: border-color 0.3s;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #1599d3, #0f7fb3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.85rem;
-            color: #fff;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 2px 12px rgba(21,153,211,0.15);
-            flex-shrink: 0;
-        }
-        .avatar:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(21,153,211,0.25); }
-
-        /* ─── Dropdown ─── */
-        .dropdown-menu {
-            display: none;
-            position: absolute;
-            right: 0;
-            top: calc(100% + 8px);
-            min-width: 220px;
-            background: var(--bg-card);
-            border-radius: 12px;
-            box-shadow: 0 16px 48px rgba(0,0,0,0.12);
-            border: 1px solid var(--border-color);
-            padding: 6px 0;
-            z-index: 60;
-            overflow: hidden;
-            transition: background 0.3s, border-color 0.3s;
-        }
-        .dropdown-menu.show { display: block; animation: dropIn 0.2s ease; }
-        @keyframes dropIn {
-            0% { opacity: 0; transform: translateY(-6px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .dropdown-menu .dropdown-header {
-            padding: 6px 16px 4px;
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-muted);
-        }
-        .dropdown-menu a,
-        .dropdown-menu button {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 16px;
-            color: var(--text-primary);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: background 0.15s;
-            width: 100%;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .dropdown-menu a:hover,
-        .dropdown-menu button:hover { background: var(--hover-bg); }
-        .dropdown-menu .divider {
-            height: 1px;
-            background: var(--border-color);
-            margin: 4px 12px;
-        }
-
-        /* ─── Theme Toggle ─── */
-        .theme-toggle {
-            background: none;
-            border: none;
-            font-size: 1.15rem;
-            cursor: pointer;
-            color: var(--text-secondary);
-            transition: color 0.2s, transform 0.2s;
-            padding: 6px 8px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .theme-toggle:hover {
-            color: var(--text-primary);
-            background: var(--hover-bg);
-        }
-        .theme-toggle:active { transform: scale(0.9); }
-
-        /* ─── Main Content ─── */
+@push('styles')
+<style>
+/* ─── Main Content ─── */
         .main-content {
             flex: 1;
             min-height: 100vh;
@@ -904,57 +547,6 @@
             justify-content: flex-end;
         }
 
-        /* ─── Responsive ─── */
-        @media (max-width: 1024px) {
-            .sidebar {
-                position: fixed;
-                top: 0;
-                left: 0;
-                bottom: 0;
-                z-index: 50;
-                transform: translateX(-100%);
-                width: 280px;
-                height: 100vh;
-            }
-            .sidebar.open { transform: translateX(0); }
-            .sidebar-overlay {
-                display: none;
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,0.3);
-                z-index: 40;
-                backdrop-filter: blur(4px);
-            }
-            .sidebar-overlay.active { display: block; }
-            .menu-trigger { display: flex; }
-            .topbar { padding: 12px 16px; }
-            .topbar-title h1 { font-size: 1.2rem; }
-        }
-        @media (min-width: 1025px) {
-            .sidebar { transform: translateX(0) !important; }
-            .sidebar-overlay { display: none !important; }
-            .menu-trigger { display: none !important; }
-        }
-        @media (max-width: 768px) {
-            .content-body { padding: 16px; }
-            .form-grid { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
-            .form-grid .full-width { grid-column: 1; }
-            .topbar-title .badge-dash { display: none; }
-            .topbar-title h1 { font-size: 1rem; }
-            .form-actions { flex-direction: column; }
-            .form-actions .btn-primary,
-            .form-actions .btn-secondary { justify-content: center; width: 100%; }
-            .card-header { flex-direction: column; align-items: stretch; }
-            .form-group .input-wrapper { flex-wrap: wrap; }
-            .form-group .input-wrapper .btn-add-category { width: 100%; justify-content: center; }
-            .modal-box { padding: 20px; }
-            .image-gallery { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
-        }
-        @media (max-width: 480px) {
-            .topbar { flex-wrap: wrap; gap: 8px; }
-            .topbar-actions { gap: 2px; }
-        }
-
         /* ─── Animasi ─── */
         .form-card { opacity: 0; animation: fadeUp 0.4s ease forwards; animation-delay: 0.1s; }
         .back-link { opacity: 0; animation: fadeUp 0.4s ease forwards; animation-delay: 0.05s; }
@@ -971,11 +563,11 @@
         ::-webkit-scrollbar-track { background: var(--bg-body); }
         ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
-    </style>
-</head>
-<body>
+</style>
+@endpush
 
-    @php
+@section('content')
+@php
         // ———— FALLBACK UNTUK VARIABEL ————
         try {
             $unreadMessagesCount = \App\Models\ContactMessage::whereNull('read_at')->count();
@@ -987,118 +579,7 @@
         $initials = strtoupper(substr($adminProfile->name, 0, 2));
     @endphp
 
-    <div class="min-h-screen lg:flex">
 
-        <!-- ─── SIDEBAR OVERLAY (mobile) ─── -->
-        <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-        <!-- ─── SIDEBAR ─── -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand">
-                <a href="/admin" class="brand-link">
-                    <img src="{{ asset('images/mireka/logo-cap.svg') }}"
-                         alt="Mitra Reka"
-                         class="h-10 w-10 rounded object-contain">
-                    <div class="brand-text">
-                        Mitra Reka
-                        <small>Infrastruktur</small>
-                    </div>
-                </a>
-                <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
-            </div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-label">Menu Utama</div>
-
-                <a href="/admin">
-                    <i class="fas fa-chart-pie"></i> Dashboard
-                </a>
-                <a href="/admin/layanan">
-                    <i class="fas fa-cubes"></i> Layanan
-                </a>
-                <a href="/admin/portfolio">
-                    <i class="fas fa-images"></i> Portofolio
-                </a>
-                <a href="/admin/inventaris" class="active">
-                    <i class="fas fa-newspaper"></i> Inventaris
-                </a>
-
-                <div class="nav-label" style="margin-top:12px;">Manajemen</div>
-
-                <a href="/admin/karyawan">
-                    <i class="fas fa-users"></i> Karyawan
-                </a>
-                <a href="/admin/absensi">
-                    <i class="fas fa-clipboard-check"></i> Absensi
-                </a>
-                <a href="/admin/pesan-masuk" style="justify-content:space-between;">
-                    <span style="display:flex;align-items:center;gap:12px;"><i class="fas fa-envelope"></i> Pesan Masuk</span>
-                    @if ($unreadMessagesCount > 0)
-                        <span class="badge-nav">{{ $unreadMessagesCount }}</span>
-                    @endif
-                </a>
-            </nav>
-        </aside>
-
-        <!-- ─── MAIN ─── -->
-        <main class="main-content">
-
-            <!-- ─── TOPBAR ─── -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button class="menu-trigger" id="sidebarOpen"><i class="fas fa-bars"></i></button>
-                    <div class="topbar-title">
-                        <span class="badge-dash">Website</span>
-                        <h1>Tambah Inventaris</h1>
-                    </div>
-                </div>
-
-                <div class="topbar-actions">
-                    <!-- Theme Toggle -->
-                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                        <i class="fas fa-moon" id="themeIcon"></i>
-                    </button>
-
-                    <!-- Notifications -->
-                    <div class="relative">
-                        <button class="btn-icon" id="notifBtn">
-                            <i class="fas fa-bell"></i>
-                            @if ($unreadMessagesCount > 0)
-                                <span class="dot"></span>
-                            @endif
-                        </button>
-                        <div class="dropdown-menu" id="notifDropdown">
-                            <div class="dropdown-header">Notifikasi</div>
-                            <a href="/admin/pesan-masuk"><i class="fas fa-envelope" style="color:#1599d3;"></i> {{ $unreadMessagesCount }} pesan baru</a>
-                            <div class="divider"></div>
-                            <a href="/admin/pesan-masuk"><i class="fas fa-inbox"></i> Lihat semua</a>
-                        </div>
-                    </div>
-
-                    <!-- Profile -->
-                    <div class="relative">
-                        <div class="avatar" id="profileBtn">
-                            @if ($photoUrl)
-                                <img src="{{ $photoUrl }}" alt="{{ $adminProfile->name }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
-                            @else
-                                {{ $initials }}
-                            @endif
-                        </div>
-                        <div class="dropdown-menu" id="profileDropdown" style="right:0;left:auto;">
-                            <div class="dropdown-header">Akun</div>
-                            <a href="/admin/profil"><i class="fas fa-edit" style="color:#1599d3;"></i> Edit Profil</a>
-                            <div class="divider"></div>
-                            <form action="/admin/logout" method="POST" style="margin:0;">
-                                @csrf
-                                <button type="submit"><i class="fas fa-sign-out-alt" style="color:#ef4444;"></i> Logout</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            <!-- ─── CONTENT ─── -->
-            <div class="content-body">
 
                 <!-- Alert Errors -->
                 @if ($errors->any())
@@ -1241,9 +722,9 @@
                     </form>
                 </div>
 
-            </div><!-- end content-body -->
+            
 
-        </main>
+</main>
     </div>
 
     <!-- ─── MODAL TAMBAH KATEGORI ─── -->
@@ -1284,9 +765,11 @@
             </div>
         </div>
     </div>
+@endsection
 
-    <!-- ─── SCRIPTS ─── -->
-    <script>
+@push('scripts')
+<script>
+
         (function() {
             'use strict';
 
@@ -1655,6 +1138,4 @@
 
         })();
     </script>
-
-</body>
-</html>
+@endpush

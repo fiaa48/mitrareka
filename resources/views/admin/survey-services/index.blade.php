@@ -1,66 +1,149 @@
-<!DOCTYPE html>
-<html lang="id" class="light">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Jasa Survei - Mitra Reka</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        :root{--bg-body:#f4f7fb;--bg-card:#fff;--bg-sidebar:#07113d;--text-primary:#111827;--text-secondary:#4b5565;--text-muted:#8a99b0;--border-color:rgba(0,0,0,.06);--shadow-color:rgba(7,17,61,.06);--hover-bg:rgba(0,0,0,.02);--input-bg:#f1f4f9;--topbar-bg:rgba(255,255,255,.8)}
-        .dark{--bg-body:#0f172a;--bg-card:#1e293b;--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--border-color:rgba(255,255,255,.06);--shadow-color:rgba(0,0,0,.3);--hover-bg:rgba(255,255,255,.03);--input-bg:#1e293b;--topbar-bg:rgba(15,23,42,.85)}
-        *{box-sizing:border-box} body{margin:0;min-height:100vh;background:var(--bg-body);color:var(--text-primary);font-family:Inter,system-ui,-apple-system,sans-serif;transition:background .3s,color .3s}
-        .admin-layout{min-height:100vh;display:flex}.sidebar{position:sticky;top:0;width:280px;height:100vh;flex-shrink:0;overflow-y:auto;background:var(--bg-sidebar);color:#fff;border-right:1px solid rgba(255,255,255,.08)}.sidebar-brand{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.08)}.brand-link{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.brand-link img{width:42px;height:42px;object-fit:contain}.brand-text{font-size:1rem;font-weight:800;line-height:1.2}.brand-text small{display:block;color:rgba(255,255,255,.5);font-size:.6rem;font-weight:400;letter-spacing:.12em;text-transform:uppercase}.sidebar-nav{display:flex;flex-direction:column;gap:2px;padding:16px 12px}.nav-label{padding:8px 12px 4px;color:rgba(255,255,255,.25);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.sidebar-nav a,.sidebar-services summary{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:10px;color:rgba(255,255,255,.7);font-size:.875rem;font-weight:500;text-decoration:none;cursor:pointer}.sidebar-nav a:hover,.sidebar-services summary:hover{background:rgba(255,255,255,.08);color:#fff}.sidebar-services summary{list-style:none}.sidebar-services summary::-webkit-details-marker{display:none}.sidebar-service-link{margin-left:10px;width:calc(100% - 10px)!important;font-size:.8rem!important}.sidebar-service-link.active{background:rgba(255,255,255,.12);box-shadow:inset 3px 0 0 #1599d3;color:#fff}
-        .main-content{flex:1;min-width:0}.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--topbar-bg);border-bottom:1px solid var(--border-color);backdrop-filter:blur(12px)}.topbar-title{display:flex;align-items:center;gap:10px}.topbar-title h1{margin:0;font-size:1.05rem}.badge-dash{padding:4px 9px;border-radius:99px;background:rgba(21,153,211,.1);color:#0c62a2;font-size:.6rem;font-weight:800;text-transform:uppercase}.theme-toggle{border:0;background:transparent;color:var(--text-secondary);font-size:1.05rem;cursor:pointer;padding:7px 10px;border-radius:8px}.theme-toggle:hover{background:var(--hover-bg);color:var(--text-primary)}
-        .content-body{padding:24px}.alert-success{margin-bottom:20px;padding:13px 16px;border:1px solid rgba(34,197,94,.2);border-radius:12px;background:rgba(34,197,94,.09);color:#15803d;font-size:.9rem;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.stat-card,.filter-frame,.card-section{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;box-shadow:0 2px 8px var(--shadow-color)}.stat-card{padding:20px 24px}.stat-label{display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.stat-label i{color:#1599d3}.stat-value{margin-top:3px;color:var(--text-primary);font-size:2.2rem;font-weight:900;line-height:1.1}
-        .filter-frame{margin:24px 0;padding:20px 24px}.filter-grid{display:grid;grid-template-columns:1fr 200px auto;gap:16px;align-items:end}.form-group{display:flex;flex-direction:column;gap:6px}.form-group label{display:flex;align-items:center;gap:5px;color:var(--text-muted);font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.form-group label i{color:#1599d3}.filter-frame input,.filter-frame select{width:100%;padding:10px 14px;border:1px solid var(--border-color);border-radius:12px;outline:0;background:var(--input-bg);color:var(--text-primary);font:inherit;font-size:.9rem}.filter-frame input:focus,.filter-frame select:focus{border-color:#1599d3;box-shadow:0 0 0 3px rgba(21,153,211,.1);background:var(--bg-card)}.btn-reset{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:43px;padding:10px 18px;border:1px solid var(--border-color);border-radius:12px;color:var(--text-secondary);font-size:.85rem;font-weight:700;text-decoration:none;cursor:pointer}.btn-reset:hover{background:var(--hover-bg)}
-        .card-section{overflow:hidden}.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--border-color)}.card-header h2{display:flex;align-items:center;gap:8px;margin:0;color:var(--text-primary);font-size:1.05rem;font-weight:800}.card-header h2 i{color:#1599d3}.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:.6rem 1.2rem;border:0;border-radius:.75rem;background:#07113d;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;cursor:pointer;transition:.2s}.btn-primary:hover{background:#1599d3;transform:translateY(-2px);box-shadow:0 6px 20px rgba(21,153,211,.25)}.table-wrap{overflow-x:auto}table{width:100%;min-width:700px;border-collapse:collapse;text-align:left}thead{background:var(--bg-body);color:var(--text-muted);font-size:.6rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}th{padding:12px 16px;border-bottom:1px solid var(--border-color)}td{padding:14px 16px;border-bottom:1px solid var(--border-color);vertical-align:middle;color:var(--text-primary);font-size:.86rem}tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--hover-bg)}.service{display:flex;align-items:center;gap:10px;font-weight:700}.thumb{display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-body);color:var(--text-muted)}.thumb img{width:100%;height:100%;object-fit:cover}.badge-status{display:inline-block;padding:.2rem .7rem;border-radius:100px;font-size:.6rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.badge-live{background:rgba(21,153,211,.1);color:#0c62a2}.badge-draft{background:rgba(0,0,0,.05);color:var(--text-muted)}.actions{display:flex;justify-content:flex-end;gap:7px}.actions form{margin:0}.btn-edit,.btn-delete{display:inline-flex;align-items:center;gap:4px;padding:.35rem .9rem;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;text-decoration:none}.btn-edit{border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-secondary)}.btn-edit:hover{border-color:#1599d3;background:var(--hover-bg)}.btn-delete{border:1px solid #fca5a5;background:transparent;color:#dc2626}.btn-delete:hover{background:#fef2f2}.empty{padding:34px 16px!important;color:var(--text-muted);text-align:center}
-        @media(max-width:900px){.sidebar{position:fixed;z-index:20;transform:translateX(-100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.menu-trigger{display:inline-flex!important}.stats{grid-template-columns:1fr}.filter-grid{grid-template-columns:1fr}.content-body{padding:16px}}@media(min-width:901px){.menu-trigger{display:none}}@media(max-width:520px){.topbar{padding:12px 16px}.content-body{padding:14px}.card-header,.filter-frame{padding:16px}.btn-primary{width:100%;justify-content:center}}
-    </style>
-</head>
-<body>
-    @php
+@extends('admin.layouts.app')
+
+@section('title', 'Jasa Survei - Mitra Reka')
+@section('page_badge', 'Website')
+@section('page_title', 'Jasa Survei')
+
+@section('content')
+@php
         $published = $services->where('is_published', true)->count();
         $photos = $services->sum(fn ($service) => count($service->image_paths ?: []));
     @endphp
-    <div class="admin-layout">
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand"><a href="/admin" class="brand-link"><img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Mitra Reka"><div class="brand-text">Mitra Reka<small>Infrastruktur</small></div></a></div>
-            <nav class="sidebar-nav">
-                <div class="nav-label">Menu Utama</div>
-                <a href="/admin"><i class="fas fa-chart-pie"></i> Dashboard</a>
-                @include('admin.partials.service-sidebar-menu')
-                <a href="/admin/portfolio"><i class="fas fa-images"></i> Portofolio</a>
-                <a href="/admin/inventaris"><i class="fas fa-newspaper"></i> Inventaris</a>
-                <a href="{{ route('admin.company-profile.edit') }}"><i class="fas fa-building"></i> Profil Perusahaan</a>
-                <div class="nav-label" style="margin-top:12px">Manajemen</div>
-                <a href="/admin/karyawan"><i class="fas fa-users"></i> Karyawan</a>
-                <a href="/admin/absensi"><i class="fas fa-clipboard-check"></i> Absensi</a>
-                <a href="/admin/pesan-masuk"><i class="fas fa-envelope"></i> Pesan Masuk</a>
-                <a href="/admin/admins"><i class="fas fa-user-shield"></i> Manajemen Admin</a>
-            </nav>
-        </aside>
-        <main class="main-content">
-            <header class="topbar"><div class="topbar-title"><button class="theme-toggle menu-trigger" id="sidebarToggle" aria-label="Buka menu"><i class="fas fa-bars"></i></button><span class="badge-dash">Website</span><h1>Jasa Survei</h1></div><button class="theme-toggle" id="themeToggle" aria-label="Ubah tema"><i class="fas fa-moon" id="themeIcon"></i></button></header>
-            <div class="content-body">
-                @if(session('status'))<div class="alert-success"><i class="fas fa-check-circle"></i> {{ session('status') }}</div>@endif
-                <section class="stats">
-                    <article class="stat-card"><div class="stat-label"><i class="fas fa-map-marked-alt"></i> Total Jasa Survei</div><div class="stat-value">{{ $services->count() }}</div></article>
-                    <article class="stat-card"><div class="stat-label"><i class="fas fa-eye"></i> Tayang</div><div class="stat-value">{{ $published }}</div></article>
-                    <article class="stat-card"><div class="stat-label"><i class="fas fa-images"></i> Total Foto</div><div class="stat-value">{{ $photos }}</div></article>
-                </section>
-                <section class="filter-frame"><div class="filter-grid"><div class="form-group"><label for="search"><i class="fas fa-search"></i> Cari</label><input id="search" placeholder="Cari berdasarkan nama jasa survei..."></div><div class="form-group"><label for="status"><i class="fas fa-tag"></i> Status</label><select id="status"><option value="">Semua Status</option><option value="live">Tayang</option><option value="draft">Draft</option></select></div><a href="{{ route('admin.survey-services.index') }}" class="btn-reset"><i class="fas fa-undo"></i> Reset</a></div></section>
-                <section class="card-section"><div class="card-header"><h2><i class="fas fa-list-ul"></i> Daftar Jasa Survei</h2><a href="{{ route('admin.survey-services.create') }}" class="btn-primary"><i class="fas fa-plus"></i> Tambah Jasa Survei</a></div><div class="table-wrap"><table><thead><tr><th>Jasa Survei</th><th>Foto</th><th>Status</th><th>Urutan</th><th style="text-align:right">Aksi</th></tr></thead><tbody id="rows">@forelse($services as $service)<tr data-name="{{ strtolower($service->title) }}" data-status="{{ $service->is_published ? 'live' : 'draft' }}"><td><div class="service"><span class="thumb">@if(($service->imageUrls())[0] ?? false)<img src="{{ $service->imageUrls()[0] }}" alt="">@else<i class="fas fa-map"></i>@endif</span>{{ $service->title }}</div></td><td>{{ count($service->image_paths ?: []) }}/5 foto</td><td><span class="badge-status {{ $service->is_published ? 'badge-live' : 'badge-draft' }}">{{ $service->is_published ? 'Tayang' : 'Draft' }}</span></td><td>{{ $service->sort_order }}</td><td><div class="actions"><a class="btn-edit" href="{{ route('admin.survey-services.edit', $service) }}"><i class="fas fa-edit"></i> Edit</a><form method="POST" action="{{ route('admin.survey-services.destroy', $service) }}">@csrf @method('DELETE')<button onclick="return confirm('Hapus jasa survei ini?')" class="btn-delete"><i class="fas fa-trash"></i> Hapus</button></form></div></td></tr>@empty<tr><td colspan="5" class="empty"><i class="fas fa-box-open" style="font-size:2rem;display:block;margin-bottom:8px;opacity:.3"></i>Belum ada data jasa survei.</td></tr>@endforelse</tbody></table></div></section>
-            </div>
-        </main>
+
+@if(session('status'))
+    <div class="alert-success" style="margin-bottom:20px;padding:13px 16px;border:1px solid rgba(34,197,94,.2);border-radius:12px;background:rgba(34,197,94,.09);color:#15803d;font-size:.9rem;font-weight:700">
+        <i class="fas fa-check-circle"></i> {{ session('status') }}
     </div>
-    <script>
-        const search = document.querySelector('#search'), status = document.querySelector('#status');
-        function filterRows(){document.querySelectorAll('#rows tr[data-name]').forEach(row => row.hidden = !(row.dataset.name.includes(search.value.toLowerCase()) && (!status.value || row.dataset.status === status.value)))}
-        search.oninput = status.onchange = filterRows;
-        const themeToggle=document.getElementById('themeToggle'), themeIcon=document.getElementById('themeIcon');
-        themeToggle.onclick=()=>{document.documentElement.classList.toggle('dark');themeIcon.className=document.documentElement.classList.contains('dark')?'fas fa-sun':'fas fa-moon'};
-        document.getElementById('sidebarToggle')?.addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
-    </script>
-</body>
-</html>
+@endif
+
+                <section class="stats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px;">
+                    <x-stat-card title="Total Jasa Survei" value="{{ $services->count() }}" icon="fas fa-map-marked-alt" />
+                    <x-stat-card title="Tayang" value="{{ $published }}" icon="fas fa-eye" colorTheme="success" />
+                    <x-stat-card title="Total Foto" value="{{ $photos }}" icon="fas fa-images" colorTheme="warning" />
+                </section>
+
+                <div class="card-section" style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;box-shadow:0 2px 8px var(--shadow-color);overflow:hidden;">
+                    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--border-color);">
+                        <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start;">
+                            <div>
+                                <h2 style="display:flex;align-items:center;gap:8px;margin:0;color:var(--text-primary);font-size:1.05rem;font-weight:800;"><i class="fas fa-list-ul" style="color:#1599d3;"></i> Daftar Jasa Survei</h2>
+                                <p style="font-size:0.82rem; color:var(--text-muted, #64748b); margin:4px 0 0 0; font-weight: 500;">
+                                    Menampilkan daftar semua jasa survei. Gunakan fitur pencarian atau klik judul kolom untuk mengurutkan.
+                                </p>
+                            </div>
+                            
+                            <!-- Inline Filter Form -->
+                            <form method="GET" action="{{ route('admin.survey-services.index') }}" style="display:flex; gap:8px; align-items:center; margin:0; flex-wrap:wrap;">
+                                <!-- Search -->
+                                <div style="position:relative;">
+                                    <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem;"></i>
+                                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari..." style="padding: 8px 12px 8px 32px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.8rem; background: var(--input-bg); color: var(--text-primary); width: 200px; outline:none;" onkeypress="if(event.key === 'Enter') this.form.submit()">
+                                </div>
+                                
+                                <!-- Reset (tampil jika ada filter aktif) -->
+                                @if(request('search'))
+                                    <a href="{{ route('admin.survey-services.index') }}" style="color:#dc2626; font-size:0.9rem; padding: 4px; display:flex; align-items:center;" title="Reset Filter">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                @endif
+                            </form>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div style="display:flex;gap:12px;flex-wrap:wrap; align-items:center;">
+                            <a href="{{ route('admin.survey-services.create') }}" class="btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:.6rem 1.2rem;border:0;border-radius:.75rem;background:#07113d;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;cursor:pointer;transition:.2s;">
+                                <i class="fas fa-plus"></i> Tambah Jasa Survei
+                            </a>
+                        </div>
+                    </div>
+
+                    <x-table>
+                        <x-table.head>
+                            <x-table.row>
+                                <x-table.heading>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'title', 'sort_dir' => request('sort_by') == 'title' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
+                                        Jasa Survei 
+                                        @if(request('sort_by') == 'title')
+                                            <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
+                                        @else
+                                            <i class="fas fa-sort" style="opacity:0.3;"></i>
+                                        @endif
+                                    </a>
+                                </x-table.heading>
+                                <x-table.heading>Foto</x-table.heading>
+                                <x-table.heading>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'is_published', 'sort_dir' => request('sort_by') == 'is_published' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
+                                        Status 
+                                        @if(request('sort_by') == 'is_published')
+                                            <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
+                                        @else
+                                            <i class="fas fa-sort" style="opacity:0.3;"></i>
+                                        @endif
+                                    </a>
+                                </x-table.heading>
+                                <x-table.heading>Urutan</x-table.heading>
+                                <x-table.heading style="text-align:right;">Aksi</x-table.heading>
+                            </x-table.row>
+                        </x-table.head>
+                        <tbody>
+                            @forelse($services as $service)
+                                <x-table.row>
+                                    <x-table.cell>
+                                        <div style="display:flex;align-items:center;gap:10px;">
+                                            @if(($service->imageUrls())[0] ?? false)
+                                                <img src="{{ $service->imageUrls()[0] }}" alt="{{ $service->title }}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);">
+                                            @else
+                                                <div style="width:40px;height:40px;border-radius:8px;background:var(--bg-body);display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:var(--text-muted);border:1px solid var(--border-color);"><i class="fas fa-map"></i></div>
+                                            @endif
+                                            <div style="font-weight:700;font-size:0.9rem;">{{ $service->title }}</div>
+                                        </div>
+                                    </x-table.cell>
+                                    <x-table.cell style="font-size:0.85rem;color:var(--text-secondary);">
+                                        {{ count($service->image_paths ?: []) }}/5 foto
+                                    </x-table.cell>
+                                    <x-table.cell>
+                                        <span class="{{ $service->is_published ? 'x-table-badge-active' : 'x-table-badge-inactive' }}">
+                                            {{ $service->is_published ? 'Tayang' : 'Draft' }}
+                                        </span>
+                                    </x-table.cell>
+                                    <x-table.cell style="font-size:0.85rem;color:var(--text-secondary);">
+                                        {{ $service->sort_order }}
+                                    </x-table.cell>
+                                    <x-table.cell style="text-align:right;">
+                                        <div style="display:flex;justify-content:flex-end;gap:8px;">
+                                            <a href="{{ route('admin.survey-services.edit', $service) }}" class="x-table-action-btn" title="Edit">
+                                                <i class="fas fa-pen"></i>
+                                            </a>
+                                            <button type="button" onclick="confirmDialog({
+                                                title: 'Hapus Jasa Survei?',
+                                                description: 'Apakah Anda yakin ingin menghapus jasa survei ini? Tindakan ini tidak dapat dibatalkan.',
+                                                confirmText: 'Ya, Hapus!',
+                                                cancelText: 'Batal',
+                                                variant: 'destructive',
+                                                onConfirm: () => document.getElementById('delete-form-{{ $service->id }}').submit()
+                                            })" class="x-table-action-btn" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            <form id="delete-form-{{ $service->id }}" action="{{ route('admin.survey-services.destroy', $service) }}" method="POST" style="display:none;">
+                                                @csrf
+                                                @method('DELETE')
+                                            </form>
+                                        </div>
+                                    </x-table.cell>
+                                </x-table.row>
+                            @empty
+                                <x-table.row>
+                                    <x-table.cell colspan="5">
+                                        <div style="padding:40px 20px;text-align:center;color:var(--text-muted);">
+                                            <i class="fas fa-box-open" style="font-size:2.5rem;opacity:0.3;margin-bottom:12px;display:block;"></i>
+                                            <p style="margin:0;font-size:0.9rem;">Belum ada data jasa survei.</p>
+                                        </div>
+                                    </x-table.cell>
+                                </x-table.row>
+                            @endforelse
+                        </tbody>
+                    </x-table>
+                </div>
+@endsection
+
+

@@ -45,9 +45,57 @@ class AdminController extends Controller
         $request->session()->regenerate();
         $request->session()->put('admin_authenticated', true);
         $request->session()->put('admin_id', $adminProfile->id);
+        
         $request->session()->put('admin_username', $adminProfile->loginUsername());
 
         return redirect()->intended('/admin')->with('status', 'Berhasil masuk ke admin.');
+    }
+
+    public function dashboard(): View
+    {
+        $servicesCount = \App\Models\ServiceOffering::count() + \App\Models\SurveyService::count();
+        $constructionServicesCount = \App\Models\ServiceOffering::count();
+        $nonConstructionServicesCount = \App\Models\SurveyService::count();
+        $portfolioCount = \App\Models\PortfolioProject::count();
+        $newsCount = \App\Models\InventoryItem::count();
+        $employeesCount = \App\Models\Employee::count();
+        $messagesCount = \App\Models\ContactMessage::count();
+        $unreadMessagesCount = \App\Models\ContactMessage::whereNull('read_at')->count();
+        $recentMessages = \App\Models\ContactMessage::latest()->take(5)->get();
+        $recentAttendances = \App\Models\Attendance::with('employee')
+            ->whereDate('attendance_date', today())
+            ->orderBy('check_in_at', 'desc')
+            ->take(5)
+            ->get();
+        $attendanceStatusCount = \App\Models\Attendance::whereDate('attendance_date', today())
+            ->select('status', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->toArray();
+        $todayAttendancesCount = \App\Models\Attendance::whereDate('attendance_date', today())->count();
+        $attendanceChart = \App\Models\Attendance::select('attendance_date as date', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
+            ->groupBy('attendance_date')
+            ->orderBy('attendance_date', 'desc')
+            ->take(7)
+            ->get()
+            ->reverse()
+            ->toArray();
+
+        return view('admin.dashboard', compact(
+            'servicesCount',
+            'constructionServicesCount',
+            'nonConstructionServicesCount',
+            'portfolioCount',
+            'newsCount',
+            'employeesCount',
+            'messagesCount',
+            'unreadMessagesCount',
+            'recentMessages',
+            'recentAttendances',
+            'attendanceStatusCount',
+            'todayAttendancesCount',
+            'attendanceChart'
+        ));
     }
 
     public function settings(): View
@@ -364,16 +412,22 @@ class AdminController extends Controller
         $unreadMessagesCount = ContactMessage::query()
             ->whereNull('read_at')
             ->count();
-
         $messages = ContactMessage::query()
             ->latest()
             ->get();
 
-        ContactMessage::query()
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+        $unreadMessagesCount = $messages->whereNull('read_at')->count();
+        $unrepliedMessagesCount = $messages->whereNull('replied_at')->count();
 
-        return view('admin.inbox', compact('messages', 'unreadMessagesCount'));
+        ContactMessage::whereNull('read_at')->update(['read_at' => now()]);
+
+        return view('admin.inbox', compact('messages', 'unreadMessagesCount', 'unrepliedMessagesCount'));
+    }
+
+    public function markAsReplied(ContactMessage $contactMessage): \Illuminate\Http\RedirectResponse
+    {
+        $contactMessage->update(['replied_at' => now()]);
+        return redirect()->back()->with('status', 'Pesan berhasil ditandai sebagai sudah dibalas.');
     }
 
     public function messageNotifications(): JsonResponse
@@ -408,7 +462,7 @@ class AdminController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/admin/login')->with('status', 'Admin berhasil logout.');
+        return redirect('/portal')->with('status', 'Admin berhasil logout.');
     }
 
     private function authorizeSatria(): void

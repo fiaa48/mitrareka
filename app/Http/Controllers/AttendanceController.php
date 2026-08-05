@@ -23,11 +23,11 @@ class AttendanceController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $data = $request->validate(['employee_code' => ['required', 'string'], 'pin' => ['required', 'string']]);
-        $login = trim($data['employee_code']);
-        $employee = Employee::query()->where('is_active', true)->where(fn ($query) => $query->where('employee_code', strtoupper($login))->orWhere('username', $login))->first();
+        $data = $request->validate(['login' => ['required', 'string'], 'pin' => ['required', 'string']]);
+        $login = trim($data['login']);
+        $employee = Employee::query()->where('is_active', true)->where(fn ($query) => $query->where('email', $login)->orWhere('username', $login))->first();
         if (! $employee || ! $employee->pin_hash || ! Hash::check($data['pin'], $employee->pin_hash)) {
-            return back()->withErrors(['employee_code' => 'Kode/username atau PIN salah.'])->onlyInput('employee_code');
+            return back()->withErrors(['login' => 'Email/Username atau PIN salah.'])->onlyInput('login');
         }
         $request->session()->regenerate();
         $request->session()->put('employee_authenticated', true);
