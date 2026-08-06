@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ServiceOffering;
 use App\Models\SurveyService;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SurveyServiceController extends Controller
@@ -232,6 +234,20 @@ class SurveyServiceController extends Controller
             ],
         ];*/
 
+        $managedSurveyOfferings = ServiceOffering::query()
+            ->where('is_published', true)
+            ->where('type', 'non_construction')
+            ->where(function ($query) {
+                $query->where('title', 'like', '%Jasa Survey%')
+                    ->orWhere('title', 'like', '%Jasa Survei%');
+            })
+            ->orderBy('sort_order')
+            ->latest()
+            ->get();
+        $managedSurveyOffering = $managedSurveyOfferings->first(fn (ServiceOffering $offering) => $offering->imageUrls() !== [])
+            ?? $managedSurveyOfferings->first();
+        $managedGallery = $managedSurveyOffering?->imageUrls() ?? [];
+
         $surveyServices = SurveyService::query()->where('is_published', true)->orderBy('sort_order')->get()
             ->values()->map(function (SurveyService $service, int $index) {
                 $gallery = $service->imageUrls();
@@ -241,6 +257,34 @@ class SurveyServiceController extends Controller
                     'objectives' => $service->objectives ?: [], 'benefits' => $service->benefits ?: [], 'applications' => $service->applications ?: [], 'deliverables' => $service->deliverables ?: [],
                     'icon' => 'map', 'image_url' => $gallery[0] ?? $fallback, 'gallery' => $gallery ?: [$fallback]];
             });
+
+        if ($surveyServices->isEmpty() && $managedSurveyOffering) {
+            $items = collect($managedSurveyOffering->items ?: [$managedSurveyOffering->title])->values();
+            $fallback = asset('images/services/jasa-survei-hero.jpg');
+            $surveyServices = $items->map(fn (string $title, int $index) => [
+                'id' => 'service-offering-' . ($index + 1),
+                'number' => str_pad($index + 1, 2, '0', STR_PAD_LEFT),
+                'title' => $title,
+                'summary' => Str::limit($managedSurveyOffering->summary ?: $title, 132),
+                'what' => $managedSurveyOffering->summary ?: '-',
+                'objectives' => [],
+                'benefits' => [],
+                'applications' => [],
+                'deliverables' => [],
+                'icon' => 'map',
+                'image_url' => $managedGallery[0] ?? $fallback,
+                'gallery' => $managedGallery ?: [$fallback],
+            ]);
+        } elseif ($managedGallery !== []) {
+            $surveyServices = $surveyServices->map(function (array $service) use ($managedGallery) {
+                if (count($service['gallery']) === 1 && str_contains($service['gallery'][0], 'jasa-survei-hero.jpg')) {
+                    $service['image_url'] = $managedGallery[0];
+                    $service['gallery'] = $managedGallery;
+                }
+
+                return $service;
+            });
+        }
 
         return view('pages.services-survey', compact('surveyServices'));
     }

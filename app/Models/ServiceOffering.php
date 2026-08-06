@@ -15,6 +15,7 @@ class ServiceOffering extends Model
         'image_path',
         'image_paths',
         'pdf_path',
+        'pdf_original_name',
         'penerbit',
         'masa_berlaku',
         'legacy_image',

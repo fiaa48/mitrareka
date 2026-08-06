@@ -191,7 +191,7 @@ class AdminController extends Controller
 
         $wantsSuperAdmin = ($data['role'] ?? null) === 'Super Admin';
         $pin = $data['pin'];
-        unset($data['pin'], $data['pin_confirmation']);
+        unset($data['pin'], $data['pin_confirmation'], $data['password'], $data['password_confirmation']);
 
         DB::transaction(function () use ($data, $pin, $wantsSuperAdmin) {
             if ($wantsSuperAdmin) {
@@ -234,12 +234,6 @@ class AdminController extends Controller
     {
         $current = AdminProfile::current();
 
-        abort_unless(
-            $current->canManageAdmins() || $current->id === $admin->id,
-            403,
-            'Anda hanya bisa mengedit profil Anda sendiri.'
-        );
-
         return view('admin.admins.edit', [
             'admin' => $admin,
             'canManageAdmins' => $current->canManageAdmins(),
@@ -250,39 +244,35 @@ class AdminController extends Controller
     {
         $current = AdminProfile::current();
 
-        abort_unless(
-            $current->canManageAdmins() || $current->id === $admin->id,
-            403,
-            'Anda hanya bisa mengedit profil Anda sendiri.'
-        );
-
         $rules = [
             'username' => ['required', 'string', 'max:80', 'alpha_dash', Rule::unique('admin_profiles', 'username')->ignore($admin->id)],
             'name' => ['required', 'string', 'max:255'],
+            'role' => ['required', 'string', 'max:255'],
             'whatsapp_phone' => ['nullable', 'string', 'max:50'],
+            'password' => ['nullable', 'string', 'min:4', 'confirmed'],
             'pin' => ['nullable', 'string', 'min:4'],
         ];
 
-        $wantsSuperAdmin = false;
-
         if ($current->canManageAdmins()) {
-            $rules['role'] = ['required', 'string', 'max:255'];
             $rules['is_active'] = ['nullable', 'boolean'];
-            $wantsSuperAdmin = $request->input('role') === 'Super Admin';
         }
 
         $data = $request->validate($rules);
+        $wantsSuperAdmin = $current->canManageAdmins() && $request->input('role') === 'Super Admin';
 
-        $pin = $data['pin'] ?? null;
-        unset($data['pin'], $data['pin_confirmation']);
+        $password = $data['password'] ?? $data['pin'] ?? null;
+        unset($data['password'], $data['password_confirmation'], $data['pin'], $data['pin_confirmation']);
 
         if ($current->canManageAdmins()) {
             $data['is_active'] = $request->boolean('is_active');
         } else {
-            unset($data['role'], $data['is_active']);
+            unset($data['is_active']);
+            if ($data['role'] === 'Super Admin') {
+                $data['role'] = $admin->role;
+            }
         }
 
-        DB::transaction(function () use ($admin, $current, $data, $pin, $wantsSuperAdmin) {
+        DB::transaction(function () use ($admin, $current, $data, $password, $wantsSuperAdmin) {
             if ($wantsSuperAdmin && ! $admin->isSatria()) {
                 // Pindahkan data kontak perusahaan dari Super Admin lama ke admin baru
                 $data['email'] = $current->email;
@@ -311,8 +301,8 @@ class AdminController extends Controller
 
             $admin->fill($data);
 
-            if ($pin) {
-                $admin->setPassword($pin);
+            if ($password) {
+                $admin->setPassword($password);
             }
 
             $admin->save();
@@ -418,12 +408,17 @@ class AdminController extends Controller
 
     private function validateAdminPayload(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'username' => ['required', 'string', 'max:80', 'alpha_dash', Rule::unique('admin_profiles', 'username')],
             'name' => ['required', 'string', 'max:255'],
             'role' => ['required', 'string', 'max:255'],
             'whatsapp_phone' => ['nullable', 'string', 'max:50'],
-            'pin' => ['required', 'string', 'min:4'],
+            'password' => ['nullable', 'required_without:pin', 'string', 'min:4', 'confirmed'],
+            'pin' => ['nullable', 'required_without:password', 'string', 'min:4'],
         ]);
+
+        $data['pin'] = $data['pin'] ?? $data['password'];
+
+        return $data;
     }
 }

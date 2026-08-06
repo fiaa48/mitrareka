@@ -7,13 +7,22 @@ use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\WorkLocation;
 use Illuminate\Support\Carbon;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class AttendancePdfTest extends TestCase
 {
     public function test_pdf_embeds_the_field_attendance_selfie(): void
     {
-        $photo = basename((string) glob(storage_path('app/public/attendance-selfies/*.jpg'))[0]);
+        $directory = storage_path('app/public/attendance-selfies');
+        if (! is_dir($directory)) {
+            mkdir($directory, 0777, true);
+        }
+
+        $photo = 'test-selfie.jpg';
+        file_put_contents($directory.'/'.$photo, base64_decode(
+            '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAH/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAEFAqf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/ASP/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/ASP/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAY/Al//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/IV//2gAMAwEAAgADAAAAEP/EFBQRAQAAAAAAAAAAAAAAAAAAABD/2gAIAQMBAT8QH//EFBQRAQAAAAAAAAAAAAAAAAAAABD/2gAIAQIBAT8QH//EFBABAQAAAAAAAAAAAAAAAAAAABD/2gAIAQEAAT8QH//Z'
+        ));
+
         $attendance = new Attendance([
             'attendance_date' => Carbon::parse('2026-08-01'),
             'check_in_at' => Carbon::parse('2026-08-01 08:00:00'),

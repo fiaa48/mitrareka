@@ -391,6 +391,20 @@ class AdminAttendanceController extends Controller
     private function pdfImage(string $path): ?array
     {
         if (! is_file($path)) return null;
+        if (! function_exists('imagecreatefromstring')) {
+            $size = @getimagesize($path);
+
+            if (($size['mime'] ?? null) === 'image/jpeg') {
+                return [
+                    'data' => (string) file_get_contents($path),
+                    'width' => (int) $size[0],
+                    'height' => (int) $size[1],
+                ];
+            }
+
+            return null;
+        }
+
         $source = @imagecreatefromstring((string) file_get_contents($path));
         if (! $source) return null;
         $width = imagesx($source); $height = imagesy($source); $scale = min(600 / $width, 600 / $height, 1);
