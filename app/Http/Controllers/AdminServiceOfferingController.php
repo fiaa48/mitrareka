@@ -10,22 +10,8 @@ use Illuminate\View\View;
 
 class AdminServiceOfferingController extends Controller
 {
-    public function index(): View|RedirectResponse
+    public function index(): View
     {
-        $categories = [
-            'sipil-sda' => ['label' => 'Sipil SDA', 'codes' => ['RK002']],
-            'sipil-transportasi' => ['label' => 'Sipil Transportasi', 'codes' => ['RK003']],
-            'rekayasa-lainnya' => ['label' => 'Rekayasa Lainnya', 'codes' => ['RK001', 'RK005']],
-            'pemanfaatan-ruang' => ['label' => 'Pemanfaatan Ruang', 'codes' => ['AL001']],
-            'pengembangan-wilayah' => ['label' => 'Pengembangan Wilayah', 'codes' => ['AL002', 'AL003 / PR102']],
-            'lingkungan-lansekap' => ['label' => 'Lingkungan & Lansekap', 'codes' => ['AL004 / PR103']],
-        ];
-        $selectedCategory = request('category');
-
-        if (! $selectedCategory) {
-            return redirect()->route('layanan.index', ['category' => 'sipil-sda']);
-        }
-
         $services = ServiceOffering::query()
             ->when(request('search'), function ($query, $search) {
                 $query->where(function ($query) use ($search) {
@@ -35,7 +21,6 @@ class AdminServiceOfferingController extends Controller
                 });
             })
             ->when(request('type'), fn ($query, $type) => $query->where('type', $type))
-            ->when(isset($categories[$selectedCategory]), fn ($query) => $query->whereIn('code', $categories[$selectedCategory]['codes']))
             ->when(request('sort_by'), function ($query, $sortBy) {
                 $sortDir = request('sort_dir', 'asc');
                 if (in_array($sortBy, ['title', 'code', 'is_published'])) {
@@ -46,7 +31,7 @@ class AdminServiceOfferingController extends Controller
             })
             ->get();
 
-        return view('admin.services', compact('services', 'categories', 'selectedCategory'));
+        return view('admin.services', compact('services'));
     }
     public function create(): View
     {

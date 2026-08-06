@@ -25,6 +25,7 @@ class AdminProfile extends Model
         'addresses',
         'password_hash',
         'is_active',
+        'notification_sound_enabled',
     ];
 
     protected $hidden = [
@@ -35,6 +36,7 @@ class AdminProfile extends Model
         'addresses' => 'array',
         'is_active' => 'boolean',
         'is_super_admin' => 'boolean',
+        'notification_sound_enabled' => 'boolean',
     ];
 
     public static function current(): self

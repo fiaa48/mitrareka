@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Services\AdminNotificationService;
 
 class AdminController extends Controller
 {
@@ -132,6 +133,7 @@ class AdminController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'role' => ['required', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'max:2048'],
+            'notification_sound_enabled' => ['nullable', 'boolean'],
         ];
 
         if ($profile->isSatria()) {
@@ -148,6 +150,7 @@ class AdminController extends Controller
         }
 
         $data = $request->validate($rules);
+        $data['notification_sound_enabled'] = $request->boolean('notification_sound_enabled');
 
         if ($request->hasFile('photo')) {
             if ($profile->photo_path) {
@@ -274,6 +277,7 @@ class AdminController extends Controller
             $admin->is_active = true;
             $admin->save();
         });
+        AdminNotificationService::notify(['type'=>'admin','title'=>'Admin baru berhasil ditambahkan: '.$data['name'],'body'=>'Ditambahkan oleh '.AdminProfile::current()->name,'url'=>'/admin/admins'],'super');
 
         return redirect('/admin/admins')->with('status', 'Admin berhasil ditambahkan.');
     }
@@ -356,6 +360,7 @@ class AdminController extends Controller
             $admin->save();
         });
 
+        AdminNotificationService::notify(['type'=>'admin','title'=>'Akun admin diperbarui: '.$admin->name,'body'=>'Diubah oleh '.$current->name.'; role: '.$admin->role,'url'=>'/admin/admins'],'super');
         return redirect('/admin/admins')->with('status', 'Admin berhasil diperbarui.');
     }
 
@@ -363,6 +368,7 @@ class AdminController extends Controller
     {
         $this->authorizeSatria();
         $admin->update(['is_active' => true]);
+        AdminNotificationService::notify(['type'=>'admin','title'=>'Admin diaktifkan: '.$admin->name,'body'=>'Diubah oleh '.AdminProfile::current()->name,'url'=>'/admin/admins'],'super');
 
         return back()->with('status', 'Admin berhasil diaktifkan.');
     }
@@ -376,6 +382,7 @@ class AdminController extends Controller
         }
 
         $admin->update(['is_active' => false]);
+        AdminNotificationService::notify(['type'=>'admin','title'=>'Admin dinonaktifkan: '.$admin->name,'body'=>'Diubah oleh '.AdminProfile::current()->name,'url'=>'/admin/admins'],'super');
 
         return back()->with('status', 'Admin berhasil dinonaktifkan.');
     }
@@ -392,7 +399,8 @@ class AdminController extends Controller
             Storage::disk('public')->delete($admin->photo_path);
         }
 
-        $admin->delete();
+        $name = $admin->name; $admin->delete();
+        AdminNotificationService::notify(['type'=>'admin','title'=>'Admin dihapus: '.$name,'body'=>'Dihapus oleh '.AdminProfile::current()->name,'url'=>'/admin/admins'],'super');
 
         return back()->with('status', 'Admin berhasil dihapus.');
     }
@@ -417,7 +425,7 @@ class AdminController extends Controller
     public function markAsReplied(ContactMessage $contactMessage): \Illuminate\Http\RedirectResponse
     {
         $contactMessage->update(['replied_at' => now()]);
-        return redirect()->back()->with('status', 'Pesan berhasil ditandai sebagai sudah dibalas.');
+        return redirect()->back()->with('status', 'Pesan berhasil ditandai sebagai sudah diproses.');
     }
 
     public function messageNotifications(): JsonResponse

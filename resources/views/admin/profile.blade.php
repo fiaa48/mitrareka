@@ -582,6 +582,11 @@
                             </button>
                         @endif
 
+                        <label class="flex items-center gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--input-bg)] px-4 py-3 cursor-pointer">
+                            <input type="checkbox" name="notification_sound_enabled" value="1" @checked(old('notification_sound_enabled', $adminProfile->notification_sound_enabled))>
+                            <span><strong class="block text-sm">Suara notifikasi</strong><small class="block mt-1 text-[11px] text-[var(--text-muted)]">Putar bunyi ding untuk notifikasi baru setelah browser mengizinkan audio.</small></span>
+                        </label>
+
                         <!-- Tombol Aksi -->
                         <div class="btn-group">
                             <button type="submit" class="btn btn-primary">
@@ -742,9 +747,9 @@
 
             const savedTheme = localStorage.getItem('theme') || 'light';
             html.className = savedTheme;
-            updateIcon(savedTheme);
+            if (themeIcon) updateIcon(savedTheme);
 
-            themeToggle.addEventListener('click', function() {
+            if (themeToggle) themeToggle.addEventListener('click', function() {
                 const current = html.classList.contains('dark') ? 'dark' : 'light';
                 const next = current === 'dark' ? 'light' : 'dark';
                 html.className = next;
@@ -753,7 +758,7 @@
             });
 
             function updateIcon(theme) {
-                themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                if (themeIcon) themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
             }
 
             // ── Modal Password ──
