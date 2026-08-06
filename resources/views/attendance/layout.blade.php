@@ -14,5 +14,37 @@
     </style>
     @yield('styles')
 </head>
-<body><div class="app-shell"><aside class="sidebar"><div class="brand"><i class="fa-solid fa-check"></i> Absensi</div><nav><a class="nav-link {{ request()->routeIs('attendance.dashboard') ? 'active' : '' }}" href="{{ route('attendance.dashboard') }}"><i class="fa-solid fa-house"></i>Dashboard</a><a class="nav-link {{ request()->routeIs('attendance.method','attendance.office','attendance.field') ? 'active' : '' }}" href="{{ route('attendance.method') }}"><i class="fa-regular fa-calendar-check"></i>Absen</a><a class="nav-link {{ request()->routeIs('attendance.history') ? 'active' : '' }}" href="{{ route('attendance.history') }}"><i class="fa-regular fa-clock"></i>Riwayat Absensi</a><a class="nav-link {{ request()->routeIs('attendance.profile') ? 'active' : '' }}" href="{{ route('attendance.profile') }}"><i class="fa-regular fa-user"></i>Profil</a></nav><form action="/absensi/logout" method="post">@csrf<button class="nav-link logout" type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i><span class="hide-mobile">Logout</span></button></form></aside><main class="page">@yield('content')</main></div>@yield('scripts')</body>
+<body class="bg-[#f6f8fc] text-[#15233d] m-0 font-['Inter',Arial,sans-serif] text-[14px]">
+    <div class="min-h-screen flex app-shell">
+        <aside class="sidebar sticky top-0 w-[248px] h-screen p-7 bg-white border-r border-[#e7ebf2] flex flex-col max-[800px]:fixed max-[800px]:z-10 max-[800px]:bottom-0 max-[800px]:top-auto max-[800px]:w-full max-[800px]:h-auto max-[800px]:p-2 max-[800px]:flex-row max-[800px]:border-t max-[800px]:border-r-0">
+            <div class="brand text-[18px] font-extrabold flex items-center gap-2.5 px-2.5 pb-7 max-[800px]:hidden">
+                <i class="fa-solid fa-check bg-[#1769e0] text-white w-[27px] h-[27px] rounded-lg grid place-items-center text-[13px]"></i> Absensi
+            </div>
+            <nav class="max-[800px]:flex max-[800px]:flex-1 max-[800px]:justify-around">
+                <a class="nav-link {{ request()->routeIs('attendance.dashboard') ? 'active bg-[#1769e0] text-white shadow-[0_7px_16px_#1769e03d]' : 'text-[#526079] hover:bg-[#f2f6ff] hover:text-[#1769e0]' }} flex items-center gap-3.5 py-3 px-3.5 my-1 rounded-xl font-semibold no-underline transition-all max-[800px]:text-[0px] max-[800px]:p-3 max-[800px]:m-0" href="{{ route('attendance.dashboard') }}">
+                    <i class="fa-solid fa-house w-[18px] text-center max-[800px]:text-[18px]"></i><span class="max-[800px]:hidden">Dashboard</span>
+                </a>
+                <a class="nav-link {{ request()->routeIs('attendance.method','attendance.office','attendance.field') ? 'active bg-[#1769e0] text-white shadow-[0_7px_16px_#1769e03d]' : 'text-[#526079] hover:bg-[#f2f6ff] hover:text-[#1769e0]' }} flex items-center gap-3.5 py-3 px-3.5 my-1 rounded-xl font-semibold no-underline transition-all max-[800px]:text-[0px] max-[800px]:p-3 max-[800px]:m-0" href="{{ route('attendance.method') }}">
+                    <i class="fa-regular fa-calendar-check w-[18px] text-center max-[800px]:text-[18px]"></i><span class="max-[800px]:hidden">Absen</span>
+                </a>
+                <a class="nav-link {{ request()->routeIs('attendance.history') ? 'active bg-[#1769e0] text-white shadow-[0_7px_16px_#1769e03d]' : 'text-[#526079] hover:bg-[#f2f6ff] hover:text-[#1769e0]' }} flex items-center gap-3.5 py-3 px-3.5 my-1 rounded-xl font-semibold no-underline transition-all max-[800px]:text-[0px] max-[800px]:p-3 max-[800px]:m-0" href="{{ route('attendance.history') }}">
+                    <i class="fa-regular fa-clock w-[18px] text-center max-[800px]:text-[18px]"></i><span class="max-[800px]:hidden">Riwayat Absensi</span>
+                </a>
+                <a class="nav-link {{ request()->routeIs('attendance.profile') ? 'active bg-[#1769e0] text-white shadow-[0_7px_16px_#1769e03d]' : 'text-[#526079] hover:bg-[#f2f6ff] hover:text-[#1769e0]' }} flex items-center gap-3.5 py-3 px-3.5 my-1 rounded-xl font-semibold no-underline transition-all max-[800px]:text-[0px] max-[800px]:p-3 max-[800px]:m-0" href="{{ route('attendance.profile') }}">
+                    <i class="fa-regular fa-user w-[18px] text-center max-[800px]:text-[18px]"></i><span class="max-[800px]:hidden">Profil</span>
+                </a>
+            </nav>
+            <form action="/absensi/logout" method="post" class="mt-auto max-[800px]:mt-0 max-[800px]:w-auto">
+                @csrf
+                <button class="nav-link logout w-full border-0 bg-transparent flex items-center gap-3.5 py-3 px-3.5 my-1 rounded-xl font-semibold text-[#ef4444] hover:bg-[#fef2f2] cursor-pointer text-left transition-all max-[800px]:text-[0px] max-[800px]:p-3 max-[800px]:m-0" type="submit">
+                    <i class="fa-solid fa-arrow-right-from-bracket w-[18px] text-center max-[800px]:text-[18px]"></i><span class="max-[800px]:hidden">Logout</span>
+                </button>
+            </form>
+        </aside>
+        <main class="page w-[calc(100%-248px)] max-w-[1350px] py-[30px] px-[42px] mx-auto max-[800px]:w-full max-[800px]:px-4 max-[800px]:pt-6 max-[800px]:pb-[86px]">
+            @yield('content')
+        </main>
+    </div>
+    @yield('scripts')
+</body>
 </html>

@@ -21,7 +21,7 @@ class AdminAttendanceController extends Controller
         $data = $request->validate([
             'date' => ['nullable', 'date'],
             'location' => ['nullable', 'integer', 'exists:work_locations,id'],
-            'month' => ['nullable', 'date_format:Y-m'],
+            'month' => ['nullable', 'string'],
             'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
         ]);
 
@@ -29,12 +29,22 @@ class AdminAttendanceController extends Controller
         $attendancePeriod = $data['month'] ?? now('Asia/Jakarta')->format('Y-m');
         $employees = Employee::query()->where('is_active', true)->orderBy('name')->get();
         $employeesCount = $employees->count();
-        $attendances = Attendance::query()
+        
+        $attendancesQuery = Attendance::query()
             ->with(['employee', 'workLocation'])
-            ->where('attendance_date', 'like', $attendancePeriod.'%')
             ->when($data['employee_id'] ?? null, fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
-            ->whereHas('employee', fn ($query) => $query->where('is_active', true))
-            ->get();
+            ->whereHas('employee', fn ($query) => $query->where('is_active', true));
+
+        if ($attendancePeriod && $attendancePeriod !== 'all-all') {
+            $parts = explode('-', $attendancePeriod);
+            if (count($parts) === 2) {
+                if ($parts[0] !== 'all') $attendancesQuery->whereYear('attendance_date', $parts[0]);
+                if ($parts[1] !== 'all') $attendancesQuery->whereMonth('attendance_date', $parts[1]);
+            } else {
+                $attendancesQuery->where('attendance_date', 'like', $attendancePeriod.'%');
+            }
+        }
+        $attendances = $attendancesQuery->get();
 
         $locations = WorkLocation::query()
             ->where('is_active', true)
@@ -129,13 +139,33 @@ class AdminAttendanceController extends Controller
     public function export(Request $request, string $format)
     {
         abort_unless(in_array($format, ['excel', 'pdf'], true), 404);
-        $month = $request->validate(['month' => ['required', 'date_format:Y-m']])['month'];
-        $rows = Attendance::query()->with(['employee', 'workLocation'])
-            ->where('attendance_date', 'like', $month.'%')
+        $month = $request->validate(['month' => ['required', 'string']])['month'];
+        
+        $parts = explode('-', $month);
+        $y = $parts[0] ?? 'all';
+        $m = $parts[1] ?? 'all';
+        
+        if ($month === 'all-all') {
+            $title = 'Rekap Absensi Semua Periode';
+        } elseif ($y !== 'all' && $m !== 'all') {
+            $title = 'Rekap Absensi '.Carbon::createFromFormat('Y-m', $month)->translatedFormat('F Y');
+        } elseif ($y !== 'all') {
+            $title = 'Rekap Absensi Tahun '.$y;
+        } else {
+            $title = 'Rekap Absensi Bulan '.Carbon::create()->month((int)$m)->translatedFormat('F');
+        }
+
+        $query = Attendance::query()->with(['employee', 'workLocation'])
             ->whereHas('employee', fn ($query) => $query->where('is_active', true))
-            ->orderBy('attendance_date')->orderBy(Employee::select('name')->whereColumn('employees.id', 'attendances.employee_id'))
-            ->get();
-        $title = 'Rekap Absensi '.Carbon::createFromFormat('Y-m', $month)->translatedFormat('F Y');
+            ->orderBy('attendance_date')->orderBy(Employee::select('name')->whereColumn('employees.id', 'attendances.employee_id'));
+            
+        if ($month !== 'all-all' && count($parts) === 2) {
+            if ($y !== 'all') $query->whereYear('attendance_date', $y);
+            if ($m !== 'all') $query->whereMonth('attendance_date', $m);
+        } elseif ($month !== 'all-all') {
+            $query->where('attendance_date', 'like', $month.'%');
+        }
+        $rows = $query->get();
         if ($format === 'excel') {
             $html = view('admin.attendance-export', compact('rows', 'title'))->render();
 
@@ -233,25 +263,49 @@ class AdminAttendanceController extends Controller
 
     private function pdfRecapContent(string $title, array $summary, $rows, string $printedAt, string $printedBy, int $page, int $total, ?array $logo): string
     {
-        $cards = [
-            ['TOTAL KARYAWAN', $summary['employees']], ['TOTAL HARI KERJA', $summary['days']],
-            ['TOTAL HADIR', $summary['present']], ['TERLAMBAT', $summary['late']],
-            ['ABSEN KANTOR', $summary['office']], ['ABSEN LAPANGAN', $summary['field']],
-            ['TIDAK HADIR', $summary['absent']],
-        ];
         $text = $this->pdfReportHeader($title, $printedAt, $printedBy, $logo);
-        $text .= 'BT /F2 9 Tf 42 644 Td 0.05 0.16 0.27 rg (RINGKASAN KEHADIRAN) Tj ET ';
-        foreach ($cards as $index => [$label, $value]) {
-            $column = $index % 4;
-            $row = intdiv($index, 4);
-            $x = 42 + ($column * 128);
-            $y = 580 - ($row * 70);
-            $text .= '0.95 0.98 1 rg '.$x.' '.$y.' 116 55 re f 0.80 0.86 0.91 RG 0.5 w '.$x.' '.$y.' 116 55 re S ';
-            $text .= 'BT /F2 6 Tf '.($x + 8).' '.($y + 41).' Td 0.28 0.39 0.49 rg ('.$label.') Tj ET ';
-            $text .= 'BT /F2 18 Tf '.($x + 8).' '.($y + 17).' Td 0.03 0.13 0.24 rg ('.$value.') Tj ET ';
+        $text .= 'BT /F2 12 Tf 42 650 Td 0.05 0.16 0.27 rg (RINGKASAN STATISTIK) Tj ET ';
+        
+        // Draw Header Box
+        $text .= '0.05 0.16 0.27 rg 42 620 510 20 re f ';
+        $text .= 'BT /F2 8.5 Tf 52 626 Td 1 1 1 rg (DATA KEHADIRAN KESELURUHAN) Tj ET ';
+
+        // Draw Body Box
+        $text .= '0.98 0.99 1 rg 42 540 510 80 re f 0.86 0.90 0.94 RG 0.5 w 42 540 510 80 re S ';
+
+        // Vertical separators
+        $text .= '0.86 0.90 0.94 RG 0.5 w 212 550 m 212 610 l S ';
+        $text .= '0.86 0.90 0.94 RG 0.5 w 382 550 m 382 610 l S ';
+        
+        $groups = [
+            [
+                ['Total Karyawan', $summary['employees']],
+                ['Total Hari Kerja', $summary['days']],
+            ],
+            [
+                ['Total Hadir', $summary['present']],
+                ['Terlambat', $summary['late']],
+                ['Tidak Hadir', $summary['absent']],
+            ],
+            [
+                ['Absen Kantor', $summary['office']],
+                ['Absen Lapangan', $summary['field']],
+            ]
+        ];
+        
+        $xOffsets = [52, 222, 392];
+        foreach ($groups as $colIndex => $group) {
+            $y = 600;
+            foreach ($group as [$label, $value]) {
+                $text .= 'BT /F1 9 Tf '.$xOffsets[$colIndex].' '.$y.' Td 0.28 0.39 0.49 rg ('.$label.') Tj ET ';
+                $text .= 'BT /F2 9.5 Tf '.($xOffsets[$colIndex] + 90).' '.$y.' Td 0.05 0.16 0.27 rg (:   '.$value.') Tj ET ';
+                $y -= 22;
+            }
         }
-        $text .= 'BT /F2 9 Tf 42 412 Td 0.05 0.16 0.27 rg (TABEL REKAP SELURUH KARYAWAN) Tj ET ';
-        $text .= $this->pdfTable($rows, 390);
+        
+        $text .= 'BT /F2 12 Tf 42 495 Td 0.05 0.16 0.27 rg (TABEL REKAP SELURUH KARYAWAN) Tj ET ';
+        $text .= 'BT /F1 8 Tf 42 483 Td 0.38 0.46 0.54 rg (Menampilkan data rincian absensi per karyawan) Tj ET ';
+        $text .= $this->pdfTable($rows, 470);
         $text .= $this->pdfFooter($printedAt, $page, $total);
 
         return '<< /Length '.strlen($text).' >>'."\nstream\n".$text."\nendstream";
@@ -260,8 +314,8 @@ class AdminAttendanceController extends Controller
     private function pdfTableContent(string $title, $rows, string $printedAt, int $page, int $total, ?array $logo): string
     {
         $text = $this->pdfReportHeader($title, $printedAt, null, $logo);
-        $text .= 'BT /F2 10 Tf 42 650 Td 0.05 0.16 0.27 rg (TABEL REKAP SELURUH KARYAWAN - LANJUTAN) Tj ET ';
-        $text .= $this->pdfTable($rows, 625);
+        $text .= 'BT /F2 12 Tf 42 642 Td 0.05 0.16 0.27 rg (TABEL REKAP SELURUH KARYAWAN - LANJUTAN) Tj ET ';
+        $text .= $this->pdfTable($rows, 615);
         $text .= $this->pdfFooter($printedAt, $page, $total);
 
         return '<< /Length '.strlen($text).' >>'."\nstream\n".$text."\nendstream";
@@ -270,8 +324,11 @@ class AdminAttendanceController extends Controller
     private function pdfFieldContent(string $title, Attendance $item, ?array $image, string $printedAt, int $page, int $total, ?array $logo): string
     {
         $text = $this->pdfReportHeader($title, $printedAt, null, $logo);
-        $text .= 'BT /F2 12 Tf 42 648 Td 0.05 0.16 0.27 rg (DETAIL ABSENSI LAPANGAN) Tj ET ';
-        $text .= 'BT /F2 11 Tf 42 618 Td 0.04 0.13 0.23 rg ('.$this->pdfEscape($item->employee->name).') Tj ET ';
+        $text .= 'BT /F2 14 Tf 42 642 Td 0.05 0.16 0.27 rg (DETAIL ABSENSI LAPANGAN) Tj ET ';
+        $text .= 'BT /F2 11 Tf 42 618 Td 0.05 0.16 0.27 rg (Nama: '.$this->pdfEscape($item->employee->name).') Tj ET ';
+        
+        $text .= '0.86 0.90 0.94 RG 0.5 w 42 605 m 553 605 l S '; // Separator line
+
         $details = [
             ['TANGGAL', $item->attendance_date->translatedFormat('d F Y')],
             ['JAM MASUK', ($item->check_in_at?->format('H:i') ?? '-').' WIB'],
@@ -281,30 +338,48 @@ class AdminAttendanceController extends Controller
             ['KETERANGAN', $item->check_out_activity ?: $item->check_in_activity ?: $item->note ?: '-'],
             ['STATUS', $this->pdfStatus($item)],
         ];
-        $y = 580;
+        
+        // Left Column: Details
+        $y = 590;
         foreach ($details as [$label, $value]) {
-            $text .= 'BT /F2 7 Tf 42 '.$y.' Td 0.31 0.40 0.49 rg ('.$label.') Tj ET ';
-            foreach (explode("\n", wordwrap($this->pdfEscape($value), $image ? 38 : 73, "\n", true)) as $line) {
-                $text .= 'BT /F1 9 Tf 42 '.($y - 14).' Td 0.04 0.11 0.19 rg ('.$line.') Tj ET ';
-                $y -= 13;
+            // Label
+            $text .= 'BT /F2 8 Tf 42 '.$y.' Td 0.38 0.46 0.54 rg ('.$label.') Tj ET ';
+            
+            // Colon
+            $text .= 'BT /F1 9.5 Tf 125 '.$y.' Td 0.05 0.16 0.27 rg (:) Tj ET ';
+            
+            // Value Lines
+            $wrapped = explode("\n", wordwrap($this->pdfEscape($value), 35, "\n", true));
+            foreach ($wrapped as $i => $line) {
+                $text .= 'BT /F1 9.5 Tf 135 '.($y - ($i * 14)).' Td 0.05 0.16 0.27 rg ('.$line.') Tj ET ';
             }
-            $text .= '0.86 0.90 0.94 RG 0.4 w 42 '.($y - 5).' m '.($image ? 325 : 540).' '.($y - 5).' l S ';
-            $y -= 18;
+            
+            $lineY = $y - ((count($wrapped) - 1) * 14) - 12;
+            $text .= '0.93 0.95 0.97 RG 0.4 w 42 '.$lineY.' m 330 '.$lineY.' l S ';
+            $y = $lineY - 16;
         }
+
+        // Right Column: Photo Selfie Box
+        $photoX = 350;
+        $photoW = 203;
+        $photoH = 250;
+        $photoY = 605 - $photoH; // Top aligns with separator line at 605
+        
+        $text .= '0.98 0.99 1 rg '.$photoX.' '.$photoY.' '.$photoW.' '.$photoH.' re f 0.86 0.90 0.94 RG 0.5 w '.$photoX.' '.$photoY.' '.$photoW.' '.$photoH.' re S ';
+        $text .= '0.05 0.16 0.27 rg '.$photoX.' '.($photoY + $photoH - 24).' '.$photoW.' 24 re f ';
+        $text .= 'BT /F2 8.5 Tf '.($photoX + 12).' '.($photoY + $photoH - 16).' Td 1 1 1 rg (FOTO BUKTI KEHADIRAN) Tj ET ';
+
         if ($image) {
-            $scale = min(175 / $image['width'], 230 / $image['height']);
+            $scale = min(($photoW - 20) / $image['width'], ($photoH - 44) / $image['height']);
             $width = round($image['width'] * $scale, 2);
             $height = round($image['height'] * $scale, 2);
-            $x = round(352 + (185 - $width) / 2, 2);
-            $y = round(290 + (235 - $height) / 2, 2);
-            $text .= '0.95 0.98 1 rg 342 270 205 280 re f 0.78 0.84 0.90 RG 0.6 w 342 270 205 280 re S ';
-            $text .= 'BT /F2 8 Tf 357 528 Td 0.16 0.28 0.39 rg (FOTO SELFIE) Tj ET ';
+            $x = round($photoX + ($photoW - $width) / 2, 2);
+            $y = round($photoY + (($photoH - 24) - $height) / 2, 2);
             $text .= 'q '.$width.' 0 0 '.$height.' '.$x.' '.$y.' cm /Photo Do Q ';
         } else {
-            $text .= '0.96 0.97 0.98 rg 342 360 205 140 re f 0.78 0.84 0.90 RG 0.6 w 342 360 205 140 re S ';
-            $text .= 'BT /F2 8 Tf 397 434 Td 0.38 0.46 0.54 rg (FOTO SELFIE) Tj ET ';
-            $text .= 'BT /F1 8 Tf 381 414 Td 0.38 0.46 0.54 rg (Tidak tersedia) Tj ET ';
+            $text .= 'BT /F1 9 Tf '.($photoX + 65).' '.($photoY + 110).' Td 0.38 0.46 0.54 rg (Tidak ada foto) Tj ET ';
         }
+
         $text .= $this->pdfFooter($printedAt, $page, $total);
 
         return '<< /Length '.strlen($text).' >>'."\nstream\n".$text."\nendstream";
@@ -312,17 +387,32 @@ class AdminAttendanceController extends Controller
 
     private function pdfReportHeader(string $title, string $printedAt, ?string $printedBy, ?array $logo): string
     {
-        $text = "0.98 0.99 1 rg 0 0 595 842 re f 0.035 0.11 0.23 rg 0 722 595 120 re f ";
+        $text = "1 1 1 rg 0 0 595 842 re f ";
+        
         if ($logo) {
-            $scale = min(44 / $logo['width'], 44 / $logo['height']);
-            $text .= 'q '.round($logo['width'] * $scale, 2).' 0 0 '.round($logo['height'] * $scale, 2).' 42 754 cm /Logo Do Q ';
+            // Allow larger Kop Surat logo (max 300 width, max 60 height)
+            $scale = min(300 / $logo['width'], 60 / $logo['height']);
+            $scaledWidth = round($logo['width'] * $scale, 2);
+            $scaledHeight = round($logo['height'] * $scale, 2);
+            
+            // Place logo at top left
+            $yPos = 810 - $scaledHeight;
+            $text .= 'q '.$scaledWidth.' 0 0 '.$scaledHeight.' 42 '.$yPos.' cm /Logo Do Q ';
         }
-        $text .= 'BT /F2 11 Tf 98 795 Td 1 1 1 rg (PT MITRA REKA INFRASTRUKTUR) Tj ET ';
-        $text .= 'BT /F2 18 Tf 42 763 Td 1 1 1 rg (REKAP ABSENSI KARYAWAN) Tj ET ';
+
+        // Tanggal cetak at top right with a nice sub-header
+        $text .= 'BT /F2 8 Tf 400 798 Td 0.05 0.16 0.27 rg (INFORMASI DOKUMEN) Tj ET ';
+        $text .= 'BT /F1 8 Tf 400 786 Td 0.38 0.46 0.54 rg (Tanggal  : '.$this->pdfEscape($printedAt).') Tj ET ';
+        if ($printedBy !== null) $text .= 'BT /F1 8 Tf 400 774 Td 0.38 0.46 0.54 rg (Dicetak   : '.$this->pdfEscape($printedBy).') Tj ET ';
+
+        // Horizontal line separator
+        $text .= '0.86 0.90 0.94 RG 1 w 42 735 m 553 735 l S ';
+
+        // Document Title below the line
+        $text .= 'BT /F2 16 Tf 42 710 Td 0.05 0.16 0.27 rg (REKAP ABSENSI KARYAWAN) Tj ET ';
         $period = str_replace('Rekap Absensi ', '', $title);
-        $text .= 'BT /F1 9 Tf 42 744 Td 0.76 0.86 0.94 rg (Periode laporan: '.$this->pdfEscape($period).') Tj ET ';
-        $text .= 'BT /F1 7 Tf 385 791 Td 0.72 0.84 0.92 rg (Tanggal cetak: '.$this->pdfEscape($printedAt).') Tj ET ';
-        if ($printedBy !== null) $text .= 'BT /F1 7 Tf 385 777 Td 0.72 0.84 0.92 rg (Dicetak oleh: '.$this->pdfEscape($printedBy).') Tj ET ';
+        $text .= 'BT /F1 9 Tf 42 694 Td 0.38 0.46 0.54 rg (Periode laporan: '.$this->pdfEscape($period).') Tj ET ';
+        
         return $text;
     }
 
@@ -332,11 +422,11 @@ class AdminAttendanceController extends Controller
             ['No', 42, 20], ['Nama Karyawan', 62, 92], ['Tanggal', 154, 55], ['Hari', 209, 45],
             ['Masuk', 254, 38], ['Pulang', 292, 38], ['Jenis', 330, 48], ['Lokasi', 378, 94], ['Status', 472, 80],
         ];
-        $text = '0.07 0.23 0.39 rg 42 '.($top - 18).' 510 18 re f ';
-        foreach ($columns as [$label, $x]) $text .= 'BT /F2 5.6 Tf '.($x + 3).' '.($top - 12).' Td 1 1 1 rg ('.$label.') Tj ET ';
-        $y = $top - 39;
+        $text = '0.05 0.16 0.27 rg 42 '.($top - 24).' 510 24 re f ';
+        foreach ($columns as [$label, $x]) $text .= 'BT /F2 7.5 Tf '.($x + 5).' '.($top - 16).' Td 1 1 1 rg ('.$label.') Tj ET ';
+        $y = $top - 46;
         foreach ($rows as $index => $item) {
-            $background = $index % 2 === 0 ? '0.98 0.99 1' : '0.94 0.97 0.99';
+            $background = $index % 2 === 0 ? '1 1 1' : '0.97 0.98 0.99';
             $status = $this->pdfStatus($item);
             $statusColor = $item->status === 'late' ? '0.93 0.54 0.12' : ($item->status === 'absent' ? '0.82 0.18 0.18' : '0.08 0.51 0.32');
             $location = $item->check_in_method === 'field' ? ($item->check_in_address ?: 'Koordinat lapangan') : ($item->workLocation?->name ?? 'Kantor');
@@ -346,16 +436,14 @@ class AdminAttendanceController extends Controller
                 $item->check_out_at?->format('H:i') ?? '-', $item->check_in_method === 'field' ? 'Lapangan' : 'Kantor',
                 $this->pdfTruncate($location, 18), $status,
             ];
-            $text .= $background.' rg 42 '.($y - 2).' 510 20 re f 0.86 0.90 0.94 RG 0.35 w 42 '.($y - 2).' 510 20 re S ';
-            $text .= $statusColor.' rg 475 '.($y + 1).' 70 12 re f ';
+            $text .= $background.' rg 42 '.($y - 4).' 510 22 re f 0.86 0.90 0.94 RG 0.4 w 42 '.($y - 4).' 510 22 re S ';
+            $text .= $statusColor.' rg 476 '.($y - 1).' 68 16 re f ';
             foreach ($columns as $columnIndex => [, $x]) {
                 if ($columnIndex === 8) continue;
-                $color = $columnIndex === 8 ? $statusColor : '0.08 0.13 0.19';
-                $font = $columnIndex === 8 ? 'F2' : 'F1';
-                $text .= 'BT /'.$font.' 5.8 Tf '.($x + 3).' '.($y + 5).' Td '.$color.' rg ('.$this->pdfEscape($values[$columnIndex]).') Tj ET ';
+                $text .= 'BT /F1 7.5 Tf '.($x + 5).' '.($y + 4).' Td 0.05 0.16 0.27 rg ('.$this->pdfEscape($values[$columnIndex]).') Tj ET ';
             }
-            $text .= 'BT /F2 5.8 Tf 479 '.($y + 5).' Td 1 1 1 rg ('.$this->pdfEscape($status).') Tj ET ';
-            $y -= 20;
+            $text .= 'BT /F2 7.5 Tf 482 '.($y + 4).' Td 1 1 1 rg ('.$this->pdfEscape($status).') Tj ET ';
+            $y -= 22;
         }
         if (count($rows) === 0) $text .= 'BT /F1 9 Tf 214 '.($top - 48).' Td 0.38 0.46 0.54 rg (Tidak ada data absensi pada periode ini.) Tj ET ';
         return $text;
@@ -407,10 +495,19 @@ class AdminAttendanceController extends Controller
 
         $source = @imagecreatefromstring((string) file_get_contents($path));
         if (! $source) return null;
-        $width = imagesx($source); $height = imagesy($source); $scale = min(600 / $width, 600 / $height, 1);
+        $width = imagesx($source); $height = imagesy($source); 
+        $scale = min(1600 / max($width, 1), 1600 / max($height, 1), 1);
         $target = imagecreatetruecolor((int) round($width * $scale), (int) round($height * $scale));
+        
+        // Fix transparency by filling with white first
+        $white = imagecolorallocate($target, 255, 255, 255);
+        imagefilledrectangle($target, 0, 0, imagesx($target), imagesy($target), $white);
+        
+        // Use highest quality resampling
         imagecopyresampled($target, $source, 0, 0, 0, 0, imagesx($target), imagesy($target), $width, $height);
-        ob_start(); imagejpeg($target, null, 82); $data = (string) ob_get_clean();
+        
+        // Output as maximum quality JPEG
+        ob_start(); imagejpeg($target, null, 100); $data = (string) ob_get_clean();
         imagedestroy($source); imagedestroy($target);
         return ['data' => $data, 'width' => (int) round($width * $scale), 'height' => (int) round($height * $scale)];
     }

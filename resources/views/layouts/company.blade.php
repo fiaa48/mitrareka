@@ -33,10 +33,6 @@ $contactData = [
     <!-- Font Awesome untuk ikon sosial media -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        details:not([open]) > .login-menu { display: none; }
-        summary::-webkit-details-marker { display: none; }
-    </style>
 </head>
 <body class="min-h-screen bg-[#f6f8fb] text-[#111827] antialiased" style="font-family: Montserrat, ui-sans-serif, system-ui, sans-serif;">
     @php
@@ -75,29 +71,6 @@ $contactData = [
                         <span class="block h-0.5 w-5 rounded-full bg-current"></span>
                     </span>
                 </button>
-                <details class="relative">
-                    <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full bg-[#1599d3] px-4 py-2 text-xs font-black text-white shadow-lg shadow-black/10 transition hover:bg-white hover:text-[#07113d] sm:px-5 sm:py-2.5">
-                        <i class="fas fa-user"></i>
-                        Login
-                        <i class="fas fa-chevron-down text-[9px]"></i>
-                    </summary>
-                    <div class="login-menu absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-lg border border-black/10 bg-white py-1 text-[#07113d] shadow-xl">
-                        <a href="{{ route('admin.login') }}" class="flex items-center gap-3 px-4 py-3 transition hover:bg-[#f1f7fb]">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#07113d] text-xs text-white"><i class="fas fa-user-shield"></i></span>
-                            <span>
-                                <span class="block text-xs font-black">Admin</span>
-                                <span class="block text-[9px] font-semibold text-[#6b7280]">Login sebagai admin</span>
-                            </span>
-                        </a>
-                        <a href="{{ route('attendance.login') }}" class="flex items-center gap-3 px-4 py-3 transition hover:bg-[#f1f7fb]">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1599d3] text-xs text-white"><i class="fas fa-user"></i></span>
-                            <span>
-                                <span class="block text-xs font-black">Karyawan</span>
-                                <span class="block text-[9px] font-semibold text-[#6b7280]">Login sebagai karyawan</span>
-                            </span>
-                        </a>
-                    </div>
-                </details>
             </div>
         </div>
         <div data-mobile-nav class="hidden border-t border-white/10 bg-[#07113d]/96 px-4 pb-5 pt-2 shadow-2xl lg:hidden">
@@ -105,7 +78,6 @@ $contactData = [
                 @foreach ($navigation as $item)
                     <a href="{{ route($item['route']) }}" class="rounded px-3 py-3 {{ request()->routeIs($item['route']) ? 'bg-white/10 text-white' : 'hover:bg-white/10 hover:text-white' }} transition">{{ $item['label'] }}</a>
                 @endforeach
-                <a href="{{ route('login') }}" class="rounded px-3 py-3 hover:bg-white/10 hover:text-white">Login</a>
             </nav>
         </div>
     </header>

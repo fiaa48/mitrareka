@@ -1,40 +1,317 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Legalitas - Mitra Reka</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        :root{--navy:#07113d;--blue:#1599d3;--bg:#f4f7fb;--text:#111827;--muted:#64748b;--border:#e4e9f1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}.layout{display:flex;min-height:100vh}.sidebar{width:270px;background:var(--navy);padding:20px 12px;color:#fff}.brand{display:flex;align-items:center;gap:12px;padding:0 12px 18px;border-bottom:1px solid #ffffff1c;color:#fff;text-decoration:none;font-weight:800}.brand img{width:40px;height:40px}.brand small{display:block;color:#ffffff88;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase}.nav-label{margin:18px 12px 5px;color:#ffffff55;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.sidebar a:not(.brand){display:flex;gap:11px;align-items:center;margin:2px 0;padding:10px 12px;border-radius:9px;color:#ffffffbb;text-decoration:none;font-size:.88rem}.sidebar a:hover,.sidebar a.active{background:#ffffff1c;color:#fff}.main{flex:1;min-width:0}.topbar{padding:17px 28px;background:#fff;border-bottom:1px solid var(--border);font-size:1.05rem;font-weight:800}.content{max-width:1200px;margin:auto;padding:28px}.head h1{margin:0;font-size:1.7rem}.head p{margin:7px 0 22px;color:var(--muted)}.notice{padding:13px 16px;margin-bottom:18px;border-radius:10px;font-weight:700;font-size:.9rem}.success{background:#ecfdf5;color:#047857}.errors{background:#fef2f2;color:#b91c1c}.card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 9px #07113d0b}.card-head{padding:20px 24px;border-bottom:1px solid var(--border)}.card-head h2{margin:0;font-size:1.05rem}.card-head p,.hint{margin:6px 0 0;color:var(--muted);font-size:.8rem;line-height:1.5}.body{padding:24px}.section{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--border)}.section:last-child{margin:0;padding:0;border:0}.section h3{margin:0;font-size:1rem}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}table{width:100%;min-width:720px;border-collapse:collapse}th{padding:11px 12px;background:#f8fafc;border-bottom:1px solid var(--border);color:#475569;text-align:left;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top}tr:last-child td{border-bottom:0}input{width:100%;border:1px solid transparent;border-radius:7px;padding:9px;background:transparent;color:var(--text);font:inherit;font-size:.85rem}input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #1599d31c;background:#fff}.remove{border:0;background:#fef2f2;color:#dc2626;border-radius:7px;padding:8px 10px;cursor:pointer}.remove:hover{background:#fee2e2}.add{border:1px dashed #1599d3a0;background:#f0f9ff;color:#0369a1;border-radius:8px;padding:9px 12px;font-weight:800;font-size:.8rem;cursor:pointer}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.btn{padding:11px 16px;border-radius:9px;font-size:.84rem;font-weight:800;text-decoration:none;cursor:pointer}.cancel{border:1px solid var(--border);color:var(--muted);background:#fff}.save{border:0;background:var(--navy);color:#fff}.save:hover{background:var(--blue)}@media(max-width:800px){.sidebar{display:none}.content{padding:18px}.topbar{padding:16px 18px}}
-    </style>
-</head>
-<body>
+@extends('admin.layouts.app')
+
+@section('title', 'Legalitas - Mitra Reka')
+@section('page_badge', 'Website')
+@section('page_title', 'Legalitas & Perizinan')
+
+@section('content')
 @php
-    $documents = old('legal_documents', $profile->legal_documents ?: config('mireka.legalities', []));
-    $sbuDocuments = old('sbu_documents', $profile->sbu_documents ?: config('mireka.sbu', []));
-    $nonConstruction = old('non_construction_legalities', collect($profile->non_construction_legalities ?: ['Jasa Khusus', 'Jasa Konsultansi Manajemen', 'Jasa Studi Penelitian dan Bantuan Teknik', 'Jasa Survey', 'Keuangan', 'Telematika', 'Transportasi'])->map(fn ($title) => ['title' => $title])->all());
+    $documents = old('legal_documents', collect($profile->legal_documents ?: config('mireka.legalities', []))->values()->all());
+    $sbuDocuments = old('sbu_documents', collect($profile->sbu_documents ?: config('mireka.sbu', []))->values()->all());
+    $nonConstruction = old('non_construction_legalities', collect($profile->non_construction_legalities ?: ['Jasa Khusus', 'Jasa Konsultansi Manajemen', 'Jasa Studi Penelitian dan Bantuan Teknik', 'Jasa Survey', 'Keuangan', 'Telematika', 'Transportasi'])->map(fn ($title) => ['title' => $title])->values()->all());
 @endphp
-<div class="layout">
-    <aside class="sidebar"><a class="brand" href="/admin"><img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Mitra Reka"><span>Mitra Reka<small>Infrastruktur</small></span></a><div class="nav-label">Menu Utama</div><a href="/admin"><i class="fas fa-chart-pie"></i> Dashboard</a><a href="/admin/portfolio"><i class="fas fa-images"></i> Portofolio</a><a href="/admin/inventaris"><i class="fas fa-newspaper"></i> Inventaris</a><a href="{{ route('admin.company-profile.edit') }}"><i class="fas fa-building"></i> Profil Perusahaan</a><a class="active" href="{{ route('admin.legalities.edit') }}"><i class="fas fa-file-shield"></i> Legalitas</a></aside>
-    <main class="main"><header class="topbar">Legalitas Website</header><div class="content"><div class="head"><h1>Kelola Legalitas</h1><p>Tambah, ubah, atau hapus data langsung dari tabel. Perubahan akan tampil pada halaman Legalitas pengguna.</p></div>
-        @if(session('status'))<div class="notice success"><i class="fas fa-check-circle"></i> {{ session('status') }}</div>@endif
-        @if($errors->any())<div class="notice errors"><i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}</div>@endif
-        <form method="POST" action="{{ route('admin.legalities.update') }}" class="card">@csrf @method('PUT')<header class="card-head"><h2><i class="fas fa-file-pen" style="color:#1599d3"></i> Data Legalitas Perusahaan</h2><p>Isi setiap kolom langsung pada tabel; baris kosong tidak akan disimpan.</p></header><div class="body">
-            <section class="section"><div class="section-title"><h3>Dokumen Utama</h3><button class="add" type="button" data-add="documents"><i class="fas fa-plus"></i> Tambah Baris</button></div><div class="table-wrap"><table><thead><tr><th>Judul</th><th>Nilai / Nomor</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="documents">@foreach($documents as $index => $item)<tr><td><input name="legal_documents[{{ $index }}][title]" value="{{ $item['title'] ?? '' }}" aria-label="Judul dokumen"></td><td><input name="legal_documents[{{ $index }}][value]" value="{{ $item['value'] ?? '' }}" aria-label="Nilai atau nomor"></td><td><input name="legal_documents[{{ $index }}][detail]" value="{{ $item['detail'] ?? '' }}" aria-label="Keterangan"></td><td><button class="remove" type="button" aria-label="Hapus baris"><i class="fas fa-trash"></i></button></td></tr>@endforeach</tbody></table></div></section>
-            <section class="section"><div class="section-title"><h3>SBU Konstruksi / Sertifikat</h3><button class="add" type="button" data-add="sbu"><i class="fas fa-plus"></i> Tambah Baris</button></div><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama / Subklasifikasi</th><th>Masa Berlaku</th><th>Penerbit</th><th>Aksi</th></tr></thead><tbody id="sbu">@foreach($sbuDocuments as $index => $item)<tr><td><input name="sbu_documents[{{ $index }}][code]" value="{{ $item['code'] ?? '' }}" aria-label="Kode SBU"></td><td><input name="sbu_documents[{{ $index }}][title]" value="{{ $item['title'] ?? '' }}" aria-label="Nama SBU"></td><td><input name="sbu_documents[{{ $index }}][valid]" value="{{ $item['valid'] ?? '' }}" aria-label="Masa berlaku"></td><td><input name="sbu_documents[{{ $index }}][issuer]" value="{{ $item['issuer'] ?? '' }}" aria-label="Penerbit"></td><td><button class="remove" type="button" aria-label="Hapus baris"><i class="fas fa-trash"></i></button></td></tr>@endforeach</tbody></table></div></section>
-            <section class="section"><div class="section-title"><h3>Bidang Non-Konstruksi</h3><button class="add" type="button" data-add="non-construction"><i class="fas fa-plus"></i> Tambah Baris</button></div><div class="table-wrap"><table><thead><tr><th>Nama Bidang</th><th>Aksi</th></tr></thead><tbody id="non-construction">@foreach($nonConstruction as $index => $item)<tr><td><input name="non_construction_legalities[{{ $index }}][title]" value="{{ $item['title'] ?? '' }}" aria-label="Nama bidang"></td><td><button class="remove" type="button" aria-label="Hapus baris"><i class="fas fa-trash"></i></button></td></tr>@endforeach</tbody></table></div></section>
-            <div class="actions"><a href="/admin" class="btn cancel">Batal</a><button type="submit" class="btn save"><i class="fas fa-save"></i> Simpan Perubahan</button></div>
-        </div></form>
-    </div></main>
+
+<!-- Header Section -->
+<div class="relative overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-8 mb-6">
+    <div class="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
+        <i class="fas fa-balance-scale" style="font-size:12rem; transform: rotate(-12deg) translate(30px, -30px);"></i>
+    </div>
+    <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1599d3]/20 to-[#1599d3]/5 flex items-center justify-center border border-[#1599d3]/20 shadow-inner shrink-0">
+                <i class="fas fa-balance-scale text-2xl text-[#1599d3]"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Data Legalitas</h1>
+                <p class="text-sm text-slate-500 mt-1.5 font-medium max-w-lg">Kelola dokumen perizinan, SBU, dan legalitas yang ditunjukkan di company profile.</p>
+            </div>
+        </div>
+    </div>
 </div>
-<template id="documents-template"><tr><td><input data-name="legal_documents[][title]" aria-label="Judul dokumen"></td><td><input data-name="legal_documents[][value]" aria-label="Nilai atau nomor"></td><td><input data-name="legal_documents[][detail]" aria-label="Keterangan"></td><td><button class="remove" type="button" aria-label="Hapus baris"><i class="fas fa-trash"></i></button></td></tr></template>
-<template id="sbu-template"><tr><td><input data-name="sbu_documents[][code]" aria-label="Kode SBU"></td><td><input data-name="sbu_documents[][title]" aria-label="Nama SBU"></td><td><input data-name="sbu_documents[][valid]" aria-label="Masa berlaku"></td><td><input data-name="sbu_documents[][issuer]" aria-label="Penerbit"></td><td><button class="remove" type="button" aria-label="Hapus baris"><i class="fas fa-trash"></i></button></td></tr></template>
-<template id="non-construction-template"><tr><td><input data-name="non_construction_legalities[][title]" aria-label="Nama bidang"></td><td><button class="remove" type="button" aria-label="Hapus baris"><i class="fas fa-trash"></i></button></td></tr></template>
+
+@if(session('status'))
+    <div class="mb-6 p-4 rounded-2xl border border-emerald-200 bg-emerald-50 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+            <i class="fas fa-check text-emerald-600"></i>
+        </div>
+        <div>
+            <h4 class="text-sm font-bold text-emerald-800">Berhasil</h4>
+            <p class="text-xs font-medium text-emerald-600 mt-0.5">{{ session('status') }}</p>
+        </div>
+    </div>
+@endif
+
+@if($errors->any())
+    <div class="mb-6 p-4 rounded-2xl border border-rose-200 bg-rose-50 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+            <i class="fas fa-exclamation text-rose-600"></i>
+        </div>
+        <div>
+            <h4 class="text-sm font-bold text-rose-800">Terdapat Kesalahan</h4>
+            <p class="text-xs font-medium text-rose-600 mt-0.5">{{ $errors->first() }}</p>
+        </div>
+    </div>
+@endif
+
+<form id="legalitiesForm" method="POST" action="{{ route('admin.legalities.update') }}" class="bg-white border border-slate-200 shadow-sm rounded-3xl overflow-hidden mb-8">
+    @csrf @method('PUT')
+    
+    <div class="p-6 sm:p-8 border-b border-slate-200 bg-slate-50/50">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fas fa-file-signature text-[#1599d3]"></i> Form Legalitas Perusahaan
+        </h3>
+        <p class="text-sm text-slate-500 mt-1 font-medium">Baris yang dibiarkan kosong otomatis akan dihapus saat disimpan.</p>
+    </div>
+
+    <div class="p-6 sm:p-8 space-y-10">
+        
+        <!-- Dokumen Utama -->
+        <div>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-file-alt text-[#1599d3]"></i> Dokumen Utama
+                </h4>
+                <button type="button" data-add-row="documents" class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#1599d3]/10 text-[#0c62a2] text-[11px] uppercase tracking-wide font-bold rounded-lg border border-[#1599d3]/20 hover:bg-[#1599d3]/20 transition-colors">
+                    <i class="fas fa-plus"></i> Tambah Dokumen
+                </button>
+            </div>
+            
+            <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap min-w-[700px]">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-extrabold">
+                            <tr>
+                                <th class="px-5 py-3 w-3/12">Judul Dokumen</th>
+                                <th class="px-5 py-3 w-3/12">Nomor / Nilai</th>
+                                <th class="px-5 py-3 w-5/12">Keterangan Singkat</th>
+                                <th class="px-5 py-3 w-1/12 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documents" class="divide-y divide-slate-100 bg-white">
+                            @foreach($documents as $index => $item)
+                            <tr class="group hover:bg-slate-50/50 transition-colors">
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="legal_documents[{{ $index }}][title]" value="{{ $item['title'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Akta Pendirian">
+                                </td>
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="legal_documents[{{ $index }}][value]" value="{{ $item['value'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: No. 12, Tgl 15 Mei">
+                                </td>
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="legal_documents[{{ $index }}][detail]" value="{{ $item['detail'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Notaris Budi S.H.">
+                                </td>
+                                <td class="px-4 py-2.5 text-center">
+                                    <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus dokumen">
+                                        <i class="fas fa-trash-alt text-xs"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SBU Konstruksi -->
+        <div>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-hard-hat text-[#1599d3]"></i> SBU Konstruksi / Sertifikat
+                </h4>
+                <button type="button" data-add-row="sbu" class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#1599d3]/10 text-[#0c62a2] text-[11px] uppercase tracking-wide font-bold rounded-lg border border-[#1599d3]/20 hover:bg-[#1599d3]/20 transition-colors">
+                    <i class="fas fa-plus"></i> Tambah SBU
+                </button>
+            </div>
+            
+            <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap min-w-[700px]">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-extrabold">
+                            <tr>
+                                <th class="px-5 py-3 w-2/12">Kode SBU</th>
+                                <th class="px-5 py-3 w-4/12">Subklasifikasi</th>
+                                <th class="px-5 py-3 w-2/12">Masa Berlaku</th>
+                                <th class="px-5 py-3 w-3/12">Penerbit</th>
+                                <th class="px-5 py-3 w-1/12 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sbu" class="divide-y divide-slate-100 bg-white">
+                            @foreach($sbuDocuments as $index => $item)
+                            <tr class="group hover:bg-slate-50/50 transition-colors">
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="sbu_documents[{{ $index }}][code]" value="{{ $item['code'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: AR001">
+                                </td>
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="sbu_documents[{{ $index }}][title]" value="{{ $item['title'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Jasa Arsitektural">
+                                </td>
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="sbu_documents[{{ $index }}][valid]" value="{{ $item['valid'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: 2025">
+                                </td>
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="sbu_documents[{{ $index }}][issuer]" value="{{ $item['issuer'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: LPJK">
+                                </td>
+                                <td class="px-4 py-2.5 text-center">
+                                    <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus SBU">
+                                        <i class="fas fa-trash-alt text-xs"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bidang Non-Konstruksi -->
+        <div>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-file-contract text-[#1599d3]"></i> Bidang Non-Konstruksi
+                </h4>
+                <button type="button" data-add-row="nonConstruction" class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#1599d3]/10 text-[#0c62a2] text-[11px] uppercase tracking-wide font-bold rounded-lg border border-[#1599d3]/20 hover:bg-[#1599d3]/20 transition-colors">
+                    <i class="fas fa-plus"></i> Tambah Bidang
+                </button>
+            </div>
+            
+            <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm max-w-2xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-extrabold">
+                            <tr>
+                                <th class="px-5 py-3 w-10/12">Nama Bidang Layanan</th>
+                                <th class="px-5 py-3 w-2/12 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nonConstruction" class="divide-y divide-slate-100 bg-white">
+                            @foreach($nonConstruction as $index => $item)
+                            <tr class="group hover:bg-slate-50/50 transition-colors">
+                                <td class="px-4 py-2.5">
+                                    <input type="text" name="non_construction_legalities[{{ $index }}][title]" value="{{ $item['title'] ?? '' }}" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Jasa Konsultansi Manajemen">
+                                </td>
+                                <td class="px-4 py-2.5 text-center">
+                                    <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus bidang">
+                                        <i class="fas fa-trash-alt text-xs"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Actions -->
+    <div class="px-6 py-4 sm:px-8 sm:py-5 border-t border-slate-200 bg-slate-50 flex flex-col-reverse sm:flex-row justify-end gap-3 items-center sticky bottom-0 z-20">
+        <a href="{{ route('admin.dashboard') }}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold bg-white hover:bg-slate-50 transition-colors text-center">Batal</a>
+        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#1599d3] text-white text-sm font-bold shadow-lg shadow-[#1599d3]/30 hover:bg-[#0f7fb3] hover:shadow-[#1599d3]/40 transition-all flex items-center justify-center gap-2">
+            <i class="fas fa-save"></i> Simpan Perubahan
+        </button>
+    </div>
+</form>
+
+@endsection
+
+@push('scripts')
 <script>
-    const counters={documents:{{ count($documents) }},sbu:{{ count($sbuDocuments) }},'non-construction':{{ count($nonConstruction) }};
-    document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.add,fragment=document.getElementById(`${key}-template`).content.cloneNode(true);fragment.querySelectorAll('[data-name]').forEach(input=>input.name=input.dataset.name.replace('[]',`[${counters[key]}]`));counters[key]++;document.getElementById(key).appendChild(fragment);}));
-    document.addEventListener('click',event=>{const button=event.target.closest('.remove');if(button) button.closest('tr').remove();});
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // Handle Dynamic Tables
+        document.querySelectorAll('[data-add-row]').forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.getAttribute('data-add-row');
+                const tbody = document.getElementById(targetId);
+                const index = Date.now(); // Unique index
+                
+                const tr = document.createElement('tr');
+                tr.className = 'group hover:bg-slate-50/50 transition-colors';
+                
+                if (targetId === 'documents') {
+                    tr.innerHTML = `
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="legal_documents[${index}][title]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Akta Pendirian">
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="legal_documents[${index}][value]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: No. 12, Tgl 15 Mei">
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="legal_documents[${index}][detail]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Notaris Budi S.H.">
+                        </td>
+                        <td class="px-4 py-2.5 text-center">
+                            <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </td>
+                    `;
+                } else if (targetId === 'sbu') {
+                    tr.innerHTML = `
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="sbu_documents[${index}][code]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: AR001">
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="sbu_documents[${index}][title]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Jasa Arsitektural">
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="sbu_documents[${index}][valid]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: 2025">
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="sbu_documents[${index}][issuer]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: LPJK">
+                        </td>
+                        <td class="px-4 py-2.5 text-center">
+                            <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </td>
+                    `;
+                } else if (targetId === 'nonConstruction') {
+                    tr.innerHTML = `
+                        <td class="px-4 py-2.5">
+                            <input type="text" name="non_construction_legalities[${index}][title]" value="" class="w-full border border-transparent hover:border-slate-300 focus:border-[#1599d3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1599d3]/20 transition-all font-medium text-slate-900 bg-transparent focus:bg-white" placeholder="Cth: Jasa Konsultansi Manajemen">
+                        </td>
+                        <td class="px-4 py-2.5 text-center">
+                            <button type="button" class="remove-row w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center mx-auto opacity-70 group-hover:opacity-100" aria-label="Hapus">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </td>
+                    `;
+                }
+                
+                tbody.appendChild(tr);
+                
+                // Focus on the first input of the newly added row
+                setTimeout(() => {
+                    tr.querySelector('input').focus();
+                }, 10);
+            });
+        });
+
+        // Event delegation for remove row buttons with hard-delete submit
+        document.body.addEventListener('click', function(e) {
+            const removeBtn = e.target.closest('.remove-row');
+            if (removeBtn) {
+                const tr = removeBtn.closest('tr');
+                let typeText = 'baris ini';
+                if (tr.closest('#documents')) typeText = 'dokumen ini';
+                if (tr.closest('#sbu')) typeText = 'SBU ini';
+                if (tr.closest('#nonConstruction')) typeText = 'bidang ini';
+
+                confirmDialog({
+                    title: 'Hapus Data?',
+                    description: `Apakah Anda yakin ingin menghapus ${typeText}? Tindakan ini akan langsung menghapus data secara permanen.`,
+                    confirmText: 'Ya, Hapus!',
+                    cancelText: 'Batal',
+                    variant: 'destructive',
+                    onConfirm: () => {
+                        tr.remove();
+                        const form = document.getElementById('legalitiesForm');
+                        if(form) form.submit();
+                    }
+                });
+            }
+        });
+    });
 </script>
-</body>
-</html>
+@endpush

@@ -1,374 +1,12 @@
-<!DOCTYPE html>
-<html lang="id" class="light">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin Absensi - Mitra Reka</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <style>
-        /* ─── CSS Variables for Theme ─── */
-        :root {
-            --bg-body: #f4f7fb;
-            --bg-card: #ffffff;
-            --bg-sidebar: #07113d;
-            --text-primary: #111827;
-            --text-secondary: #4b5565;
-            --text-muted: #8a99b0;
-            --border-color: rgba(0,0,0,0.06);
-            --shadow-color: rgba(7,17,61,0.06);
-            --hover-bg: rgba(0,0,0,0.02);
-            --input-bg: #f1f4f9;
-            --sidebar-text: rgba(255,255,255,0.7);
-            --sidebar-hover: rgba(255,255,255,0.08);
-            --sidebar-active: rgba(255,255,255,0.12);
-            --sidebar-border: rgba(255,255,255,0.08);
-            --topbar-bg: rgba(255,255,255,0.80);
-            --badge-new-bg: #1599d3;
-            --badge-new-text: #07113d;
-            --accent: #1599d3;
-            --accent-dark: #0f7fb3;
-            --radius: 0.75rem;
-            --qr-overlay: rgba(7,17,61,0.85);
-        }
-        .dark {
-            --bg-body: #0f172a;
-            --bg-card: #1e293b;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --border-color: rgba(255,255,255,0.06);
-            --shadow-color: rgba(0,0,0,0.3);
-            --hover-bg: rgba(255,255,255,0.03);
-            --input-bg: #1e293b;
-            --topbar-bg: rgba(15,23,42,0.85);
-            --badge-new-bg: #1599d3;
-            --badge-new-text: #ffffff;
-            --qr-overlay: rgba(7,17,61,0.92);
-        }
+@extends('admin.layouts.app')
 
-        * { box-sizing: border-box; }
-        body {
-            background: var(--bg-body);
-            color: var(--text-primary);
-            transition: background 0.3s ease, color 0.3s ease;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            margin: 0;
-            min-height: 100vh;
-        }
+@section('title', 'Admin Absensi - Mitra Reka')
+@section('page_badge', 'Manajemen')
+@section('page_title', 'Absensi & Kehadiran')
 
-        /* ─── Sidebar ─── */
-        .sidebar {
-            background: var(--bg-sidebar);
-            color: #fff;
-            width: 280px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            border-right: 1px solid var(--sidebar-border);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow-y: auto;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-        }
-        .sidebar::-webkit-scrollbar { width: 4px; }
-        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
-
-        .sidebar-brand {
-            padding: 20px 24px;
-            border-bottom: 1px solid var(--sidebar-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .sidebar-brand .brand-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: #fff;
-        }
-        .sidebar-brand .brand-icon {
-            width: 44px;
-            height: 44px;
-            background: linear-gradient(135deg, #1599d3, #0f7fb3);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            font-weight: 900;
-            color: #fff;
-            box-shadow: 0 6px 20px rgba(21,153,211,0.25);
-        }
-        .sidebar-brand .brand-text {
-            font-size: 1rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-        }
-        .sidebar-brand .brand-text small {
-            display: block;
-            font-size: 0.6rem;
-            font-weight: 400;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-        }
-        .sidebar-close {
-            background: none;
-            border: none;
-            color: rgba(255,255,255,0.5);
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 6px;
-            transition: background 0.2s;
-        }
-        .sidebar-close:hover { background: rgba(255,255,255,0.08); color: #fff; }
-
-        .sidebar-nav {
-            padding: 16px 12px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .sidebar-nav .nav-label {
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: rgba(255,255,255,0.25);
-            padding: 8px 12px 4px;
-        }
-        .sidebar-nav a,
-        .sidebar-nav button {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--sidebar-text);
-            text-decoration: none;
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            width: 100%;
-            text-align: left;
-            transition: background 0.15s, color 0.15s;
-            font-family: inherit;
-        }
-        .sidebar-nav a i,
-        .sidebar-nav button i {
-            width: 20px;
-            text-align: center;
-            font-size: 1rem;
-        }
-        .sidebar-nav a:hover,
-        .sidebar-nav button:hover {
-            background: var(--sidebar-hover);
-            color: #fff;
-        }
-        .sidebar-nav a.active {
-            background: var(--sidebar-active);
-            color: #fff;
-            box-shadow: inset 3px 0 0 #1599d3;
-        }
-        .sidebar-nav .badge-nav {
-            margin-left: auto;
-            background: #1599d3;
-            color: #07113d;
-            font-size: 0.6rem;
-            font-weight: 800;
-            padding: 0.1rem 0.6rem;
-            border-radius: 100px;
-            line-height: 1.5;
-        }
-
-        /* ─── Topbar ─── */
-        .topbar {
-            background: var(--topbar-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            position: sticky;
-            top: 0;
-            z-index: 30;
-            transition: background 0.3s, border-color 0.3s;
-        }
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
-        .menu-trigger {
-            display: none;
-            background: none;
-            border: none;
-            font-size: 1.3rem;
-            color: var(--text-primary);
-            cursor: pointer;
-            padding: 6px 10px;
-            border-radius: 8px;
-            transition: background 0.2s;
-        }
-        .menu-trigger:hover { background: var(--hover-bg); }
-
-        .topbar-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .topbar-title .badge-dash {
-            font-size: 0.6rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: #0c62a2;
-            background: rgba(21,153,211,0.10);
-            padding: 2px 12px;
-            border-radius: 100px;
-            display: inline-block;
-        }
-        .topbar-title h1 {
-            font-size: 1.5rem;
-            font-weight: 900;
-            white-space: nowrap;
-            color: var(--text-primary);
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .topbar-actions .btn-icon {
-            width: 40px;
-            height: 40px;
-            border: none;
-            background: transparent;
-            border-radius: 50%;
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s, transform 0.15s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-        .topbar-actions .btn-icon:hover {
-            background: var(--hover-bg);
-            color: var(--text-primary);
-        }
-        .topbar-actions .btn-icon:active { transform: scale(0.92); }
-        .topbar-actions .btn-icon .dot {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #ef4444;
-            border: 2px solid var(--bg-card);
-            transition: border-color 0.3s;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #1599d3, #0f7fb3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.85rem;
-            color: #fff;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 2px 12px rgba(21,153,211,0.15);
-            flex-shrink: 0;
-        }
-        .avatar:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(21,153,211,0.25); }
-
-        /* ─── Dropdown ─── */
-        .dropdown-menu {
-            display: none;
-            position: absolute;
-            right: 0;
-            top: calc(100% + 8px);
-            min-width: 220px;
-            background: var(--bg-card);
-            border-radius: 12px;
-            box-shadow: 0 16px 48px rgba(0,0,0,0.12);
-            border: 1px solid var(--border-color);
-            padding: 6px 0;
-            z-index: 60;
-            overflow: hidden;
-            transition: background 0.3s, border-color 0.3s;
-        }
-        .dropdown-menu.show { display: block; animation: dropIn 0.2s ease; }
-        @keyframes dropIn {
-            0% { opacity: 0; transform: translateY(-6px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .dropdown-menu .dropdown-header {
-            padding: 6px 16px 4px;
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-muted);
-        }
-        .dropdown-menu a,
-        .dropdown-menu button {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 16px;
-            color: var(--text-primary);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: background 0.15s;
-            width: 100%;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .dropdown-menu a:hover,
-        .dropdown-menu button:hover { background: var(--hover-bg); }
-        .dropdown-menu .divider {
-            height: 1px;
-            background: var(--border-color);
-            margin: 4px 12px;
-        }
-
-        /* ─── Main ─── */
-        .main-content {
-            flex: 1;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .content-body {
-            padding: 24px;
-            flex: 1;
-        }
-
-        /* ─── Cards ─── */
+@push('styles')
+<style>
+/* --- Cards --- */
         .stat-card {
             background: var(--bg-card);
             border-radius: 16px;
@@ -426,79 +64,7 @@
         }
         .card-header h2 i { color: #1599d3; }
 
-        /* ─── Info Box (Alur Absensi) ─── */
-        .info-box {
-            background: var(--bg-card);
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            padding: 20px 24px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px 30px;
-            transition: background 0.3s, border-color 0.3s;
-        }
-        .info-box .step {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            flex: 1 1 180px;
-        }
-        .info-box .step i {
-            color: #1599d3;
-            font-size: 1.3rem;
-            margin-top: 2px;
-            width: 28px;
-            text-align: center;
-            flex-shrink: 0;
-        }
-        .info-box .step .text {
-            display: flex;
-            flex-direction: column;
-        }
-        .info-box .step .text .label {
-            font-size: 0.6rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-muted);
-        }
-        .info-box .step .text .desc {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-top: 2px;
-        }
 
-        /* ─── Table ─── */
-        .table-wrap {
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            min-width: 700px;
-            border-collapse: collapse;
-            text-align: left;
-        }
-        thead {
-            background: var(--bg-body);
-            font-size: 0.6rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-muted);
-        }
-        th {
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--border-color);
-        }
-        td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border-color);
-            vertical-align: middle;
-            color: var(--text-primary);
-        }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: var(--hover-bg); }
 
         .badge-status {
             font-size: 0.6rem;
@@ -525,21 +91,7 @@
             color: #b91c1c;
         }
 
-        .recap-panel { margin: 0 0 24px; overflow: visible; }
-        .attendance-summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 32px; }
-        .recap-panel .card-header { padding: 20px 24px; }
-        .recap-filter { padding: 18px 24px; background: var(--bg-body); border-bottom: 1px solid var(--border-color); }
-        .recap-filter form { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)) auto auto; gap: 12px; align-items: end; }
-        .recap-filter label { display: grid; gap: 6px; color: var(--text-secondary); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-        .recap-filter select { min-width: 0; width: 100%; border: 1px solid var(--border-color); border-radius: 9px; padding: 10px 12px; color: var(--text-primary); background: var(--bg-card); font: inherit; }
-        .recap-action { border: 0; border-radius: 9px; padding: 10px 14px; color: #fff; font: inherit; font-size: .82rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
-        .recap-action.filter { background: #07113d; }
-        .recap-action.reset { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); text-decoration: none; }
-        .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .export-button { border: 0; border-radius: 9px; padding: 9px 13px; color: #fff; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-        .export-button.excel { background: #059669; }
-        .export-button.pdf { background: #dc2626; }
-        .recap-table { min-width: 620px; }
+
         .method-tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 9px; font-size: .68rem; font-weight: 800; }
         .method-office { color: #0c62a2; background: rgba(21,153,211,.12); }
         .method-field { color: #087443; background: rgba(16,185,129,.12); }
@@ -560,10 +112,7 @@
         .employee-stat { padding: 11px 10px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-body); text-align: center; }
         .employee-stat span { display: block; color: var(--text-secondary); font-size: .58rem; font-weight: 800; text-transform: uppercase; }
         .employee-stat strong { display: block; margin-top: 6px; color: var(--text-primary); font-size: 1.15rem; }
-        .employee-recap-table { width: 100%; min-width: 850px; margin-top: 16px; border-collapse: collapse; }
-        .employee-recap-table th { background: #07113d; color: #fff; font-size: .64rem; text-transform: uppercase; letter-spacing: .03em; }
-        .employee-recap-table th, .employee-recap-table td { padding: 9px 10px; border: 1px solid var(--border-color); font-size: .72rem; text-align: left; }
-        .employee-recap-table tbody tr:nth-child(even) { background: var(--bg-body); }
+
         .attendance-detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
         .attendance-detail-grid div { border: 1px solid var(--border-color); border-radius: 10px; padding: 11px; }
         .attendance-detail-grid span { display: block; font-size: .63rem; text-transform: uppercase; color: var(--text-muted); font-weight: 800; letter-spacing: .06em; margin-bottom: 4px; }
@@ -935,13 +484,6 @@
             .employee-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
 
-        @media (max-width: 1024px) {
-            .attendance-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-
-        @media (max-width: 640px) {
-            .attendance-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
-        }
 
         @media (min-width: 1025px) {
             .sidebar { transform: translateX(0) !important; }
@@ -985,11 +527,12 @@
         @media (prefers-reduced-motion: reduce) {
             .stat-card, .info-box, .card-section, .qr-card { animation: none; opacity: 1; }
         }
-    </style>
-</head>
-<body>
+    
+</style>
+@endpush
 
-    @php
+@section('content')
+@php
         $unreadMessagesCount = \App\Models\ContactMessage::whereNull('read_at')->count();
         $adminProfile = \App\Models\AdminProfile::current();
         $photoUrl = $adminProfile->photo_path ? asset('storage/' . $adminProfile->photo_path) . '?v=' . time() : null;
@@ -1056,130 +599,7 @@
         $qrUrl = $activeToken ? 'https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&format=png&data=' . urlencode($activeToken->token) : null;
     @endphp
 
-    <div class="min-h-screen lg:flex">
-
-        <!-- ─── SIDEBAR OVERLAY (mobile) ─── -->
-        <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-        <!-- ─── SIDEBAR ─── -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand">
-                <a href="/admin" class="brand-link">
-                    <span style="display:flex;width:44px;height:44px;flex:0 0 44px;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:#fff;">
-                        <img src="{{ asset('images/mireka/logo-cap.svg') }}" alt="Mitra Reka" style="width:36px;height:36px;object-fit:contain;">
-                    </span>
-                    <div class="brand-text">
-                        Mitra Reka
-                        <small>Infrastruktur</small>
-                    </div>
-                </a>
-                <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
-            </div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-label">Menu Utama</div>
-
-                <a href="/admin">
-                    <i class="fas fa-chart-pie"></i> Dashboard
-                </a>
-                <a href="/admin/layanan">
-                    <i class="fas fa-cubes"></i> Layanan
-                </a>
-                <a href="/admin/portfolio">
-                    <i class="fas fa-images"></i> Portofolio
-                </a>
-                <a href="/admin/inventaris">
-                    <i class="fas fa-newspaper"></i> Inventaris
-                </a>
-
-                <div class="nav-label" style="margin-top:12px;">Manajemen</div>
-
-                <a href="/admin/karyawan">
-                    <i class="fas fa-users"></i> Karyawan
-                </a>
-                <a href="/admin/absensi" class="active">
-                    <i class="fas fa-clipboard-check"></i> Absensi
-                </a>
-                <a href="{{ route('admin.attendance.qr.index') }}">
-                    <i class="fas fa-qrcode"></i> QR Code Absensi
-                </a>
-                <a href="{{ route('admin.work-locations.index') }}">
-                    <i class="fas fa-building"></i> Master Lokasi Kantor
-                </a>
-                <a href="/admin/pesan-masuk" style="justify-content:space-between;">
-                    <span style="display:flex;align-items:center;gap:12px;"><i class="fas fa-envelope"></i> Pesan Masuk</span>
-                    @if ($unreadMessagesCount > 0)
-                        <span class="badge-nav">{{ $unreadMessagesCount }}</span>
-                    @endif
-                </a>
-                <a href="/admin/admins">
-                    <i class="fas fa-user-shield"></i> Manajemen Admin
-                </a>
-            </nav>
-        </aside>
-
-        <!-- ─── MAIN ─── -->
-        <main class="main-content">
-
-            <!-- ─── TOPBAR ─── -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button class="menu-trigger" id="sidebarOpen"><i class="fas fa-bars"></i></button>
-                    <div class="topbar-title">
-                        <span class="badge-dash">Absensi</span>
-                        <h1>Monitoring Absensi</h1>
-                    </div>
-                </div>
-
-                <div class="topbar-actions">
-                    <!-- Theme Toggle -->
-                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                        <i class="fas fa-moon" id="themeIcon"></i>
-                    </button>
-
-                    <!-- Notifications -->
-                    <div class="relative">
-                        <button class="btn-icon" id="notifBtn">
-                            <i class="fas fa-bell"></i>
-                            @if ($unreadMessagesCount > 0)
-                                <span class="dot"></span>
-                            @endif
-                        </button>
-                        <div class="dropdown-menu" id="notifDropdown">
-                            <div class="dropdown-header">Notifikasi</div>
-                            <a href="/admin/pesan-masuk"><i class="fas fa-envelope" style="color:#1599d3;"></i> {{ $unreadMessagesCount }} pesan baru</a>
-                            <div class="divider"></div>
-                            <a href="/admin/pesan-masuk"><i class="fas fa-inbox"></i> Lihat semua</a>
-                        </div>
-                    </div>
-
-                    <!-- Profile -->
-                    <div class="relative">
-                        <div class="avatar" id="profileBtn">
-                            @if ($photoUrl)
-                                <img src="{{ $photoUrl }}" alt="{{ $adminProfile->name }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
-                            @else
-                                {{ $initials }}
-                            @endif
-                        </div>
-                        <div class="dropdown-menu" id="profileDropdown" style="right:0;left:auto;">
-                            <div class="dropdown-header">Akun</div>
-                            {{-- <a href="/admin/pengaturan"><i class="fas fa-user-cog"></i> Pengaturan</a> --}}
-                            <a href="/admin/profil"><i class="fas fa-edit" style="color:#1599d3;"></i> Edit Profil</a>
-                            <div class="divider"></div>
-                            <form action="/admin/logout" method="POST" style="margin:0;">
-                                @csrf
-                                <button type="submit"><i class="fas fa-sign-out-alt" style="color:#ef4444;"></i> Logout</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            <!-- ─── CONTENT ─── -->
-            <div class="content-body">
-
-                <!-- Alert -->
+<!-- Alert -->
                 @if (session('status'))
                     <div class="alert-success">
                         <i class="fas fa-check-circle"></i> {{ session('status') }}
@@ -1189,48 +609,183 @@
                 <!-- ── 1. STATISTIK ── -->
                 @php
                     $rekapPeriod = request('month', now()->format('Y-m'));
-                    [$rekapYear, $rekapMonth] = array_pad(explode('-', $rekapPeriod, 2), 2, now()->format('m'));
-                    $recapEmployees = request('employee_id') ? $employees->where('id', (int) request('employee_id')) : $employees;
+                    if ($rekapPeriod === 'all-all') $rekapPeriod = null;
+                    $rekapYear = $rekapPeriod ? explode('-', $rekapPeriod)[0] : 'all';
+                    $rekapMonth = $rekapPeriod ? explode('-', $rekapPeriod)[1] : 'all';
+                    
+                    $recapEmployees = clone $employees;
+                    if (request('search')) {
+                        $search = strtolower(request('search'));
+                        $recapEmployees = $recapEmployees->filter(fn($e) => str_contains(strtolower($e->name), $search) || str_contains(strtolower($e->employee_code ?? ''), $search));
+                    }
+                    if (request('status')) {
+                        $recapEmployees = $recapEmployees->filter(function($e) use ($attendances) {
+                            $att = $attendances->where('employee_id', $e->id)->sortByDesc('attendance_date')->first();
+                            $status = ! $att ? 'missing' : ($att->status === 'late' ? 'late' : 'present');
+                            return $status === request('status');
+                        });
+                    }
                 @endphp
-                <div class="attendance-summary-grid">
-                    @foreach ([
-                        ['label' => 'Total Karyawan', 'value' => $employeesCount, 'icon' => 'fa-users', 'color' => 'text-[#1599d3]'],
-                        ['label' => 'Hadir', 'value' => $stats['present'] ?? 0, 'icon' => 'fa-check-circle', 'color' => 'text-emerald-500'],
-                        ['label' => 'Terlambat', 'value' => $stats['late'] ?? 0, 'icon' => 'fa-clock', 'color' => 'text-amber-500'],
-                        ['label' => 'Absen Lapangan', 'value' => $attendances->where('check_in_method', 'field')->count(), 'icon' => 'fa-map-location-dot', 'color' => 'text-emerald-500'],
-                        ['label' => 'Absen Kantor', 'value' => $attendances->where('check_in_method', '!=', 'field')->count(), 'icon' => 'fa-building', 'color' => 'text-blue-500'],
-                    ] as $stat)
-                        <div class="stat-card">
-                            <div class="flex items-center gap-2">
-                                <i class="fas {{ $stat['icon'] }} {{ $stat['color'] }} text-lg"></i>
-                                <span class="stat-label">{{ $stat['label'] }}</span>
+
+                <!-- ── PAGE HEADER & FILTER ── -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm mb-6 mt-4">
+                    <div class="p-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+                        <!-- Left: Icon + Title + Subtitle -->
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-[#1599d3]/10 text-[#1599d3] flex shrink-0 items-center justify-center text-2xl">
+                                <i class="fas fa-clipboard-list"></i>
                             </div>
-                            <div class="stat-value">{{ $stat['value'] }}</div>
+                            <div>
+                                <h2 class="text-xl font-extrabold text-slate-900">Rekap Absensi</h2>
+                                <p class="text-sm font-medium text-slate-500 mt-1">Pantau kehadiran karyawan berdasarkan periode yang dipilih.</p>
+                            </div>
                         </div>
+
+                        <!-- Right: Filter Form wrapped in a bordered box -->
+                        <div class="flex items-center p-2 border border-slate-200 rounded-2xl bg-white shadow-sm w-full xl:w-auto overflow-x-auto">
+                            <form action="/admin/absensi" method="GET" id="recapFilterForm" class="flex items-center gap-2 w-full min-w-max">
+                                <input type="hidden" name="month" id="periodValue" value="{{ $rekapPeriod }}">
+                                @if(request('search'))
+                                <input type="hidden" name="search" value="{{ request('search') }}">
+                                @endif
+                                @if(request('status'))
+                                <input type="hidden" name="status" value="{{ request('status') }}">
+                                @endif
+                                
+                                <!-- Bulan -->
+                                <div class="px-3">
+                                    <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Bulan</label>
+                                    <select id="filterMonth" onchange="document.getElementById('periodValue').value = document.getElementById('filterYear').value + '-' + this.value; this.form.submit()" class="w-[120px] bg-transparent text-sm font-bold text-slate-700 focus:outline-none cursor-pointer">
+                                        <option value="all" {{ $rekapMonth === 'all' ? 'selected' : '' }}>Semua Bulan</option>
+                                        @foreach (range(1, 12) as $number)<option value="{{ str_pad($number, 2, '0', STR_PAD_LEFT) }}" {{ $rekapMonth !== 'all' && (int) $rekapMonth === $number ? 'selected' : '' }}>{{ Carbon\Carbon::create()->month($number)->translatedFormat('F') }}</option>@endforeach
+                                    </select>
+                                </div>
+                                
+                                <div class="w-px h-10 bg-slate-200"></div> <!-- Divider -->
+
+                                <!-- Tahun -->
+                                <div class="px-3">
+                                    <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Tahun</label>
+                                    <select id="filterYear" onchange="document.getElementById('periodValue').value = this.value + '-' + document.getElementById('filterMonth').value; this.form.submit()" class="w-[110px] bg-transparent text-sm font-bold text-slate-700 focus:outline-none cursor-pointer">
+                                        <option value="all" {{ $rekapYear === 'all' ? 'selected' : '' }}>Semua Tahun</option>
+                                        @foreach (range((int) now()->format('Y') - 4, (int) now()->format('Y') + 1) as $year)<option value="{{ $year }}" {{ $rekapYear !== 'all' && (int) $rekapYear === $year ? 'selected' : '' }}>{{ $year }}</option>@endforeach
+                                    </select>
+                                </div>
+
+                                <div class="px-2 flex items-center">
+                                    <button type="button" onclick="document.getElementById('downloadModal').classList.remove('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold flex items-center gap-2 hover:bg-slate-800 transition-all whitespace-nowrap ml-2">
+                                        <i class="fas fa-download"></i> Download Excel/PDF
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popup Modal for Download Options -->
+                <div id="downloadModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+                    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden transform transition-all">
+                        <div class="p-6">
+                            <h3 class="text-lg font-extrabold text-slate-900 mb-2">Pilih Format Laporan</h3>
+                            <p class="text-sm text-slate-500 font-medium mb-6">Pilih format file yang ingin Anda unduh untuk rekap absensi bulan ini.</p>
+                            
+                            <div class="flex flex-col gap-3">
+                                <button type="button" onclick="const f = document.getElementById('recapFilterForm'); f.action='{{ route('admin.attendance.export', 'excel') }}'; f.submit(); f.action='/admin/absensi'; document.getElementById('downloadModal').classList.add('hidden');" class="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-[#059669] hover:bg-emerald-50 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-[#059669]/10 text-[#059669] flex items-center justify-center text-lg">
+                                            <i class="fas fa-file-excel"></i>
+                                        </div>
+                                        <div class="text-left">
+                                            <div class="text-sm font-bold text-slate-900 group-hover:text-[#059669]">Format Excel</div>
+                                            <div class="text-[11px] font-medium text-slate-500">.xlsx / dapat diedit</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-slate-300 group-hover:text-[#059669]"></i>
+                                </button>
+                                
+                                <button type="button" onclick="const f = document.getElementById('recapFilterForm'); f.action='{{ route('admin.attendance.export', 'pdf') }}'; f.submit(); f.action='/admin/absensi'; document.getElementById('downloadModal').classList.add('hidden');" class="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-[#dc2626] hover:bg-red-50 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-[#dc2626]/10 text-[#dc2626] flex items-center justify-center text-lg">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </div>
+                                        <div class="text-left">
+                                            <div class="text-sm font-bold text-slate-900 group-hover:text-[#dc2626]">Format PDF</div>
+                                            <div class="text-[11px] font-medium text-slate-500">.pdf / siap cetak</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-slate-300 group-hover:text-[#dc2626]"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
+                            <button type="button" onclick="document.getElementById('downloadModal').classList.add('hidden')" class="px-5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-all">
+                                Batal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+                    @foreach ([
+                        ['label' => 'Total Karyawan', 'value' => $employeesCount, 'icon' => 'fa-users', 'theme' => 'primary'],
+                        ['label' => 'Hadir', 'value' => $stats['present'] ?? 0, 'icon' => 'fa-check-circle', 'theme' => 'success'],
+                        ['label' => 'Terlambat', 'value' => $stats['late'] ?? 0, 'icon' => 'fa-clock', 'theme' => 'warning'],
+                        ['label' => 'Absen Lapangan', 'value' => $attendances->where('check_in_method', 'field')->count(), 'icon' => 'fa-map-location-dot', 'theme' => 'success'],
+                        ['label' => 'Absen Kantor', 'value' => $attendances->where('check_in_method', '!=', 'field')->count(), 'icon' => 'fa-building', 'theme' => 'info'],
+                    ] as $stat)
+                        <x-stat-card 
+                            title="{{ $stat['label'] }}" 
+                            value="{{ $stat['value'] }}" 
+                            icon="fas {{ $stat['icon'] }}" 
+                            colorTheme="{{ $stat['theme'] ?? 'primary' }}" 
+                        />
                     @endforeach
                 </div>
 
                 <!-- ── 2. ALUR ABSENSI ── -->
-                <div class="info-box mb-8"> <!-- jarak bawah lebih besar -->
-                    <div class="step">
-                        <i class="fas fa-qrcode"></i>
-                        <div class="text">
-                            <span class="label">1. Admin</span>
-                            <span class="desc">Pilih lokasi & tampilkan QR</span>
+                <div class="mb-8 bg-gradient-to-br from-[#1599d3]/10 to-transparent border border-[#1599d3]/20 rounded-3xl p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-[#1599d3]">
+                            <i class="fas fa-lightbulb text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Panduan Singkat</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-0.5">Alur kerja sistem absensi</p>
                         </div>
                     </div>
-                    <div class="step">
-                        <i class="fas fa-mobile-alt"></i>
-                        <div class="text">
-                            <span class="label">2. Karyawan</span>
-                            <span class="desc">Login di /absensi lewat HP, scan QR</span>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                        <!-- Connecting Line (Desktop Only) -->
+                        <div class="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-[#1599d3]/0 via-[#1599d3]/20 to-[#1599d3]/0 -translate-y-1/2 z-0"></div>
+
+                        <!-- Step 1 -->
+                        <div class="relative z-10 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col items-center text-center group hover:-translate-y-1 hover:shadow-md hover:border-[#1599d3]/30 transition-all">
+                            <div class="w-12 h-12 rounded-full bg-[#1599d3]/10 text-[#1599d3] flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-[#1599d3] group-hover:text-white transition-all">
+                                <i class="fas fa-qrcode"></i>
+                            </div>
+                            <span class="absolute -top-3 -right-3 w-8 h-8 rounded-xl bg-slate-900 text-white font-black flex items-center justify-center text-sm shadow-lg">1</span>
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Admin</h4>
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed">Pilih lokasi & tampilkan QR</p>
                         </div>
-                    </div>
-                    <div class="step">
-                        <i class="fas fa-check-circle"></i>
-                        <div class="text">
-                            <span class="label">3. Sistem</span>
-                            <span class="desc">Validasi QR + GPS, catat absensi</span>
+
+                        <!-- Step 2 -->
+                        <div class="relative z-10 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col items-center text-center group hover:-translate-y-1 hover:shadow-md hover:border-[#1599d3]/30 transition-all">
+                            <div class="w-12 h-12 rounded-full bg-[#1599d3]/10 text-[#1599d3] flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-[#1599d3] group-hover:text-white transition-all">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <span class="absolute -top-3 -right-3 w-8 h-8 rounded-xl bg-slate-900 text-white font-black flex items-center justify-center text-sm shadow-lg">2</span>
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Karyawan</h4>
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed">Login di <span class="bg-slate-100 px-1.5 py-0.5 rounded text-[#1599d3] font-bold">/absensi</span> lewat HP, scan QR</p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="relative z-10 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col items-center text-center group hover:-translate-y-1 hover:shadow-md hover:border-[#1599d3]/30 transition-all">
+                            <div class="w-12 h-12 rounded-full bg-[#1599d3]/10 text-[#1599d3] flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-[#1599d3] group-hover:text-white transition-all">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <span class="absolute -top-3 -right-3 w-8 h-8 rounded-xl bg-slate-900 text-white font-black flex items-center justify-center text-sm shadow-lg">3</span>
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Sistem</h4>
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed">Validasi QR + GPS, catat absensi</p>
                         </div>
                     </div>
                 </div>
@@ -1238,28 +793,59 @@
                 <!-- ── 3. TABEL + QR ── -->
                 <div class="grid grid-cols-1 gap-6 mt-8"> <!-- jarak atas lebih besar -->
                     <!-- TABEL ABSENSI -->
-                    <div class="card-section recap-panel">
-                        <div class="card-header">
-                            <div><h2><i class="fas fa-clipboard-list"></i> Rekap Absensi</h2><p class="text-sm text-[var(--text-secondary)] mt-1">Pantau kehadiran karyawan berdasarkan periode yang dipilih.</p></div>
-                            <form action="{{ route('admin.attendance.export', 'excel') }}" method="GET" class="export-actions">
+                    <div class="card-section">
+                        <div class="card-header" style="flex-direction: column; align-items: stretch; gap: 16px;">
+                            <!-- Top Row: Title -->
+                            <div>
+                                <h2><i class="fas fa-users text-[#1599d3]"></i> Detail Kehadiran Karyawan</h2>
+                                <p style="font-size:0.82rem; color:var(--text-muted, #64748b); margin:4px 0 0 0; font-weight: 500;">
+                                    Klik baris karyawan untuk melihat log harian secara rinci.
+                                </p>
+                            </div>
+                            
+                            <!-- Bottom Row: Filter Form -->
+                            <form action="/admin/absensi" method="GET" style="display:flex; justify-content: space-between; align-items:center; margin:0; flex-wrap:wrap; gap: 16px; width: 100%;">
+                                @if($rekapPeriod)
                                 <input type="hidden" name="month" value="{{ $rekapPeriod }}">
-                                <button type="submit" class="export-button excel"><i class="fas fa-file-excel mr-1"></i> Export Excel</button>
-                                <button type="submit" formaction="{{ route('admin.attendance.export', 'pdf') }}" class="export-button pdf"><i class="fas fa-file-pdf mr-1"></i> Export PDF</button>
-                            </form>
-                        </div>
-                        <div class="recap-filter">
-                            <form action="/admin/absensi" method="GET" id="recapFilterForm">
-                                <input type="hidden" name="month" id="periodValue" value="{{ $rekapPeriod }}">
-                                <label>Bulan<select id="filterMonth">@foreach (range(1, 12) as $number)<option value="{{ str_pad($number, 2, '0', STR_PAD_LEFT) }}" {{ (int) $rekapMonth === $number ? 'selected' : '' }}>{{ Carbon\Carbon::create()->month($number)->translatedFormat('F') }}</option>@endforeach</select></label>
-                                <label>Tahun<select id="filterYear">@foreach (range((int) now()->format('Y') - 4, (int) now()->format('Y') + 1) as $year)<option value="{{ $year }}" {{ (int) $rekapYear === $year ? 'selected' : '' }}>{{ $year }}</option>@endforeach</select></label>
-                                <label>Karyawan<select name="employee_id"><option value="">Semua karyawan</option>@foreach ($employees as $employee)<option value="{{ $employee->id }}" {{ (int) request('employee_id') === $employee->id ? 'selected' : '' }}>{{ $employee->name }}</option>@endforeach</select></label>
-                                <button class="recap-action filter" type="submit"><i class="fas fa-filter mr-1"></i> Filter</button>
-                                <a class="recap-action reset" href="/admin/absensi"><i class="fas fa-rotate-left mr-1"></i> Reset</a>
+                                @endif
+                                
+                                <!-- Left Side: Search -->
+                                <div style="position:relative; flex-grow: 1; max-width: 300px;">
+                                    <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:0.8rem; color:var(--text-muted);"></i>
+                                    <input type="text" id="employeeSearch" name="search" value="{{ request('search') }}" placeholder="Cari nama karyawan..." style="padding: 8px 12px 8px 32px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.8rem; background: var(--input-bg); color: var(--text-primary); outline:none; font-weight:500; width: 100%;">
+                                </div>
+                                
+                                <!-- Right Side: Status Filter & Reset -->
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <div style="position:relative;">
+                                        <select name="status" onchange="this.form.submit()" style="padding: 8px 36px 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.8rem; background: var(--input-bg); color: var(--text-primary); cursor:pointer; outline:none; font-weight:600; appearance: none; -webkit-appearance: none;">
+                                            <option value="">Semua Status</option>
+                                            <option value="present" {{ request('status') === 'present' ? 'selected' : '' }}>Hadir</option>
+                                            <option value="late" {{ request('status') === 'late' ? 'selected' : '' }}>Terlambat</option>
+                                            <option value="missing" {{ request('status') === 'missing' ? 'selected' : '' }}>Belum Absen</option>
+                                        </select>
+                                        <i class="fas fa-chevron-down" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:0.7rem; color:var(--text-muted); pointer-events:none;"></i>
+                                    </div>
+                                    @if(request('search') || request('status'))
+                                    <a href="/admin/absensi?month={{ $rekapPeriod }}" style="color:#dc2626; font-size:1rem; padding: 6px; display:flex; align-items:center; border-radius: 6px; background: rgba(220, 38, 38, 0.1);" title="Reset Filter" class="hover:bg-red-100 transition-all">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                    @endif
+                                </div>
                             </form>
                         </div>
                         <div class="table-wrap">
-                            <table class="recap-table">
-                                <thead><tr><th>Nama Karyawan</th><th>Status Terakhir</th></tr></thead>
+                            <x-table>
+                                <x-table.head>
+                                    <x-table.row>
+                                        <x-table.heading>Nama Karyawan</x-table.heading>
+                                        <x-table.heading>Absen Kantor</x-table.heading>
+                                        <x-table.heading>Absen Lapangan</x-table.heading>
+                                        <x-table.heading>Kehadiran</x-table.heading>
+                                        <x-table.heading>Status (Terakhir)</x-table.heading>
+                                        <x-table.heading style="text-align:right;">Aksi</x-table.heading>
+                                    </x-table.row>
+                                </x-table.head>
                                 <tbody>
                                     @forelse ($recapEmployees as $employee)
                                         @php
@@ -1286,15 +872,56 @@
                                                 ];
                                             });
                                         @endphp
-                                        <tr data-name="{{ $employee->name }}" data-code="{{ $employee->employee_code }}" data-division="{{ $employee->division ?: '-' }}" data-initial="{{ $initial }}" data-photo="{{ $employeePhoto }}" data-records="{{ json_encode($recordsData) }}">
-                                            <td><a href="{{ route('admin.attendance.employee-detail', ['employee' => $employee, 'month' => $rekapPeriod]) }}" class="employee-name-button"><span class="employee-avatar">{{ $initial }}</span><span><strong>{{ $employee->name }}</strong><small>{{ $employee->employee_code }} · lihat rekap bulan ini</small></span></a></td>
-                                            <td><span class="badge-status {{ $statusClass }}">{{ $statusLabel }}</span></td>
-                                        </tr>
+                                        <x-table.row data-name="{{ $employee->name }}" data-code="{{ $employee->employee_code }}" data-division="{{ $employee->division ?: '-' }}" data-initial="{{ $initial }}" data-photo="{{ $employeePhoto }}" data-records="{{ json_encode($recordsData) }}">
+                                            <x-table.cell>
+                                                <div class="flex items-center gap-3">
+                                                    <div class="relative w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-200/60 overflow-hidden shadow-sm">
+                                                        <i class="fas fa-user text-slate-400"></i>
+                                                    </div>
+                                                    <div>
+                                                        <p class="font-bold text-slate-800 text-xs leading-tight">{{ $employee->name }}</p>
+                                                        <p class="text-[10px] font-semibold text-slate-500 mt-0.5 tracking-wider">{{ $employee->employee_code }}</p>
+                                                    </div>
+                                                </div>
+                                            </x-table.cell>
+                                            <x-table.cell>
+                                                <div class="flex flex-col py-0.5">
+                                                    <p class="font-bold text-slate-800 text-xs line-clamp-1">{{ $employeeRecords->where('check_in_method', '!=', 'field')->count() }}</p>
+                                                    <p class="text-[10px] font-semibold text-slate-500 mt-0.5 line-clamp-1">KANTOR</p>
+                                                </div>
+                                            </x-table.cell>
+                                            <x-table.cell>
+                                                <div class="flex flex-col py-0.5">
+                                                    <p class="font-bold text-slate-800 text-xs line-clamp-1">{{ $employeeRecords->where('check_in_method', 'field')->count() }}</p>
+                                                    <p class="text-[10px] font-semibold text-slate-500 mt-0.5 line-clamp-1">LAPANGAN</p>
+                                                </div>
+                                            </x-table.cell>
+                                            <x-table.cell>
+                                                <div>
+                                                    <div class="text-sm font-bold text-blue-600 text-base">
+                                                        {{ $employeeRecords->count() }}
+                                                    </div>
+                                                    <div class="text-[10px] text-slate-500 font-semibold mt-0.5">HARI KERJA</div>
+                                                </div>
+                                            </x-table.cell>
+                                            <x-table.cell>
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border {{ $statusClass === 'badge-present' ? 'bg-emerald-50 text-emerald-600 border-emerald-50' : ($statusClass === 'badge-late' ? 'bg-amber-50 text-amber-600 border-amber-50' : 'bg-slate-50 text-slate-600 border-slate-50') }}">
+                                                    {{ $statusLabel }}
+                                                </span>
+                                            </x-table.cell>
+                                            <x-table.cell style="text-align:right;">
+                                                <div style="display:flex;justify-content:flex-end;gap:4px;">
+                                                    <a href="{{ route('admin.attendance.employee-detail', ['employee' => $employee, 'month' => $rekapPeriod]) }}" class="inline-flex items-center justify-center gap-1.5 h-8 px-3 text-xs font-bold text-slate-500 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-sm disabled:opacity-50 cursor-pointer" title="Lihat Rekap">
+                                                        <i class="fas fa-eye text-[14px]"></i> Detail
+                                                    </a>
+                                                </div>
+                                            </x-table.cell>
+                                        </x-table.row>
                                     @empty
-                                        <tr><td colspan="2" class="py-8 text-center text-[var(--text-muted)]"><i class="fas fa-users text-2xl block mb-2 opacity-40"></i>Belum ada karyawan aktif.</td></tr>
+                                        <x-table.row><x-table.cell colspan="6" style="padding-top:2rem; padding-bottom:2rem; text-align:center; color:var(--text-muted);"><i class="fas fa-users text-2xl block mb-2 opacity-40"></i>Belum ada karyawan aktif.</x-table.cell></x-table.row>
                                     @endforelse
                                 </tbody>
-                            </table>
+                            </x-table>
                         </div>
                     </div>
 
@@ -1373,7 +1000,9 @@
 
                 </div>
 
-            </div><!-- end content-body -->
+            
+
+
 
         </main>
     </div>
@@ -1387,7 +1016,24 @@
                     <div class="employee-stat"><span>Total hari kerja</span><strong id="recapDays">0</strong></div><div class="employee-stat"><span>Hadir</span><strong id="recapPresent">0</strong></div><div class="employee-stat"><span>Terlambat</span><strong id="recapLate">0</strong></div><div class="employee-stat"><span>Absen kantor</span><strong id="recapOffice">0</strong></div><div class="employee-stat"><span>Absen lapangan</span><strong id="recapField">0</strong></div><div class="employee-stat"><span>Tidak hadir</span><strong id="recapAbsent">0</strong></div>
                 </div>
             </div>
-            <div class="table-wrap"><table class="employee-recap-table"><thead><tr><th>No</th><th>Tanggal</th><th>Hari</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Jenis Absen</th><th>Lokasi</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="employeeRecapRows"></tbody></table></div>
+            <div class="mt-4">
+                <x-table>
+                    <x-table.head>
+                        <x-table.row>
+                            <x-table.heading>No</x-table.heading>
+                            <x-table.heading>Tanggal</x-table.heading>
+                            <x-table.heading>Hari</x-table.heading>
+                            <x-table.heading>Jam Masuk</x-table.heading>
+                            <x-table.heading>Jam Pulang</x-table.heading>
+                            <x-table.heading>Jenis Absen</x-table.heading>
+                            <x-table.heading>Lokasi</x-table.heading>
+                            <x-table.heading>Keterangan</x-table.heading>
+                            <x-table.heading>Status</x-table.heading>
+                        </x-table.row>
+                    </x-table.head>
+                    <tbody id="employeeRecapRows"></tbody>
+                </x-table>
+            </div>
             <div id="employeeRecapEmpty" class="py-8 text-center text-[var(--text-muted)]" hidden>Belum ada absensi pada periode ini.</div>
             </div>
         </div>
@@ -1416,8 +1062,12 @@
         </div>
     </div>
 
-    <!-- ─── SCRIPTS ─── -->
-    <script>
+    
+@endsection
+
+@push('scripts')
+<script>
+
         (function() {
             'use strict';
 
@@ -1453,10 +1103,20 @@
                 document.getElementById('recapAbsent').textContent = 0;
                 const recapRows = document.getElementById('employeeRecapRows');
                 recapRows.innerHTML = records.map((record, index) => {
-                    const lateClass = record.status === 'Terlambat' ? 'badge-late' : 'badge-present';
-                    const methodClass = record.method === 'Lapangan' ? 'method-field' : 'method-office';
+                    const tailwindBadge = record.status === 'Terlambat' ? 'bg-amber-50 text-amber-600 border-amber-50' : 'bg-emerald-50 text-emerald-600 border-emerald-50';
+                    const tailwindMethod = record.method === 'Lapangan' ? 'bg-emerald-50 text-emerald-600 border-emerald-50' : 'bg-blue-50 text-blue-600 border-blue-50';
                     const methodIcon = record.method === 'Lapangan' ? 'fa-location-dot' : 'fa-building';
-                    return `<tr><td>${index + 1}</td><td>${escapeHtml(record.date)}</td><td>${escapeHtml(record.day)}</td><td>${escapeHtml(record.in)}</td><td>${escapeHtml(record.out)}</td><td><span class="method-tag ${methodClass}"><i class="fas ${methodIcon}"></i>${escapeHtml(record.method)}</span></td><td>${escapeHtml(record.location)}</td><td>${escapeHtml(record.note)}</td><td><span class="badge-status ${lateClass}">${escapeHtml(record.status)}</span></td></tr>`;
+                    return `<tr class="border-b border-[#f5f5f5] transition-colors hover:bg-[#fafafa]/50 bg-white">
+                        <td class="px-6 py-4 align-middle font-bold text-xs text-slate-800">${index + 1}</td>
+                        <td class="px-6 py-4 align-middle font-bold text-xs text-slate-800">${escapeHtml(record.date)}</td>
+                        <td class="px-6 py-4 align-middle text-[10px] font-semibold text-slate-500 tracking-wider uppercase">${escapeHtml(record.day)}</td>
+                        <td class="px-6 py-4 align-middle font-bold text-xs text-slate-800">${escapeHtml(record.in)}</td>
+                        <td class="px-6 py-4 align-middle font-bold text-xs text-slate-800">${escapeHtml(record.out)}</td>
+                        <td class="px-6 py-4 align-middle"><span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${tailwindMethod}"><i class="fas ${methodIcon} mr-1 text-[10px]"></i>${escapeHtml(record.method)}</span></td>
+                        <td class="px-6 py-4 align-middle text-xs text-slate-500 font-medium max-w-[150px] truncate" title="${escapeHtml(record.location)}">${escapeHtml(record.location)}</td>
+                        <td class="px-6 py-4 align-middle text-xs text-slate-500 font-medium max-w-[150px] truncate" title="${escapeHtml(record.note)}">${escapeHtml(record.note)}</td>
+                        <td class="px-6 py-4 align-middle"><span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${tailwindBadge}">${escapeHtml(record.status)}</span></td>
+                    </tr>`;
                 }).join('');
                 document.getElementById('employeeRecapEmpty').hidden = records.length > 0;
                 attendanceModal.classList.add('active');
@@ -1617,15 +1277,30 @@
                 const avatar = row.querySelector('.employee-avatar');
                 if (photo && avatar) avatar.innerHTML = `<img src="${photo}" alt="Foto profil">`;
             });
+            
+            const searchInput = document.getElementById('employeeSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const term = e.target.value.toLowerCase();
+                    document.querySelectorAll('tbody tr').forEach(row => {
+                        const name = row.getAttribute('data-name') || '';
+                        const code = row.getAttribute('data-code') || '';
+                        if (name.toLowerCase().includes(term) || code.toLowerCase().includes(term)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
 
             setInterval(() => {
-                if (!document.hidden && !modal.classList.contains('active')) {
+                const isSearching = searchInput && (document.activeElement === searchInput || searchInput.value.trim() !== '');
+                if (!document.hidden && !modal.classList.contains('active') && !isSearching) {
                     window.location.reload();
                 }
             }, 20000);
 
         })();
     </script>
-
-</body>
-</html>
+@endpush

@@ -11,7 +11,23 @@ use Illuminate\View\View;
 
 class AdminSurveyServiceController extends Controller
 {
-    public function index(): View { return view('admin.survey-services.index', ['services' => SurveyService::query()->orderBy('sort_order')->orderBy('title')->get()]); }
+    public function index(): View { 
+        $services = SurveyService::query()
+            ->when(request('search'), function ($query, $search) {
+                $query->where('title', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+            })
+            ->when(request('sort_by'), function ($query, $sortBy) {
+                $sortDir = request('sort_dir', 'asc');
+                if (in_array($sortBy, ['title', 'is_published'])) {
+                    $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+                }
+            }, function ($query) {
+                $query->orderBy('sort_order')->orderBy('title');
+            })
+            ->get();
+        return view('admin.survey-services.index', ['services' => $services]); 
+    }
     public function create(): View { return view('admin.survey-services.form', ['service' => new SurveyService(), 'action' => route('admin.survey-services.store'), 'method' => 'POST']); }
     public function store(Request $request): RedirectResponse { $service = SurveyService::create($this->payload($request)); return redirect()->route('admin.survey-services.edit', $service)->with('status', 'Jasa survei berhasil ditambahkan.'); }
     public function edit(SurveyService $surveyService): View { return view('admin.survey-services.form', ['service' => $surveyService, 'action' => route('admin.survey-services.update', $surveyService), 'method' => 'PUT']); }

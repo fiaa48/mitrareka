@@ -19,7 +19,8 @@
             background: #f6f8fb;
             color: #111827;
             -webkit-font-smoothing: antialiased;
-            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -279,16 +280,16 @@
             @endif
 
             <div class="info-box">
-                <i class="fas fa-info-circle"></i> Kode karyawan dan PIN diberikan oleh admin. Hubungi admin jika lupa PIN atau akun belum aktif.
+                <i class="fas fa-info-circle"></i> Gunakan Email atau Username yang terdaftar. Hubungi admin jika lupa PIN atau akun belum aktif.
             </div>
 
             <form action="{{ route('attendance.login.store') }}" method="POST">
                 @csrf
 
                 <div class="form-group">
-                    <label for="employee_code"><i class="fas fa-user"></i> Kode Karyawan / Username</label>
+                    <label for="login"><i class="fas fa-envelope"></i> Email / Username</label>
                     <div class="input-wrapper">
-                        <input type="text" id="employee_code" name="employee_code" value="{{ old('employee_code') }}" placeholder="Contoh: MR-001" required autofocus>
+                        <input type="text" id="login" name="login" value="{{ old('login') }}" placeholder="Contoh: budi@gmail.com atau budi123" required autofocus>
                     </div>
                 </div>
 

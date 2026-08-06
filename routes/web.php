@@ -75,13 +75,11 @@ Route::get('/kontak', fn () => view('pages.contact'))->name('contact');
 Route::post('/pesan-masuk', [ContactMessageController::class, 'store'])->name('contact-messages.store');
 Route::patch('/pesan-masuk/{contactMessage}', [ContactMessageController::class, 'update'])->name('contact-messages.update');
 
-Route::view('/login', 'auth.login-choice')->name('login');
-
-Route::get('/admin/login', [AdminController::class, 'showLogin'])->name('admin.login');
-Route::post('/admin/login', [AdminController::class, 'login'])->name('admin.login.store');
+Route::get('/portal', [AdminController::class, 'showLogin'])->name('admin.login');
+Route::post('/portal', [AdminController::class, 'login'])->name('admin.login.store');
 
 Route::middleware('admin.auth')->prefix('admin')->group(function () {
-    Route::get('/', fn () => view('admin.dashboard'))->name('admin.dashboard');
+    Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/profil-perusahaan', [CompanyProfileController::class, 'edit'])->name('admin.company-profile.edit');
     Route::put('/profil-perusahaan', [CompanyProfileController::class, 'update'])->name('admin.company-profile.update');
     Route::get('/legalitas', [CompanyProfileController::class, 'editLegalities'])->name('admin.legalities.edit');
@@ -122,10 +120,10 @@ Route::middleware('admin.auth')->prefix('admin')->group(function () {
     Route::delete('/admins/{admin}', [AdminController::class, 'destroyAdmin'])->name('admin.admins.destroy');
     Route::get('/notifikasi-pesan', [AdminController::class, 'messageNotifications']);
     Route::get('/pesan-masuk', [AdminController::class, 'inbox']);
+    Route::patch('/pesan-masuk/{contactMessage}/reply', [AdminController::class, 'markAsReplied'])->name('admin.contact-messages.reply');
     Route::post('/logout', [AdminController::class, 'logout']);
     Route::resource('/karyawan', AdminEmployeeController::class)
-        ->parameters(['karyawan' => 'employee'])
-        ->except(['show']);
+        ->parameters(['karyawan' => 'employee']);
     Route::patch('karyawan/{employee}/activate', [AdminEmployeeController::class, 'activate'])->name('karyawan.activate');
     Route::patch('karyawan/{employee}/deactivate', [AdminEmployeeController::class, 'deactivate'])->name('karyawan.deactivate');
     Route::get('/absensi', [AdminAttendanceController::class, 'index']);
@@ -144,8 +142,8 @@ Route::middleware('admin.auth')->prefix('admin')->group(function () {
     Route::get('/absensi/rekap/{format}', [AdminAttendanceController::class, 'export'])->whereIn('format', ['excel', 'pdf'])->name('admin.attendance.export');
 });
 
-Route::get('/absensi/login', [AttendanceController::class, 'showLogin'])->name('attendance.login');
-Route::post('/absensi/login', [AttendanceController::class, 'login'])->name('attendance.login.store');
+Route::get('/login', [AttendanceController::class, 'showLogin'])->name('attendance.login');
+Route::post('/login', [AttendanceController::class, 'login'])->name('attendance.login.store');
 
 Route::middleware('employee.auth')->group(function () {
     Route::get('/absensi', [AttendanceController::class, 'show'])->name('attendance.dashboard');

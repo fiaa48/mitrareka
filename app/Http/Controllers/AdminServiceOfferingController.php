@@ -36,9 +36,14 @@ class AdminServiceOfferingController extends Controller
             })
             ->when(request('type'), fn ($query, $type) => $query->where('type', $type))
             ->when(isset($categories[$selectedCategory]), fn ($query) => $query->whereIn('code', $categories[$selectedCategory]['codes']))
-            ->orderBy('type')
-            ->orderBy('sort_order')
-            ->latest()
+            ->when(request('sort_by'), function ($query, $sortBy) {
+                $sortDir = request('sort_dir', 'asc');
+                if (in_array($sortBy, ['title', 'code', 'is_published'])) {
+                    $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+                }
+            }, function ($query) {
+                $query->orderBy('type')->orderBy('sort_order')->latest();
+            })
             ->get();
 
         return view('admin.services', compact('services', 'categories', 'selectedCategory'));

@@ -24,7 +24,12 @@ class AdminInventoryItemController extends Controller
                 });
             })
             ->when(request('category'), fn ($query, $category) => $query->where('category', $category))
-            ->latest()
+            ->when(request('sort_by'), function ($query, $sortBy) {
+                $sortDir = request('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc';
+                return $query->orderBy($sortBy, $sortDir);
+            }, function ($query) {
+                return $query->latest();
+            })
             ->paginate(12)
             ->withQueryString();
 

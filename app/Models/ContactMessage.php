@@ -14,9 +14,11 @@ class ContactMessage extends Model
         'message',
         'source',
         'read_at',
+        'replied_at',
     ];
 
     protected $casts = [
         'read_at' => 'datetime',
+        'replied_at' => 'datetime',
     ];
 }
