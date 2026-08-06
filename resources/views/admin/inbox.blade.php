@@ -152,9 +152,9 @@
                     />
                     <x-stat-card 
                         icon="fas fa-reply"
-                        title="Belum Dibalas"
+                        title="Belum Diproses"
                         :value="$unrepliedMessagesCount"
-                        subtitle="Butuh respon"
+                        subtitle="Perlu ditindaklanjuti"
                         colorTheme="error"
                     />
                     <x-stat-card 
@@ -181,7 +181,7 @@
                                     <x-table.heading>Kontak</x-table.heading>
                                     <x-table.heading>Pesan</x-table.heading>
                                     <x-table.heading>Status</x-table.heading>
-                                    <x-table.heading style="text-align:right;">Tanggal & Sumber</x-table.heading>
+                                    <x-table.heading style="text-align:right;">Waktu & Sumber</x-table.heading>
                                 </x-table.row>
                             </x-table.head>
                             <tbody>
@@ -218,14 +218,14 @@
                                         <x-table.cell>
                                             @if($message->replied_at)
                                                 <span class="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border bg-emerald-50 text-emerald-600 border-emerald-50">
-                                                    <i class="fas fa-check mr-1 text-[10px]"></i> Dibalas
+                                                    <i class="fas fa-check mr-1 text-[10px]"></i> Sudah diproses
                                                 </span>
                                             @else
                                                 <form action="{{ route('admin.contact-messages.reply', $message->id) }}" method="POST" class="inline">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <button type="submit" class="inline-flex items-center justify-center gap-1.5 h-7 px-3 text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-100 rounded-md hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer" title="Tandai Sudah Dibalas">
-                                                        <i class="fas fa-reply text-[10px]"></i> Tandai Dibalas
+                                                    <button type="submit" class="inline-flex items-center justify-center gap-1.5 h-7 px-3 text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-100 rounded-md hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer" title="Pesan baru — tandai sudah diproses">
+                                                        <i class="fas fa-circle text-[8px]"></i> Baru · Proses
                                                     </button>
                                                 </form>
                                             @endif
@@ -233,9 +233,9 @@
                                         <x-table.cell style="text-align:right;">
                                             <div class="flex flex-col items-end py-0.5 gap-1.5">
                                                 <div>
-                                                    <span class="font-bold text-slate-800 text-xs">{{ $message->created_at->format('d M Y') }}</span>
-                                                    <span class="text-[10px] font-semibold text-slate-500 ml-1">{{ $message->updated_at->format('H:i') }}</span>
+                                                    <span class="font-bold text-slate-800 text-xs">Isi form: {{ $message->created_at->format('d M Y H:i') }}</span>
                                                 </div>
+                                                <span class="text-[10px] font-semibold text-slate-500">Pesan terakhir: {{ $message->updated_at->format('d M Y H:i') }}</span>
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider border bg-slate-50 text-slate-500 border-slate-200">
                                                     {{ $message->source }}
                                                 </span>

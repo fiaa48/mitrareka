@@ -16,6 +16,7 @@ use App\Http\Controllers\PublicInventoryController;
 use App\Http\Controllers\SurveyServiceController;
 use App\Http\Controllers\AdminSurveyServiceController;
 use App\Http\Controllers\CompanyProfileController;
+use App\Http\Controllers\AdminNotificationController;
 use App\Models\PortfolioProject;
 use App\Models\ServiceOffering;
 use Illuminate\Support\Facades\Route;
@@ -119,6 +120,9 @@ Route::middleware('admin.auth')->prefix('admin')->group(function () {
     Route::patch('/admins/{admin}/deactivate', [AdminController::class, 'deactivateAdmin'])->name('admin.admins.deactivate');
     Route::delete('/admins/{admin}', [AdminController::class, 'destroyAdmin'])->name('admin.admins.destroy');
     Route::get('/notifikasi-pesan', [AdminController::class, 'messageNotifications']);
+    Route::get('/notifikasi', [AdminNotificationController::class, 'index'])->name('admin.notifications.index');
+    Route::patch('/notifikasi/{notification}/baca', [AdminNotificationController::class, 'read'])->name('admin.notifications.read');
+    Route::patch('/notifikasi/baca-semua', [AdminNotificationController::class, 'readAll'])->name('admin.notifications.read-all');
     Route::get('/pesan-masuk', [AdminController::class, 'inbox']);
     Route::patch('/pesan-masuk/{contactMessage}/reply', [AdminController::class, 'markAsReplied'])->name('admin.contact-messages.reply');
     Route::post('/logout', [AdminController::class, 'logout']);

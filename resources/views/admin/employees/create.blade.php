@@ -426,9 +426,9 @@
 
             const savedTheme = localStorage.getItem('theme') || 'light';
             html.className = savedTheme;
-            updateIcon(savedTheme);
+            if (themeIcon) updateIcon(savedTheme);
 
-            themeToggle.addEventListener('click', function() {
+            if (themeToggle) themeToggle.addEventListener('click', function() {
                 const current = html.classList.contains('dark') ? 'dark' : 'light';
                 const next = current === 'dark' ? 'light' : 'dark';
                 html.className = next;
@@ -437,7 +437,7 @@
             });
 
             function updateIcon(theme) {
-                themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                if (themeIcon) themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
             }
 
             // ── 3D Tilt effect on card (desktop) ──

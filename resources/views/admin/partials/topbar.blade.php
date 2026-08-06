@@ -35,10 +35,10 @@
 
         <!-- Notifications -->
         <div class="relative flex items-center">
-            <button onclick="document.getElementById('notifDropdownMenu').classList.toggle('hidden'); document.getElementById('profileDropdownMenu').classList.add('hidden'); event.stopPropagation();" class="relative text-slate-500 hover:text-[#1599d3] transition-colors p-2 mt-1">
+            <button id="notifBtn" onclick="document.getElementById('notifDropdownMenu').classList.toggle('hidden'); document.getElementById('profileDropdownMenu').classList.add('hidden'); event.stopPropagation();" class="relative text-slate-500 hover:text-[#1599d3] transition-colors p-2 mt-1">
                 <i class="fas fa-bell text-[1.25rem] pointer-events-none"></i>
                 @if (($unreadMessagesCount ?? 0) > 0)
-                    <span class="absolute top-1 right-1 bg-red-500 text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border-2 border-white shadow-sm leading-none pt-px pointer-events-none">{{ $unreadMessagesCount }}</span>
+                    <span id="notifBadge" class="absolute top-1 right-1 bg-red-500 text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border-2 border-white shadow-sm leading-none pt-px pointer-events-none">{{ $unreadMessagesCount }}</span>
                 @endif
             </button>
             
@@ -51,11 +51,11 @@
                             <span class="bg-[#f1f5f9] text-[#475569] border border-[#e2e8f0] px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider">{{ $unreadMessagesCount }} BARU</span>
                         @endif
                     </div>
-                    <a href="#" class="text-[11px] font-bold text-[#1599d3] hover:text-[#0c62a2]">Tandai semua dibaca</a>
+                    <button type="button" id="notifReadAll" class="text-[11px] font-bold text-[#1599d3] hover:text-[#0c62a2]">Tandai semua dibaca</button>
                 </div>
                 
                 <!-- List -->
-                <div class="max-h-[350px] overflow-y-auto bg-white">
+                <div id="notifList" class="max-h-[350px] overflow-y-auto bg-white">
                     @forelse($recentUnreadMessages ?? [] as $msg)
                         <a href="/admin/pesan-masuk/{{ $msg->id }}" class="flex items-start gap-4 p-4 hover:bg-slate-50 border-b border-slate-100 transition-colors relative group block">
                             <!-- Icon -->
@@ -159,4 +159,32 @@
             profileDropdown.classList.add('hidden');
         }
     });
+
+    (function () {
+        const badge = document.getElementById('notifBadge');
+        const list = document.getElementById('notifList');
+        const readAll = document.getElementById('notifReadAll');
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        let knownIds = new Set(JSON.parse(localStorage.getItem('mireka:notification-ids') || '[]'));
+        let soundAllowed = localStorage.getItem('mireka:notification-audio-allowed') === '1';
+        const escape = (value) => String(value || '').replace(/[&<>"']/g, char => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#039;' }[char]));
+        const ding = () => { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const oscillator = ctx.createOscillator(); const gain = ctx.createGain(); oscillator.frequency.value = 880; gain.gain.setValueAtTime(.08, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .35); oscillator.connect(gain).connect(ctx.destination); oscillator.start(); oscillator.stop(ctx.currentTime + .35); } catch (_) {} };
+        document.getElementById('notifBtn')?.addEventListener('click', () => { soundAllowed = true; localStorage.setItem('mireka:notification-audio-allowed', '1'); });
+        const load = async () => {
+            try {
+                const response = await fetch('/admin/notifikasi', { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!response.ok) return;
+                const data = await response.json();
+                const ids = data.notifications.map(n => n.id);
+                if (soundAllowed && data.sound_enabled && ids.some(id => !knownIds.has(id))) ding();
+                knownIds = new Set(ids); localStorage.setItem('mireka:notification-ids', JSON.stringify(ids));
+                if (badge) { badge.textContent = data.unread_count > 99 ? '99+' : data.unread_count; badge.classList.toggle('hidden', !data.unread_count); }
+                if (!list) return;
+                list.innerHTML = data.notifications.length ? data.notifications.map(n => `<a href="${escape(n.url || '/admin')}" data-notification-id="${n.id}" class="flex items-start gap-3 p-4 hover:bg-slate-50 border-b border-slate-100"><span class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fas ${n.type === 'attendance' ? 'fa-clipboard-check' : n.type === 'admin' ? 'fa-user-shield' : 'fa-envelope'}"></i></span><span class="min-w-0 flex-1"><strong class="block text-[12px] text-slate-800">${escape(n.title)}</strong><span class="block mt-1 text-[11px] leading-4 text-slate-500">${escape(n.body)}</span><small class="block mt-1 text-[10px] text-slate-400">${escape(n.time)}</small></span>${n.read ? '' : '<i class="fas fa-circle text-[7px] text-[#1599d3]"></i>'}</a>`).join('') : '<div class="p-8 text-center text-sm font-semibold text-slate-400">Belum ada notifikasi</div>';
+                list.querySelectorAll('[data-notification-id]').forEach(link => link.addEventListener('click', () => fetch(`/admin/notifikasi/${link.dataset.notificationId}/baca`, { method: 'PATCH', headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' } })));
+            } catch (_) {}
+        };
+        readAll?.addEventListener('click', async () => { await fetch('/admin/notifikasi/baca-semua', { method: 'PATCH', headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' } }); load(); });
+        load(); window.setInterval(load, 15000);
+    })();
 </script>

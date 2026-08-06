@@ -173,8 +173,9 @@ $contactData = [
     </div>
 </footer>
 
+
 <!-- ========== CHATBOT (TETAP) ========== -->
-    <div class="fixed bottom-5 right-4 z-[60] flex flex-col items-end gap-3 sm:right-6">
+    <div class="mira-widget fixed bottom-5 right-4 z-[60] flex flex-col items-end gap-3 sm:right-6">
         <section data-chatbot-intro class="w-[calc(100vw-2rem)] max-w-sm rounded-lg bg-[#1d5795] p-5 text-white shadow-2xl">
             <div class="flex items-center gap-4">
                 <button type="button" data-chatbot-intro-open class="flex min-w-0 flex-1 items-center gap-4 text-left" aria-label="Buka formulir chat MIRA">
@@ -187,7 +188,7 @@ $contactData = [
                 <button type="button" data-chatbot-intro-close class="text-2xl font-black leading-none text-white" aria-label="Tutup salam assistant">x</button>
             </div>
         </section>
-        <section data-chatbot-panel class="hidden w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-lg border border-black/10 bg-[#e9edf2] shadow-2xl">
+        <section data-chatbot-panel class="mira-panel hidden w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-lg border border-black/10 bg-[#e9edf2] shadow-2xl">
             <div data-chatbot-lead>
                 <div class="px-6 pb-7 pt-3 text-center text-[#374151]">
                     <p class="text-base font-semibold leading-7">Halo! Isi formulir, MIRA akan dengan senang hati membantu</p>
@@ -214,41 +215,13 @@ $contactData = [
                     </div>
                 </form>
             </div>
-            <div data-chatbot-chat class="hidden bg-[#e9edf2]">
-                <div class="flex h-16 items-center justify-between border-y border-white/70 bg-[#123f82] px-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
-                    <div class="flex min-w-0 items-center gap-3">
-                        <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-white text-[10px] font-black leading-none">WA</span>
-                        <p class="truncate text-sm font-black leading-none">Talk with Customer Support</p>
-                    </div>
-                    <a href="{{ $siteWhatsappUrl }}" target="_blank" rel="noopener" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-2xl font-black leading-none transition hover:bg-white hover:text-[#123f82]" aria-label="Buka WhatsApp admin">&#8599;</a>
+            <div data-chatbot-chat class="mira-chat hidden">
+                <header class="mira-chat-header"><img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=120&h=120&fit=crop" alt="Mira IA" class="mira-chat-avatar"><div class="min-w-0 flex-1"><p>Mira IA</p><span><i></i> Online</span></div><div class="mira-header-actions"><button type="button" data-chatbot-minimize aria-label="Minimalkan chat"><i class="fas fa-minus"></i></button><button type="button" data-chatbot-close aria-label="Tutup chat"><i class="fas fa-xmark"></i></button></div></header>
+                <div data-chatbot-messages class="mira-messages">
+                    <div class="mira-message mira-ai"><img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=80&h=80&fit=crop" alt="Mira IA"><div><div class="mira-bubble"><p>Halo, saya Mira IA.</p><p>Ada yang bisa kami bantu hari ini? Silakan sampaikan pertanyaan atau kebutuhan Anda.</p></div><time>Baru saja</time></div></div>
                 </div>
-                <div data-chatbot-messages class="max-h-[390px] min-h-[300px] overflow-y-auto px-4 pb-5 pt-8 text-sm">
-                    <div class="flex items-end gap-3">
-                        <img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=120&h=120&fit=crop" alt="MIRA Assistant" class="h-12 w-12 shrink-0 rounded-full border-2 border-white object-cover shadow-sm">
-                        <div>
-                            <div class="rounded-t-lg rounded-br-lg bg-[#1f5795] px-6 py-6 text-white shadow-sm">
-                                <p class="font-semibold leading-6">Halo aku MIRA.</p>
-                                <p class="mt-5 font-semibold leading-6">Ada yang bisa kami bantu hari ini?<br>Silakan sampaikan pertanyaan atau kebutuhan Anda.</p>
-                            </div>
-                            <span class="mt-2 block text-xs font-medium text-[#111827]">23:24</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-[#e9edf2] px-4 pb-3">
-                    <p class="mb-2 text-sm font-medium text-[#9aa2ad]">Tanyakan saja</p>
-                    <div class="flex gap-3 overflow-x-auto pb-3">
-                        <button type="button" data-chatbot-prompt="layanan" class="shrink-0 rounded-md bg-white px-3 py-2 text-sm font-semibold text-[#111827] shadow-sm transition hover:bg-[#1f5795] hover:text-white">Layanan apa saja ?</button>
-                        <button type="button" data-chatbot-prompt="sektor" class="shrink-0 rounded-md bg-white px-3 py-2 text-sm font-semibold text-[#111827] shadow-sm transition hover:bg-[#1f5795] hover:text-white">Bidang yang ditangani</button>
-                        <button type="button" data-chatbot-prompt="kontak" class="shrink-0 rounded-md bg-white px-3 py-2 text-sm font-semibold text-[#111827] shadow-sm transition hover:bg-[#1f5795] hover:text-white">Hubungi tim</button>
-                    </div>
-                </div>
-                <div class="bg-white px-3 pb-3 pt-3">
-                    <form data-chatbot-form class="flex items-center gap-2 rounded-md bg-[#e9edf2] px-4 py-3">
-                        <input data-chatbot-input type="text" class="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#111827] outline-none placeholder:text-[#7a8494] disabled:cursor-not-allowed" placeholder="Tulis pesan Anda di sini..." autocomplete="off">
-                        <button type="submit" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xl font-black text-[#1f5795] transition hover:bg-white" aria-label="Kirim pesan">&#10148;</button>
-                    </form>
-                    <p class="mt-3 text-xs font-semibold text-[#9aa2ad]">Didukung oleh <span class="font-black text-[#1f5795]">MIRA</span></p>
-                </div>
+                <div class="mira-prompts"><span>Tanyakan saja</span><div><button type="button" data-chatbot-prompt="layanan">Layanan apa saja?</button><button type="button" data-chatbot-prompt="sektor">Bidang yang ditangani</button><button type="button" data-chatbot-prompt="kontak">Hubungi tim</button></div></div>
+                <div class="mira-input-area"><form data-chatbot-form><input data-chatbot-input type="text" placeholder="Tulis pesan Anda di sini..." autocomplete="off"><button type="submit" aria-label="Kirim pesan"><i class="fas fa-paper-plane"></i></button></form><p>Didukung oleh <b>Mira IA</b></p></div>
             </div>
         </section>
         <button type="button" data-chatbot-toggle class="inline-flex items-center gap-3 rounded bg-[#1599d3] px-6 py-4 text-sm font-black text-white shadow-2xl transition hover:-translate-y-1 hover:bg-[#1d5795]" aria-expanded="false">

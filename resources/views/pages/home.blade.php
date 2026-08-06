@@ -292,6 +292,7 @@
     </section>
 
     {{-- TESTIMONI --}}
+    @if (false)
     <section class="bg-white section-divider">
         <div class="mx-auto max-w-7xl px-4 py-20 lg:px-6">
             <div class="reveal mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -319,6 +320,8 @@
             </div>
         </div>
     </section>
+
+    @endif
 
     {{-- BERITA --}}
     {{-- <section class="bg-white section-divider">

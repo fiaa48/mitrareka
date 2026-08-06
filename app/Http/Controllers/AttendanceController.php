@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Services\AdminNotificationService;
 
 class AttendanceController extends Controller
 {
@@ -166,6 +167,9 @@ class AttendanceController extends Controller
             $attendance->fill(['work_location_id' => $location->id, 'check_out_at' => $now, 'check_out_method' => $method, 'check_out_latitude' => $data['latitude'], 'check_out_longitude' => $data['longitude'], 'check_out_accuracy' => isset($data['accuracy']) ? (int) $data['accuracy'] : null, 'check_out_address' => $address, 'check_out_selfie_path' => $selfie, 'check_out_activity' => $activity, 'note' => $activity ?? $attendance->note]);
         }
         $attendance->save();
+        $actionLabel = $data['action'] === 'check_in' ? 'absen masuk' : 'absen pulang';
+        $locationLabel = $method === 'field' ? ($address ?: 'Lokasi lapangan') : $location->name;
+        AdminNotificationService::notify(['type'=>'attendance','title'=>$employee->name.' berhasil melakukan '.$actionLabel.' pukul '.$now->format('H:i'),'body'=>'Lokasi: '.$locationLabel.($attendance->status === 'late' ? ' — Tercatat terlambat.' : ''),'url'=>'/admin/absensi']);
 
         return response()->json(['message' => $data['action'] === 'check_in' ? 'Absen masuk berhasil disimpan.' : 'Absen pulang berhasil disimpan.', 'status' => $attendance->status, 'checked_out' => (bool) $attendance->check_out_at, 'time' => $now->format('H:i'), 'distance' => $distance, 'method' => $method]);
     }

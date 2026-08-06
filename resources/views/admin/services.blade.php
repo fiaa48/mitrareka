@@ -408,7 +408,7 @@
                     <div class="card-header">
                         <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start;">
                             <div>
-                                <h2><i class="fas fa-list-ul"></i> {{ $selectedCategory && isset($categories[$selectedCategory]) ? $categories[$selectedCategory]['label'] : 'Daftar Layanan' }}</h2>
+                                <h2><i class="fas fa-list-ul"></i> Semua Layanan</h2>
                                 <p style="font-size:0.82rem; color:var(--text-muted, #64748b); margin:4px 0 0 0; font-weight: 500;">
                                     Menampilkan daftar semua layanan. Gunakan fitur pencarian atau klik judul kolom untuk mengurutkan.
                                 </p>
@@ -435,7 +435,7 @@
 
                                 <!-- Reset (tampil jika ada filter aktif) -->
                                 @if(request('search') || request('type'))
-                                    <a href="{{ route('layanan.index', ['category' => request('category')]) }}" style="color:#dc2626; font-size:0.9rem; padding: 4px; display:flex; align-items:center;" title="Reset Filter">
+                                    <a href="{{ route('layanan.index') }}" style="color:#dc2626; font-size:0.9rem; padding: 4px; display:flex; align-items:center;" title="Reset Filter">
                                         <i class="fas fa-times"></i>
                                     </a>
                                 @endif

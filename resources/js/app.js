@@ -247,6 +247,7 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
     const introOpenButton = document.querySelector('[data-chatbot-intro-open]');
     const introCloseButton = document.querySelector('[data-chatbot-intro-close]');
     const closeButton = document.querySelector('[data-chatbot-close]');
+    const minimizeButton = document.querySelector('[data-chatbot-minimize]');
     const lead = document.querySelector('[data-chatbot-lead]');
     const leadForm = document.querySelector('[data-chatbot-lead-form]');
     const chat = document.querySelector('[data-chatbot-chat]');
@@ -374,13 +375,24 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
     };
 
     const addMessage = (text, type = 'bot', shouldSave = true) => {
+        const message = document.createElement('div');
+        message.className = `mira-message ${type === 'user' ? 'mira-user' : 'mira-ai'}`;
+        if (type !== 'user') {
+            const avatar = document.createElement('img');
+            avatar.src = 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=80&h=80&fit=crop';
+            avatar.alt = 'Mira IA';
+            message.appendChild(avatar);
+        }
+        const content = document.createElement('div');
         const bubble = document.createElement('div');
-        bubble.className = type === 'user'
-            ? 'ml-auto max-w-[88%] whitespace-pre-line rounded-t-lg rounded-bl-lg bg-white px-4 py-3 leading-6 text-[#111827] shadow-sm'
-            : 'max-w-[88%] whitespace-pre-line rounded-t-lg rounded-br-lg bg-[#1f5795] px-4 py-3 leading-6 text-white shadow-sm';
+        bubble.className = 'mira-bubble';
         bubble.textContent = text;
-        messages.appendChild(bubble);
-        messages.scrollTop = messages.scrollHeight;
+        const timestamp = document.createElement('time');
+        timestamp.textContent = 'Baru saja';
+        content.append(bubble, timestamp);
+        message.appendChild(content);
+        messages.appendChild(message);
+        messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
 
         if (shouldSave) {
             chatState.history.push({ text, type });
@@ -390,17 +402,31 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
     };
 
     const addTypingMessage = () => {
-        const bubble = document.createElement('div');
-        bubble.className = 'max-w-[88%] rounded-t-lg rounded-br-lg bg-[#1f5795] px-4 py-3 leading-6 text-white shadow-sm';
-        bubble.dataset.chatbotTyping = 'true';
-        bubble.textContent = 'MIRA sedang mengetik...';
-        messages.appendChild(bubble);
-        messages.scrollTop = messages.scrollHeight;
+        const typing = document.createElement('div');
+        typing.className = 'mira-message mira-ai mira-typing';
+        typing.dataset.chatbotTyping = 'true';
+        typing.innerHTML = '<img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=80&h=80&fit=crop" alt="Mira IA"><div><div class="mira-bubble"><span></span><span></span><span></span></div><time>Mira sedang mengetik</time></div>';
+        messages.appendChild(typing);
+        messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
 
-        return bubble;
+        return typing;
     };
 
-    const respondWithDelay = (answer) => {
+    const isAdminRequest = (question) => /\b(konsultasi|konsultasikan|penawaran|kerja sama|kerjasama|hubungi saya|bertanya lebih lanjut|hubungi admin)\b/i.test(question);
+
+    const addAdminContactActions = () => {
+        if (messages.querySelector('[data-mira-admin-actions]')) return;
+
+        const actions = document.createElement('div');
+        actions.dataset.miraAdminActions = 'true';
+        actions.className = 'mira-admin-actions';
+        const whatsappUrl = siteContact.whatsapp_url || `https://wa.me/${String(contactPhone).replace(/\D/g, '')}`;
+        actions.innerHTML = `<a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Hubungi Admin via WhatsApp</a><a href="mailto:${contactEmail}"><i class="fas fa-envelope"></i> Kirim Email</a>`;
+        messages.appendChild(actions);
+        messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+    };
+
+    const respondWithDelay = (answer, question = '') => {
         isTyping = true;
         input.disabled = true;
         const typingBubble = addTypingMessage();
@@ -408,6 +434,7 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
         window.setTimeout(() => {
             typingBubble.remove();
             addMessage(answer);
+            if (isAdminRequest(question)) addAdminContactActions();
             input.disabled = false;
             isTyping = false;
             input.focus();
@@ -416,6 +443,10 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
 
     const getAnswer = (question) => {
         const normalized = question.toLowerCase();
+
+        if (isAdminRequest(question)) {
+            return 'Baik, permintaan Anda membutuhkan bantuan dari tim kami. Silakan hubungi admin melalui WhatsApp atau Email.';
+        }
 
         if (normalized.includes('halo') || normalized.includes('hai') || normalized.includes('pagi') || normalized.includes('siang') || normalized.includes('sore')) {
             return answers.greeting;
@@ -530,6 +561,7 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
     });
 
     closeButton?.addEventListener('click', closePanel);
+    minimizeButton?.addEventListener('click', closePanel);
     introOpenButton?.addEventListener('click', () => {
         if (chatState.profile) {
             openChat();
@@ -548,7 +580,7 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
             const prompt = button.dataset.chatbotPrompt || '';
             addMessage(button.textContent.trim(), 'user');
             openChat();
-            respondWithDelay(answers[prompt] || answers.default);
+            respondWithDelay(answers[prompt] || answers.default, button.textContent.trim());
         });
     });
 
@@ -593,6 +625,6 @@ document.querySelectorAll('[data-chatbot-toggle]').forEach((toggle) => {
         addMessage(question, 'user');
         input.value = '';
         updateContactMessage(question).catch((error) => console.error(error));
-        respondWithDelay(getAnswer(question));
+        respondWithDelay(getAnswer(question), question);
     });
 });
