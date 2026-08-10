@@ -95,6 +95,17 @@ class AdminInventoryItemController extends Controller
         $hasNewImages = $request->hasFile('image');
 
         if ($hasNewImages || $deletedImages->isNotEmpty()) {
+            $newImageCount = is_array($request->file('image'))
+                ? count($request->file('image'))
+                : ($request->hasFile('image') ? 1 : 0);
+            $totalAfterUpdate = $remainingPaths->count() + $newImageCount;
+
+            if ($totalAfterUpdate > 5) {
+                return back()
+                    ->withErrors(['image' => 'Total gambar maksimal 5. Saat ini ada '.$remainingPaths->count().' gambar tersisa, hapus dulu beberapa sebelum menambah yang baru.'])
+                    ->withInput();
+            }
+
             $newPaths = $hasNewImages ? $this->storeUploadedImages($request) : [];
 
             $paths = $remainingPaths
@@ -147,7 +158,7 @@ class AdminInventoryItemController extends Controller
             'procurement_date' => ['nullable', 'date'],
             'status' => ['required', 'in:tersedia,digunakan,perbaikan,hilang,tidak_aktif'],
             'additional_notes' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'array'],
+            'image' => ['nullable', 'array', 'max:5'],
             'image.*' => ['image', 'max:4096'],
             'deleted_images' => ['nullable', 'array'],
             'deleted_images.*' => ['string'],

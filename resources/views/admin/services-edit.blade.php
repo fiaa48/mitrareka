@@ -150,18 +150,18 @@
                         </div>
 
                         <!-- Masa Berlaku & Penerbit -->
-                        <div class="form-group">
+                        {{-- <div class="form-group">
                             <label><i class="fas fa-calendar-alt"></i> Masa Berlaku</label>
                             <div class="input-wrap">
                                 <input type="text" name="masa_berlaku" value="{{ old('masa_berlaku', $service->masa_berlaku) }}" placeholder="Contoh: 23-12-2026 atau 5 Tahun">
                             </div>
-                        </div>
-                        <div class="form-group">
+                        </div> --}}
+                        {{-- <div class="form-group">
                             <label><i class="fas fa-building"></i> Penerbit</label>
                             <div class="input-wrap">
                                 <input type="text" name="penerbit" value="{{ old('penerbit', $service->penerbit) }}" placeholder="Contoh: LPJK">
                             </div>
-                        </div>
+                        </div> --}}
 
                         <!-- Nama Layanan -->
                         <div class="form-group" style="grid-column:1/-1;">
@@ -191,19 +191,14 @@
 
                         <!-- ═══ GAMBAR ═══ -->
                         <div class="form-group" style="grid-column:1/-1;">
-                            <label><i class="fas fa-image"></i> Galeri Gambar</label>
+                            <label><i class="fas fa-image"></i> Gambar</label>
 
                             @if (count($oldImages) > 0)
+                                @php $url = $imageUrlFor($oldImages[0]); @endphp
                                 <div class="image-gallery" id="imageGallery">
-                                    @foreach ($oldImages as $index => $path)
-                                        @php $url = $imageUrlFor($path); @endphp
-                                        <div class="image-item" data-path="{{ $path }}">
-                                            <img src="{{ $url }}" alt="Gambar {{ $loop->iteration }}">
-                                            <button type="button" class="delete-btn" onclick="removeImage(this, '{{ $path }}')" aria-label="Hapus gambar">
-                                                <i class="fas fa-times"></i>
-                                            </button>
-                                        </div>
-                                    @endforeach
+                                    <div class="image-item">
+                                        <img src="{{ $url }}" alt="Gambar layanan">
+                                    </div>
                                 </div>
                             @else
                                 <div class="image-placeholder" id="imagePlaceholder">
@@ -211,22 +206,18 @@
                                     <span>Belum ada gambar</span>
                                 </div>
                             @endif
-
-                            <div id="deletedImagesContainer"></div>
                             <div id="newImageGalleryContainer"></div>
 
                             <div class="file-input-wrapper" style="margin-top:0.5rem;">
                                 <label for="imageUpload" class="file-label">
-                                    <i class="fas fa-upload"></i> Pilih Gambar
+                                    <i class="fas fa-upload"></i> {{ count($oldImages) > 0 ? 'Ganti Gambar' : 'Pilih Gambar' }}
                                 </label>
-                                <input type="file" name="image[]" id="imageUpload" accept="image/*" multiple>
+                                <input type="file" name="image" id="imageUpload" accept="image/*">
                                 <span class="file-name" id="fileNames">Tidak ada file dipilih</span>
                             </div>
-                            <span style="font-size:0.7rem;color:var(--text-muted);">Kosongkan jika tidak ingin menambah gambar. Jika diisi, gambar baru akan ditambahkan ke galeri.</span>
+                            <span style="font-size:0.7rem;color:var(--text-muted);">Hanya 1 gambar. Upload gambar baru untuk otomatis mengganti gambar lama.</span>
                             @error('image') <span class="error-text">{{ $message }}</span> @enderror
-                            @error('image.*') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
-
                         <!-- ═══ PDF (IKON MATA DIHAPUS) ═══ -->
                         {{-- <div class="form-group" style="grid-column:1/-1;">
                             <label><i class="fas fa-file-pdf"></i> Dokumen PDF</label>
@@ -274,7 +265,7 @@
                     </form>
                 </div>
             </div>
-        
+
 
 
 @endsection
@@ -322,101 +313,85 @@
             const html = document.documentElement;
             const savedTheme = localStorage.getItem('theme') || 'light';
             html.className = savedTheme;
-            themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            themeToggle.addEventListener('click', function() {
-                const current = html.classList.contains('dark') ? 'dark' : 'light';
-                const next = current === 'dark' ? 'light' : 'dark';
-                html.className = next;
-                localStorage.setItem('theme', next);
-                themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            });
+            if (themeToggle && themeIcon) {
+                themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                themeToggle.addEventListener('click', function() {
+                    const current = html.classList.contains('dark') ? 'dark' : 'light';
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    html.className = next;
+                    localStorage.setItem('theme', next);
+                    themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                });
+            }
 
-            // ── File input ──
+            // ── File input (1 gambar saja) ──
             const imageUpload = document.getElementById('imageUpload');
             const fileNamesSpan = document.getElementById('fileNames');
             const newGalleryContainer = document.getElementById('newImageGalleryContainer');
-            let selectedFiles = [];
+            let selectedFile = null;
 
-            function syncImageInput() {
-                const dataTransfer = new DataTransfer();
-                selectedFiles.forEach(file => dataTransfer.items.add(file));
-                imageUpload.files = dataTransfer.files;
-                fileNamesSpan.textContent = selectedFiles.length
-                    ? selectedFiles.map(file => file.name).join(', ')
-                    : 'Tidak ada file dipilih';
-            }
-
-            function renderNewGallery() {
+            function renderNewPreview() {
                 if (!newGalleryContainer) return;
 
-                if (selectedFiles.length === 0) {
+                if (!selectedFile) {
                     newGalleryContainer.innerHTML = '';
                     return;
                 }
 
-                let html = '<div class="image-gallery" style="margin-top:0.75rem;">';
-                selectedFiles.forEach((file, index) => {
-                    html += `
-                        <div class="image-item" data-file-index="${index}">
-                            <img src="${URL.createObjectURL(file)}" alt="Gambar baru ${index + 1}">
-                            <button type="button" class="delete-btn" onclick="removePreviewImage(${index})" aria-label="Hapus gambar baru">
+                newGalleryContainer.innerHTML = `
+                    <div class="image-gallery" style="margin-top:0.75rem;">
+                        <div class="image-item">
+                            <img src="${URL.createObjectURL(selectedFile)}" alt="Gambar baru">
+                            <button type="button" class="delete-btn" onclick="removeNewPreview()" aria-label="Batal ganti gambar">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
-                    `;
-                });
-                html += '</div>';
-                newGalleryContainer.innerHTML = html;
+                    </div>
+                `;
             }
 
-            window.removePreviewImage = function(index) {
-                selectedFiles.splice(index, 1);
-                syncImageInput();
-                renderNewGallery();
+            window.removeNewPreview = function() {
+                selectedFile = null;
+                imageUpload.value = '';
+                fileNamesSpan.textContent = 'Tidak ada file dipilih';
+                renderNewPreview();
             };
 
             if (imageUpload && fileNamesSpan) {
                 imageUpload.addEventListener('change', function() {
-                    selectedFiles = selectedFiles.concat(Array.from(this.files));
-                    syncImageInput();
-                    renderNewGallery();
-                });
-            }
-            const pdfUpload = document.getElementById('pdfUpload');
-            const pdfFileNameSpan = document.getElementById('pdfFileName');
-            if (pdfUpload && pdfFileNameSpan) {
-                pdfUpload.addEventListener('change', function() {
-                    if (this.files.length > 0) {
-                        pdfFileNameSpan.textContent = this.files[0].name;
-                    } else {
-                        pdfFileNameSpan.textContent = 'Tidak ada file dipilih';
-                    }
+                    selectedFile = this.files[0] || null;
+                    fileNamesSpan.textContent = selectedFile ? selectedFile.name : 'Tidak ada file dipilih';
+                    renderNewPreview();
                 });
             }
 
-            // ── Hapus gambar ──
-            window.removeImage = function(button, imagePath) {
-                const container = button.closest('.image-item');
-                if (container) {
-                    container.remove();
-                    const deletedContainer = document.getElementById('deletedImagesContainer');
-                    const hiddenInput = document.createElement('input');
-                    hiddenInput.type = 'hidden';
-                    hiddenInput.name = 'deleted_images[]';
-                    hiddenInput.value = imagePath;
-                    deletedContainer.appendChild(hiddenInput);
-                    const gallery = document.getElementById('imageGallery');
-                    if (gallery && gallery.children.length === 0) {
-                        const placeholder = document.createElement('div');
-                        placeholder.className = 'image-placeholder';
-                        placeholder.id = 'imagePlaceholder';
-                        placeholder.innerHTML = '<i class="fas fa-image"></i><span>Belum ada gambar</span>';
-                        gallery.parentNode.insertBefore(placeholder, gallery.nextSibling);
-                        gallery.remove();
-                    }
-                }
-            };
+//             // ── Hapus gambar ──
+//             window.removeImage = function(button) {
+//                 const container = button.closest('.image-item');
+//                 if (container) {
+//                     container.remove();
+//                     document.getElementById('removeImageInput').value = '1';
+//                     const gallery = document.getElementById('imageGallery');
+//                     if (gallery) {
+//                         const placeholder = document.createElement('div');
+//                         placeholder.className = 'image-placeholder';
+//                         placeholder.id = 'imagePlaceholder';
+//                         placeholder.innerHTML = '<i class="fas fa-image"></i><span>Belum ada gambar</span>';
+//                         gallery.parentNode.insertBefore(placeholder, gallery.nextSibling);
+//                         gallery.remove();
+//                     }
+//                 }
+//             };
 
+// Ringkasan perilaku setelah ini:
+
+// Kalau belum ada gambar → muncul tombol "Pilih Gambar".
+// Kalau sudah ada gambar → muncul tombol "Ganti Gambar"; upload file baru otomatis akan menggantikan yang lama (gambar lama ke-delete dari storage saat disimpan).
+// Klik icon silang pada gambar lama = tandai untuk dihapus (tanpa gambar pengganti) saat form disimpan.
+
+// Satu hal yang perlu kamu pastikan dulu: file services-create.blade.php (form Tambah Layanan) — apakah strukturnya sama persis kayak input gambar di edit ini? Kalau iya, saya perlu lihat isinya juga supaya bisa disesuaikan jadi single-image juga (form create biasanya lebih simpel karena belum ada gambar lama). Tolong kirim file itu.
+
+Ingin diberi tahu saat Claude m
             // ── 3D Tilt ──
             const card = document.getElementById('formCard');
             if (card && !('ontouchstart' in window) && window.innerWidth > 1024) {

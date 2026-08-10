@@ -60,7 +60,7 @@
         .portfolio-hero-upload{padding:10px;border:1px dashed rgba(21,153,211,.42);border-radius:10px;background:rgba(21,153,211,.04)}
         .portfolio-hero-remove{display:block;margin-top:10px;color:#c2410c;font-size:.76rem;font-weight:700}.portfolio-hero-save{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}.portfolio-hero-save small{color:var(--text-muted);line-height:1.45}
         @media(max-width:760px){.portfolio-hero-editor{grid-template-columns:1fr;padding:18px}.portfolio-hero-preview{min-height:180px}.portfolio-hero-fields{grid-template-columns:1fr}.portfolio-hero-fields .hero-field.full{grid-column:auto}.portfolio-hero-save{grid-column:auto;align-items:flex-start;flex-direction:column}}
-        
+
         .badge-category {
             background: rgba(21,153,211,0.06);
             color: #1599d3;
@@ -142,7 +142,7 @@
 
     <!-- â”€â”€â”€ TABLE â”€â”€â”€ -->
     <div class="card-section" style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;box-shadow:0 2px 8px var(--shadow-color);overflow:hidden;">
-        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--border-color);">
+        <div class="card-header" style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--border-color);">
             <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start;">
                 <div>
                     <h2 style="display:flex;align-items:center;gap:8px;margin:0;color:var(--text-primary);font-size:1.05rem;font-weight:800;"><i class="fas fa-list-ul" style="color:#1599d3;"></i> Daftar Project</h2>
@@ -150,7 +150,7 @@
                         Menampilkan daftar semua project portofolio. Gunakan fitur pencarian atau klik judul kolom untuk mengurutkan.
                     </p>
                 </div>
-                
+
                 <!-- Inline Filter Form -->
                 <form method="GET" action="{{ route('portfolio.index') }}" style="display:flex; gap:8px; align-items:center; margin:0; flex-wrap:wrap;">
                     <!-- Search -->
@@ -158,7 +158,7 @@
                         <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem;"></i>
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari..." style="padding: 8px 12px 8px 32px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.8rem; background: var(--input-bg); color: var(--text-primary); width: 250px; outline:none;" onkeypress="if(event.key === 'Enter') this.form.submit()">
                     </div>
-                    
+
                     <!-- Filter Kategori -->
                     <div style="position:relative;">
                         <i class="fas fa-filter" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem;"></i>
@@ -181,9 +181,9 @@
 
             <!-- Action Buttons -->
             <div style="display:flex;gap:12px;flex-wrap:wrap; align-items:center;">
-                <a href="{{ route('admin.portfolio-page.edit') }}" style="display:inline-flex;align-items:center;gap:6px;padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.8rem;font-weight:700;color:var(--text-secondary);background:transparent;border:1px solid var(--border-color);text-decoration:none;">
+                {{-- <a href="{{ route('admin.portfolio-page.edit') }}" style="display:inline-flex;align-items:center;gap:6px;padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.8rem;font-weight:700;color:var(--text-secondary);background:transparent;border:1px solid var(--border-color);text-decoration:none;">
                     <i class="fas fa-sliders"></i> Pengaturan
-                </a>
+                </a> --}}
                 <a href="/admin/portfolio/create" style="display:inline-flex;align-items:center;gap:8px;padding:.6rem 1.2rem;border:0;border-radius:.75rem;background:#07113d;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;cursor:pointer;transition:.2s;">
                     <i class="fas fa-plus"></i> Tambah Project
                 </a>
@@ -195,7 +195,7 @@
                 <x-table.row>
                     <x-table.heading>
                         <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'title', 'sort_dir' => request('sort_by') == 'title' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
-                            Project 
+                            Project
                             @if(request('sort_by') == 'title')
                                 <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
                             @else
@@ -205,7 +205,7 @@
                     </x-table.heading>
                     <x-table.heading>
                         <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'client', 'sort_dir' => request('sort_by') == 'client' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
-                            Detail 
+                            Detail
                             @if(request('sort_by') == 'client')
                                 <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
                             @else
@@ -215,7 +215,7 @@
                     </x-table.heading>
                     <x-table.heading>
                         <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'is_published', 'sort_dir' => request('sort_by') == 'is_published' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
-                            Status 
+                            Status
                             @if(request('sort_by') == 'is_published')
                                 <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
                             @else

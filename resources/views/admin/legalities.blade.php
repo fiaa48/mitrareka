@@ -55,7 +55,7 @@
 
 <form id="legalitiesForm" method="POST" action="{{ route('admin.legalities.update') }}" class="bg-white border border-slate-200 shadow-sm rounded-3xl overflow-hidden mb-8">
     @csrf @method('PUT')
-    
+
     <div class="p-6 sm:p-8 border-b border-slate-200 bg-slate-50/50">
         <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
             <i class="fas fa-file-signature text-[#1599d3]"></i> Form Legalitas Perusahaan
@@ -64,7 +64,7 @@
     </div>
 
     <div class="p-6 sm:p-8 space-y-10">
-        
+
         <!-- Dokumen Utama -->
         <div>
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
@@ -75,7 +75,7 @@
                     <i class="fas fa-plus"></i> Tambah Dokumen
                 </button>
             </div>
-            
+
             <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap min-w-[700px]">
@@ -122,7 +122,7 @@
                     <i class="fas fa-plus"></i> Tambah SBU
                 </button>
             </div>
-            
+
             <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap min-w-[700px]">
@@ -173,7 +173,7 @@
                     <i class="fas fa-plus"></i> Tambah Bidang
                 </button>
             </div>
-            
+
             <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm max-w-2xl">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap">
@@ -218,17 +218,17 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        
+
         // Handle Dynamic Tables
         document.querySelectorAll('[data-add-row]').forEach(button => {
             button.addEventListener('click', () => {
                 const targetId = button.getAttribute('data-add-row');
                 const tbody = document.getElementById(targetId);
                 const index = Date.now(); // Unique index
-                
+
                 const tr = document.createElement('tr');
                 tr.className = 'group hover:bg-slate-50/50 transition-colors';
-                
+
                 if (targetId === 'documents') {
                     tr.innerHTML = `
                         <td class="px-4 py-2.5">
@@ -278,9 +278,9 @@
                         </td>
                     `;
                 }
-                
+
                 tbody.appendChild(tr);
-                
+
                 // Focus on the first input of the newly added row
                 setTimeout(() => {
                     tr.querySelector('input').focus();

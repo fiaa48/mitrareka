@@ -61,7 +61,7 @@ window.confirmDialog = function({ title, description, confirmText, cancelText, v
     const actionBtn = document.getElementById('globalConfirmActionBtn');
 
     titleEl.textContent = title || 'Apakah Anda yakin?';
-    descEl.textContent = description || 'Tindakan ini tidak dapat dibatalkan.';
+    descEl.innerHTML = description || 'Tindakan ini tidak dapat dibatalkan.';
     cancelBtn.textContent = cancelText || 'Batal';
     actionBtn.textContent = confirmText || 'Ya, Lanjutkan';
 
@@ -83,13 +83,13 @@ window.confirmDialog = function({ title, description, confirmText, cancelText, v
     // Clean up old event listeners by cloning
     const newCancelBtn = cancelBtn.cloneNode(true);
     cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
-    
+
     const newActionBtn = actionBtn.cloneNode(true);
     actionBtn.parentNode.replaceChild(newActionBtn, actionBtn);
 
     newCancelBtn.addEventListener('click', closeDialog);
     newActionBtn.addEventListener('click', handleConfirm);
-    
+
     overlay.classList.add('active');
 };
 </script>

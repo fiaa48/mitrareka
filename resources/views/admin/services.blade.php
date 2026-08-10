@@ -383,19 +383,19 @@
 
                 <!-- Stats -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                    <x-stat-card 
+                    <x-stat-card
                         title="Total Layanan"
                         value="{{ $services->count() }}"
                         icon="fas fa-cubes"
                         colorTheme="primary"
                     />
-                    <x-stat-card 
+                    <x-stat-card
                         title="Konstruksi"
                         value="{{ $constructionCount }}"
                         icon="fas fa-hard-hat"
                         colorTheme="warning"
                     />
-                    <x-stat-card 
+                    <x-stat-card
                         title="Non-Konstruksi"
                         value="{{ $nonConstructionCount }}"
                         icon="fas fa-file-alt"
@@ -413,7 +413,7 @@
                                     Menampilkan daftar semua layanan. Gunakan fitur pencarian atau klik judul kolom untuk mengurutkan.
                                 </p>
                             </div>
-                            
+
                             <!-- Inline Filter Form (Left Side) -->
                             <form method="GET" action="{{ route('layanan.index') }}" style="display:flex; gap:8px; align-items:center; margin:0; flex-wrap:wrap;">
                                 <input type="hidden" name="category" value="{{ request('category') }}">
@@ -422,7 +422,7 @@
                                     <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem;"></i>
                                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari..." style="padding: 8px 12px 8px 32px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.8rem; background: var(--input-bg); color: var(--text-primary); width: 200px; outline:none;" onkeypress="if(event.key === 'Enter') this.form.submit()">
                                 </div>
-                                
+
                                 <!-- Filter Jenis -->
                                 <div style="position:relative;">
                                     <i class="fas fa-filter" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem;"></i>
@@ -444,9 +444,9 @@
 
                         <!-- Action Buttons (Right Side) -->
                         <div style="display:flex;gap:12px;flex-wrap:wrap; align-items:center;">
-                            <a href="{{ route('admin.survey-services.index') }}" class="btn-primary" style="background:#0f766e;">
+                            {{-- <a href="{{ route('admin.survey-services.index') }}" class="btn-primary" style="background:#0f766e;">
                                 <i class="fas fa-map-marked-alt"></i> Jasa Survei
-                            </a>
+                            </a> --}}
                             <a href="/admin/layanan/create" class="btn-primary">
                                 <i class="fas fa-plus"></i> Tambah Layanan
                             </a>
@@ -458,7 +458,7 @@
                             <x-table.row>
                                 <x-table.heading>
                                     <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'title', 'sort_dir' => request('sort_by') == 'title' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
-                                        Layanan 
+                                        Layanan
                                         @if(request('sort_by') == 'title')
                                             <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
                                         @else
@@ -468,7 +468,7 @@
                                 </x-table.heading>
                                 <x-table.heading>
                                     <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'code', 'sort_dir' => request('sort_by') == 'code' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
-                                        Kode 
+                                        Kode
                                         @if(request('sort_by') == 'code')
                                             <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
                                         @else
@@ -478,7 +478,7 @@
                                 </x-table.heading>
                                 <x-table.heading>
                                     <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'is_published', 'sort_dir' => request('sort_by') == 'is_published' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
-                                        Status 
+                                        Status
                                         @if(request('sort_by') == 'is_published')
                                             <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
                                         @else
@@ -506,7 +506,7 @@
                                         </div>
                                     </x-table.cell>
                                     <x-table.cell style="font-size:0.85rem;color:var(--text-secondary);">
-                                        {{ $service->service_code ?: '—' }}
+                                        {{ $service->code ?: '—' }}
                                     </x-table.cell>
                                     <x-table.cell>
                                         <span class="badge-status {{ $service->is_published ? 'badge-live' : 'badge-draft' }}">
@@ -547,7 +547,7 @@
                         </tbody>
                     </x-table>
                 </div>
-            
+
 
 </main>
     </div>

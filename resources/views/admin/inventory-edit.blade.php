@@ -540,7 +540,7 @@
         }
 
         /* ─── Responsive ─── */
-        
+
             .sidebar.open { transform: translateX(0); }
             .sidebar-overlay {
                 display: none;
@@ -555,7 +555,7 @@
             .topbar { padding: 12px 16px; }
             .topbar-title h1 { font-size: 1.2rem; }
         }
-        
+
             .sidebar-overlay { display: none !important; }
             .menu-trigger { display: none !important; }
         }
@@ -747,13 +747,14 @@
 
                                 <!-- Custom File Input (tanpa "No file chosen") -->
                                 <div class="file-input-wrapper" style="margin-top:0.75rem;">
-                                    <label for="imageUpload" class="file-label">
+                                    <label for="imageUpload" class="file-label" id="fileLabel">
                                         <i class="fas fa-upload"></i> Pilih Gambar
                                     </label>
                                     <input type="file" name="image[]" id="imageUpload" accept="image/*" multiple>
                                     <span class="file-name" id="fileNames">Tidak ada file dipilih</span>
                                 </div>
-                                <span class="helper-text">Kosongkan jika tidak ingin menambah gambar. Jika diisi, gambar baru akan ditambahkan ke galeri yang sudah ada.</span>
+                                <span class="helper-text">Kosongkan jika tidak ingin menambah gambar. Jika diisi, gambar baru akan ditambahkan ke galeri yang sudah ada. Maksimal 5 gambar total.</span>
+                                <span class="error-text" id="imageLimitWarning" style="display:none;">Jumlah gambar sudah mencapai batas maksimal (5). Hapus gambar lain dulu untuk menambah yang baru.</span>
                                 @error('image') <span class="error-text">{{ $message }}</span> @enderror
                                 @error('image.*') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
@@ -774,7 +775,7 @@
                     </form>
                 </div>
 
-            
+
 
 </main>
     </div>
@@ -878,15 +879,16 @@
             const html = document.documentElement;
             const savedTheme = localStorage.getItem('theme') || 'light';
             html.className = savedTheme;
-            themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-
-            themeToggle.addEventListener('click', function() {
-                const current = html.classList.contains('dark') ? 'dark' : 'light';
-                const next = current === 'dark' ? 'light' : 'dark';
-                html.className = next;
-                localStorage.setItem('theme', next);
-                themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            });
+            if (themeToggle && themeIcon) {
+                themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                themeToggle.addEventListener('click', function() {
+                    const current = html.classList.contains('dark') ? 'dark' : 'light';
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    html.className = next;
+                    localStorage.setItem('theme', next);
+                    themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                });
+            }
 
             // ── Ikon Mata ──
             document.querySelectorAll('[data-toggle]').forEach(btn => {
@@ -899,11 +901,29 @@
                 });
             });
 
-            // ── File input: tampilkan nama file ──
+            // ── File input: maks 5 gambar total ──
+            const MAX_IMAGES = 5;
             const imageUpload = document.getElementById('imageUpload');
             const fileNamesSpan = document.getElementById('fileNames');
+            const fileLabel = document.getElementById('fileLabel');
+            const imageLimitWarning = document.getElementById('imageLimitWarning');
             const newGalleryContainer = document.getElementById('newImageGalleryContainer');
             let selectedFiles = [];
+            let existingImageCount = document.querySelectorAll('#imageGallery .image-item').length;
+
+            function currentTotal() {
+                return existingImageCount + selectedFiles.length;
+            }
+
+            function updateLimitUI() {
+                const reachedLimit = currentTotal() >= MAX_IMAGES;
+                if (fileLabel) {
+                    fileLabel.style.pointerEvents = reachedLimit ? 'none' : '';
+                    fileLabel.style.opacity = reachedLimit ? '0.5' : '';
+                }
+                if (imageUpload) imageUpload.disabled = reachedLimit;
+                if (imageLimitWarning) imageLimitWarning.style.display = reachedLimit ? 'block' : 'none';
+            }
 
             function renderNewGallery(files) {
                 if (!newGalleryContainer) return;
@@ -929,15 +949,6 @@
                 newGalleryContainer.innerHTML = html;
             }
 
-            if (imageUpload && fileNamesSpan) {
-                imageUpload.addEventListener('change', function() {
-                    const files = Array.from(this.files);
-                    selectedFiles = selectedFiles.concat(files);
-                    syncImageInput();
-                    renderNewGallery(selectedFiles);
-                });
-            }
-
             function syncImageInput() {
                 const dataTransfer = new DataTransfer();
                 selectedFiles.forEach(file => dataTransfer.items.add(file));
@@ -947,11 +958,33 @@
                     : 'Tidak ada file dipilih';
             }
 
+            if (imageUpload && fileNamesSpan) {
+                imageUpload.addEventListener('change', function() {
+                    const incoming = Array.from(this.files);
+                    const availableSlots = MAX_IMAGES - currentTotal();
+
+                    if (availableSlots <= 0) {
+                        this.value = '';
+                        updateLimitUI();
+                        return;
+                    }
+
+                    const toAdd = incoming.slice(0, availableSlots);
+                    selectedFiles = selectedFiles.concat(toAdd);
+                    syncImageInput();
+                    renderNewGallery(selectedFiles);
+                    updateLimitUI();
+                });
+            }
+
             window.removePreviewImage = function(index) {
                 selectedFiles.splice(index, 1);
                 syncImageInput();
                 renderNewGallery(selectedFiles);
+                updateLimitUI();
             };
+
+            updateLimitUI();
 
             // ── Hapus gambar dengan tombol silang ──
             window.removeImage = function(button) {
@@ -961,6 +994,7 @@
 
                     // Hapus container dari DOM
                     container.remove();
+                    existingImageCount = Math.max(0, existingImageCount - 1);
 
                     // Tambahkan hidden input untuk gambar yang dihapus (untuk dikirim via form)
                     const deletedContainer = document.getElementById('deletedImagesContainer');
@@ -982,9 +1016,10 @@
                         gallery.parentNode.insertBefore(placeholder, gallery.nextSibling);
                         gallery.remove();
                     }
+
+                    updateLimitUI();
                 }
             };
-
             // ── Modal Tambah Kategori ──
             const modal = document.getElementById('categoryModal');
             const openModalBtn = document.getElementById('openModalBtn');

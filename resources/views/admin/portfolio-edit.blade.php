@@ -157,7 +157,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
+                        {{-- <div class="form-group">
                             <label><i class="fas fa-map"></i> Provinsi</label>
                             <div class="input-wrap">
                                 <select name="province">
@@ -168,7 +168,7 @@
                                 </select>
                             </div>
                             @error('province') <span class="error-text">{{ $message }}</span> @enderror
-                        </div>
+                        </div> --}}
 
                         <div class="form-group">
                             <label><i class="fas fa-map-marker-alt"></i> Lokasi</label>
@@ -195,16 +195,6 @@
                         </div>
 
                         <!-- ════════════════════════════════════════════════════════════ -->
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label><i class="fas fa-image"></i> Foto Latar Detail</label>
-                            @if ($project->coverImageUrl())
-                                <div style="display:flex;align-items:center;gap:12px;margin:0 0 10px;"><img src="{{ $project->coverImageUrl() }}" alt="Foto latar saat ini" style="width:120px;height:76px;object-fit:cover;border-radius:8px"><label style="font-size:.8rem"><input type="checkbox" name="remove_cover_image" value="1"> Hapus foto latar</label></div>
-                            @endif
-                            <div class="input-wrap"><input type="file" name="cover_image" accept="image/*"></div>
-                            <small style="display:block;margin-top:8px;color:var(--text-muted)">Unggah foto baru untuk mengganti foto utama detail di halaman website.</small>
-                            @error('cover_image') <span class="error-text">{{ $message }}</span> @enderror
-                        </div>
-
                         <!-- BAGIAN GAMBAR - DESAIN BARU                              -->
                         <!-- ════════════════════════════════════════════════════════════ -->
                         <div class="form-group" style="grid-column:1/-1;">
@@ -254,7 +244,7 @@
                     </form>
                 </div>
 
-            
+
 
 </main>
     </div>
@@ -303,14 +293,16 @@
             const html = document.documentElement;
             const savedTheme = localStorage.getItem('theme') || 'light';
             html.className = savedTheme;
-            themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            themeToggle.addEventListener('click', function() {
-                const current = html.classList.contains('dark') ? 'dark' : 'light';
-                const next = current === 'dark' ? 'light' : 'dark';
-                html.className = next;
-                localStorage.setItem('theme', next);
-                themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            });
+            if (themeToggle && themeIcon) {
+                themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                themeToggle.addEventListener('click', function() {
+                    const current = html.classList.contains('dark') ? 'dark' : 'light';
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    html.className = next;
+                    localStorage.setItem('theme', next);
+                    themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                });
+            }
 
             // ── File input: tampilkan nama file ──
             const imageUpload = document.getElementById('imageUpload');

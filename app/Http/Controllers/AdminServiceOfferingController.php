@@ -43,9 +43,9 @@ class AdminServiceOfferingController extends Controller
         $data = $this->validatedData($request);
 
         if ($request->hasFile('image')) {
-            $paths = $this->storeUploadedImages($request);
-            $data['image_path'] = $paths[0] ?? null;
-            $data['image_paths'] = $paths;
+            $path = $request->file('image')->store('service-offerings', 'public');
+            $data['image_path'] = $path;
+            $data['image_paths'] = [$path];
         }
 
         // ─── PERBAIKAN: Simpan nama asli PDF ───
@@ -74,39 +74,17 @@ class AdminServiceOfferingController extends Controller
     {
         $data = $this->validatedData($request);
 
-        // Path gambar yang dicentang untuk dihapus dari form edit.
-        $deletedImages = collect($request->input('deleted_images', []));
+        if ($request->hasFile('image')) {
+            $oldPath = $layanan->image_path;
 
-        // Sisa gambar lama setelah yang dihapus dibuang.
-        $remainingPaths = collect($layanan->imagePaths())
-            ->reject(fn (string $path) => $deletedImages->contains($path))
-            ->values();
-
-        $hasNewImages = $request->hasFile('image');
-
-        if ($hasNewImages || $deletedImages->isNotEmpty()) {
-            $newPaths = $hasNewImages ? $this->storeUploadedImages($request) : [];
-
-            $paths = $remainingPaths
-                ->concat($newPaths)
-                ->unique()
-                ->values()
-                ->all();
-
-            foreach ($deletedImages as $deletedPath) {
-                if (! str_starts_with($deletedPath, 'http') && ! str_starts_with($deletedPath, 'images/')) {
-                    Storage::disk('public')->delete($deletedPath);
-                }
+            if ($oldPath && ! str_starts_with($oldPath, 'http') && ! str_starts_with($oldPath, 'images/')) {
+                Storage::disk('public')->delete($oldPath);
             }
 
-            $data['image_path'] = $paths[0] ?? null;
-            $data['image_paths'] = $paths;
-
-            if (empty($paths)) {
-                $data['legacy_image'] = null;
-            }
+            $newPath = $request->file('image')->store('service-offerings', 'public');
+            $data['image_path'] = $newPath;
+            $data['image_paths'] = [$newPath];
         }
-
         // ─── PERBAIKAN: Update PDF dengan nama asli ───
         if ($request->hasFile('pdf')) {
             $this->deleteStoredPdf($layanan);
@@ -144,8 +122,7 @@ class AdminServiceOfferingController extends Controller
             'title' => ['required', 'string', 'max:180'],
             'summary' => ['required', 'string', 'max:1200'],
             'items' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'array'],
-            'image.*' => ['image', 'max:4096'],
+            'image' => ['nullable', 'image', 'max:4096'],
             'deleted_images' => ['nullable', 'array'],
             'deleted_images.*' => ['string'],
             'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],

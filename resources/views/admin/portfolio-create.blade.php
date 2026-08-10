@@ -293,7 +293,7 @@
         }
 
         /* ─── Responsive ─── */
-        
+
             .sidebar.open { transform: translateX(0); }
             .sidebar-overlay {
                 display: none;
@@ -324,7 +324,7 @@
             .image-preview { max-height: 150px; }
         }
 
-        
+
             .sidebar-overlay { display: none !important; }
             .menu-trigger { display: none !important; }
         }
@@ -405,7 +405,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
+                        {{-- <div class="form-group">
                             <label><i class="fas fa-map"></i> Provinsi</label>
                             <div class="input-wrap">
                                 <select name="province">
@@ -416,7 +416,7 @@
                                 </select>
                             </div>
                             @error('province') <span class="error-text">{{ $message }}</span> @enderror
-                        </div>
+                        </div> --}}
 
                         <div class="form-group">
                             <label><i class="fas fa-map-marker-alt"></i> Lokasi</label>
@@ -443,13 +443,6 @@
                         </div>
 
                         <!-- ════════════════════════════════════════════════════════════ -->
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label><i class="fas fa-image"></i> Foto Latar Detail</label>
-                            <div class="input-wrap"><input type="file" name="cover_image" accept="image/*"></div>
-                            <small style="display:block;margin-top:8px;color:var(--text-muted)">Opsional. Foto ini menjadi foto utama pada halaman detail Portofolio di website.</small>
-                            @error('cover_image') <span class="error-text">{{ $message }}</span> @enderror
-                        </div>
-
                         <!-- GAMBAR PROJECT (DESAIN SAMA DENGAN EDIT)                 -->
                         <!-- ════════════════════════════════════════════════════════════ -->
                         <div class="form-group" style="grid-column:1/-1;">
@@ -492,7 +485,7 @@
                     </form>
                 </div>
 
-            
+
 
 </main>
     </div>

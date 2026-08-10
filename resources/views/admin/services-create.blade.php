@@ -131,18 +131,18 @@
                         </div>
 
                         <!-- Masa Berlaku & Penerbit -->
-                        <div class="form-group">
+                        {{-- <div class="form-group">
                             <label><i class="fas fa-calendar-alt"></i> Masa Berlaku</label>
                             <div class="input-wrap">
                                 <input type="text" name="masa_berlaku" value="{{ old('masa_berlaku') }}" placeholder="Contoh: 5 tahun">
                             </div>
-                        </div>
-                        <div class="form-group">
+                        </div> --}}
+                        {{-- <div class="form-group">
                             <label><i class="fas fa-building"></i> Penerbit</label>
                             <div class="input-wrap">
                                 <input type="text" name="penerbit" value="{{ old('penerbit') }}" placeholder="Contoh: LPJK">
                             </div>
-                        </div>
+                        </div> --}}
 
                         <!-- Nama Layanan -->
                         <div class="form-group" style="grid-column:1/-1;">
@@ -174,7 +174,7 @@
                         <!-- BAGIAN GAMBAR - Desain Baru                                -->
                         <!-- ════════════════════════════════════════════════════════════ -->
                         <div class="form-group" style="grid-column:1/-1;">
-                            <label><i class="fas fa-image"></i> Galeri Gambar</label>
+                            <label><i class="fas fa-image"></i> Gambar</label>
 
                             <!-- Preview gambar yang baru diupload (akan muncul via JS) -->
                             <div class="image-gallery" id="imageGallery"></div>
@@ -187,12 +187,11 @@
                                 <label for="imageUpload" class="file-label">
                                     <i class="fas fa-upload"></i> Pilih Gambar
                                 </label>
-                                <input type="file" name="image[]" id="imageUpload" accept="image/*" multiple>
+                                <input type="file" name="image" id="imageUpload" accept="image/*">
                                 <span class="file-name" id="fileNames">Tidak ada file dipilih</span>
                             </div>
-                            <span style="font-size:0.7rem;color:var(--text-muted);">Untuk Jasa Survei, pilih semua foto dokumentasi yang ingin ditampilkan di galeri. Tidak ada batas jumlah dari form.</span>
+                            <span style="font-size:0.7rem;color:var(--text-muted);">Hanya 1 gambar per layanan.</span>
                             @error('image') <span class="error-text">{{ $message }}</span> @enderror
-                            @error('image.*') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
 
                         <!-- ════════════════════════════════════════════════════════════ -->
@@ -229,7 +228,7 @@
                     </form>
                 </div>
             </div>
-        
+
 
 
 @endsection
@@ -286,51 +285,43 @@
                 themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
             });
 
-            // ── File input: tampilkan nama file ──
+            // ── File input: 1 gambar saja ──
             const imageUpload = document.getElementById('imageUpload');
             const fileNamesSpan = document.getElementById('fileNames');
             const imageGallery = document.getElementById('imageGallery');
             const imagePlaceholder = document.getElementById('imagePlaceholder');
-            let selectedFiles = [];
-
-            function syncImageInput() {
-                const dataTransfer = new DataTransfer();
-                selectedFiles.forEach(file => dataTransfer.items.add(file));
-                imageUpload.files = dataTransfer.files;
-                fileNamesSpan.textContent = selectedFiles.length
-                    ? selectedFiles.map(file => file.name).join(', ')
-                    : 'Tidak ada file dipilih';
-            }
+            let selectedFile = null;
 
             function renderImageGallery() {
                 if (!imageGallery || !imagePlaceholder) return;
 
                 imageGallery.innerHTML = '';
-                imagePlaceholder.style.display = selectedFiles.length ? 'none' : 'flex';
+                imagePlaceholder.style.display = selectedFile ? 'none' : 'flex';
 
-                selectedFiles.forEach((file, index) => {
+                if (selectedFile) {
                     const item = document.createElement('div');
                     item.className = 'image-item';
                     item.innerHTML = `
-                        <img src="${URL.createObjectURL(file)}" alt="Gambar ${index + 1}">
-                        <button type="button" class="remove-btn" onclick="removePreviewImage(${index})" aria-label="Hapus gambar">
+                        <img src="${URL.createObjectURL(selectedFile)}" alt="Gambar layanan">
+                        <button type="button" class="remove-btn" onclick="removePreviewImage()" aria-label="Hapus gambar">
                             <i class="fas fa-times"></i>
                         </button>
                     `;
                     imageGallery.appendChild(item);
-                });
+                }
             }
 
-            window.removePreviewImage = function(index) {
-                selectedFiles.splice(index, 1);
-                syncImageInput();
+            window.removePreviewImage = function() {
+                selectedFile = null;
+                imageUpload.value = '';
+                fileNamesSpan.textContent = 'Tidak ada file dipilih';
                 renderImageGallery();
             };
 
             if (imageUpload && fileNamesSpan) {
                 imageUpload.addEventListener('change', function() {
-                    selectedFiles = selectedFiles.concat(Array.from(this.files));
-                    syncImageInput();
+                    selectedFile = this.files[0] || null;
+                    fileNamesSpan.textContent = selectedFile ? selectedFile.name : 'Tidak ada file dipilih';
                     renderImageGallery();
                 });
             }

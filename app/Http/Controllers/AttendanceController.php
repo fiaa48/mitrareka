@@ -84,18 +84,30 @@ class AttendanceController extends Controller
     public function updateProfile(Request $request): RedirectResponse
     {
         $employee = $this->employee();
+
+        if (blank($request->input('password'))) {
+            $request->request->remove('password_confirmation');
+        }
+
         $data = $request->validate([
             'username' => ['nullable', 'string', 'max:50', Rule::unique('employees', 'username')->ignore($employee->id)],
             'photo' => ['nullable', 'image', 'max:5120'],
+            'current_password' => ['nullable', 'string', 'required_with:password'],
             'password' => ['nullable', 'string', 'min:4', 'max:100', 'confirmed'],
         ]);
+
+        if (filled($data['password'] ?? null)) {
+            if (! $employee->pin_hash || ! Hash::check($data['current_password'] ?? '', $employee->pin_hash)) {
+                return back()->withErrors(['current_password' => 'Password lama tidak sesuai.'])->withInput();
+            }
+            $data['pin_hash'] = Hash::make($data['password']);
+        }
+
         if ($request->hasFile('photo')) {
             $data['photo_path'] = $request->file('photo')->store('employee-profiles', 'public');
         }
-        if (filled($data['password'] ?? null)) {
-            $data['pin_hash'] = Hash::make($data['password']);
-        }
-        unset($data['photo'], $data['password']);
+
+        unset($data['photo'], $data['password'], $data['current_password']);
         $employee->update($data);
 
         return back()->with('status', 'Profil berhasil diperbarui.');

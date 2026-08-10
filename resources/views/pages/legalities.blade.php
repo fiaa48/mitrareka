@@ -61,19 +61,19 @@
                     }
                 }
 
-                // 2. Ambil data dokumen layanan dari database (model ServiceOffering)
-                if (isset($serviceDocuments) && $serviceDocuments->isNotEmpty()) {
-                    foreach ($serviceDocuments as $service) {
-                        $allItems->push([
-                            'code'   => $service->code ?: ($service->type === 'construction' ? 'KON' : 'NON'),
-                            'title'  => $service->title,
-                            'valid'  => $service->masa_berlaku ?: '—',
-                            'issuer' => $service->penerbit ?: '—',
-                            'type'   => 'service',
-                            'color'  => '#1599d3',
-                        ]);
-                    }
-                }
+                // // 2. Ambil data dokumen layanan dari database (model ServiceOffering)
+                // if (isset($serviceDocuments) && $serviceDocuments->isNotEmpty()) {
+                //     foreach ($serviceDocuments as $service) {
+                //         $allItems->push([
+                //             'code'   => $service->code ?: ($service->type === 'construction' ? 'KON' : 'NON'),
+                //             'title'  => $service->title,
+                //             'valid'  => $service->masa_berlaku ?: '—',
+                //             'issuer' => $service->penerbit ?: '—',
+                //             'type'   => 'service',
+                //             'color'  => '#1599d3',
+                //         ]);
+                //     }
+                // }
 
                 // Urutkan: SBU dulu, lalu layanan
                 $allItems = $allItems->sortBy(function($item) {

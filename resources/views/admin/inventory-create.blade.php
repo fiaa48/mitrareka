@@ -691,13 +691,14 @@
 
                                 <!-- Custom File Input (tanpa "No file chosen") -->
                                 <div class="file-input-wrapper" style="margin-top:0.75rem;">
-                                    <label for="imageUpload" class="file-label">
+                                    <label for="imageUpload" class="file-label" id="fileLabel">
                                         <i class="fas fa-upload"></i> Pilih Gambar
                                     </label>
                                     <input type="file" name="image[]" id="imageUpload" accept="image/*" multiple>
                                     <span class="file-name" id="fileNames">Tidak ada file dipilih</span>
                                 </div>
-                                <span class="helper-text">Bisa pilih lebih dari satu gambar sekaligus. Gambar pertama akan menjadi cover.</span>
+                                <span class="helper-text">Bisa pilih lebih dari satu gambar sekaligus. Gambar pertama akan menjadi cover. Maksimal 5 gambar.</span>
+                                <span class="error-text" id="imageLimitWarning" style="display:none;">Jumlah gambar sudah mencapai batas maksimal (5). Hapus gambar lain dulu untuk menambah yang baru.</span>
                                 @error('image') <span class="error-text">{{ $message }}</span> @enderror
                                 @error('image.*') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
@@ -722,7 +723,7 @@
                     </form>
                 </div>
 
-            
+
 
 </main>
     </div>
@@ -892,33 +893,59 @@
                 galleryContainer.innerHTML = html;
             }
 
-            // Store file references for removal
-            let selectedFiles = [];
+        // Store file references for removal
+        const MAX_IMAGES = 5;
+        const fileLabel = document.getElementById('fileLabel');
+        const imageLimitWarning = document.getElementById('imageLimitWarning');
+        let selectedFiles = [];
 
-            function syncImageInput() {
-                const dataTransfer = new DataTransfer();
-                selectedFiles.forEach(file => dataTransfer.items.add(file));
-                imageUpload.files = dataTransfer.files;
-                fileNamesSpan.textContent = selectedFiles.length
-                    ? selectedFiles.map(file => file.name).join(', ')
-                    : 'Tidak ada file dipilih';
+        function updateLimitUI() {
+            const reachedLimit = selectedFiles.length >= MAX_IMAGES;
+            if (fileLabel) {
+                fileLabel.style.pointerEvents = reachedLimit ? 'none' : '';
+                fileLabel.style.opacity = reachedLimit ? '0.5' : '';
             }
+            if (imageUpload) imageUpload.disabled = reachedLimit;
+            if (imageLimitWarning) imageLimitWarning.style.display = reachedLimit ? 'block' : 'none';
+        }
 
-            if (imageUpload && fileNamesSpan) {
-                imageUpload.addEventListener('change', function() {
-                    const files = Array.from(this.files);
-                    selectedFiles = selectedFiles.concat(files);
-                    syncImageInput();
-                    renderGallery(selectedFiles);
-                });
-            }
+        function syncImageInput() {
+            const dataTransfer = new DataTransfer();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            imageUpload.files = dataTransfer.files;
+            fileNamesSpan.textContent = selectedFiles.length
+                ? selectedFiles.map(file => file.name).join(', ')
+                : 'Tidak ada file dipilih';
+        }
 
-            // ── Hapus gambar dari preview (tanpa mereset input) ──
-            window.removePreviewImage = function(index) {
-                selectedFiles.splice(index, 1);
+        if (imageUpload && fileNamesSpan) {
+            imageUpload.addEventListener('change', function() {
+                const incoming = Array.from(this.files);
+                const availableSlots = MAX_IMAGES - selectedFiles.length;
+
+                if (availableSlots <= 0) {
+                    this.value = '';
+                    updateLimitUI();
+                    return;
+                }
+
+                const toAdd = incoming.slice(0, availableSlots);
+                selectedFiles = selectedFiles.concat(toAdd);
                 syncImageInput();
                 renderGallery(selectedFiles);
-            };
+                updateLimitUI();
+            });
+        }
+
+        // ── Hapus gambar dari preview (tanpa mereset input) ──
+        window.removePreviewImage = function(index) {
+            selectedFiles.splice(index, 1);
+            syncImageInput();
+            renderGallery(selectedFiles);
+            updateLimitUI();
+        };
+
+        updateLimitUI();
 
             // ── MODAL TAMBAH KATEGORI ──
             const modal = document.getElementById('categoryModal');

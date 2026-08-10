@@ -358,7 +358,7 @@
         .toggle-pwd:hover { color: #1599d3; background: rgba(21,153,211,0.04); }
 
         /* ─── Responsive ─── */
-        
+
             .sidebar.open { transform: translateX(0); }
             .sidebar-overlay {
                 display: none;
@@ -387,7 +387,7 @@
             .modal-box { padding: 1.5rem; margin: 0.5rem; }
         }
 
-        
+
             .sidebar-overlay { display: none !important; }
             .menu-trigger { display: none !important; }
         }
@@ -611,7 +611,7 @@
 
                 </div>
 
-            
+
 
 </main>
     </div>
@@ -759,6 +759,38 @@
 
             function updateIcon(theme) {
                 if (themeIcon) themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+
+            // ── Tambah / Hapus Alamat ──
+            const addressesWrap = document.getElementById('addressesWrap');
+            const addAddressBtn = document.getElementById('addAddressBtn');
+
+            function bindRemoveAddress(row) {
+                const btn = row.querySelector('.remove-address');
+                if (!btn) return;
+                btn.addEventListener('click', function() {
+                    row.remove();
+                });
+            }
+
+            if (addressesWrap) {
+                addressesWrap.querySelectorAll('.address-row').forEach(bindRemoveAddress);
+            }
+
+            if (addAddressBtn && addressesWrap) {
+                addAddressBtn.addEventListener('click', function() {
+                    const index = Date.now();
+                    const row = document.createElement('div');
+                    row.className = 'grid gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--input-bg)] p-3 address-row';
+                    row.style.marginBottom = '0.75rem';
+                    row.innerHTML = `
+                        <input type="text" name="addresses[${index}][label]" value="Alamat Kantor" placeholder="Label alamat" style="width:100%;border:0;background:transparent;outline:0;font-weight:700;color:var(--text-primary);">
+                        <input type="text" name="addresses[${index}][address]" value="" placeholder="Isi alamat lengkap" style="width:100%;border:0;background:transparent;outline:0;color:var(--text-primary);">
+                        <button type="button" class="btn btn-outline remove-address" style="padding:0.45rem 0.8rem;justify-self:start;">Hapus Alamat</button>
+                    `;
+                    addressesWrap.appendChild(row);
+                    bindRemoveAddress(row);
+                });
             }
 
             // ── Modal Password ──

@@ -8,7 +8,7 @@
 @php
         $chartLabels = array_column($attendanceChart ?? [], 'date');
         $chartData = array_column($attendanceChart ?? [], 'count');
-        
+
         $donutLabels = array_keys($attendanceStatusCount ?? []);
         $donutData = array_values($attendanceStatusCount ?? []);
         $donutColors = collect($donutLabels)->map(function($status) {
@@ -44,16 +44,16 @@
 
                 <!-- ── Stats ── -->
                 <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
-                    <x-stat-card 
+                    <x-stat-card
                         url="/admin/layanan"
                         icon="fas fa-cubes"
                         title="Total Layanan"
                         :value="$servicesCount"
-                        subtitle="{{ $constructionServicesCount }} konstruksi, {{ $nonConstructionServicesCount }} non"
+                        subtitle="{{ $constructionServicesCount }} konstruksi dan non-konstruksi, {{ $nonConstructionServicesCount }} non-konstruksi jasa survei"
                         colorTheme="primary"
                     />
 
-                    <x-stat-card 
+                    <x-stat-card
                         url="/admin/portfolio"
                         icon="fas fa-images"
                         title="Portofolio"
@@ -62,7 +62,7 @@
                         colorTheme="success"
                     />
 
-                    <x-stat-card 
+                    <x-stat-card
                         url="/admin/inventaris"
                         icon="fas fa-newspaper"
                         title="Inventaris"
@@ -71,7 +71,7 @@
                         colorTheme="purple"
                     />
 
-                    <x-stat-card 
+                    <x-stat-card
                         url="/admin/karyawan"
                         icon="fas fa-users"
                         title="Karyawan"
@@ -80,7 +80,7 @@
                         colorTheme="warning"
                     />
 
-                    <x-stat-card 
+                    <x-stat-card
                         url="/admin/pesan-masuk"
                         icon="fas fa-envelope"
                         title="Pesan Masuk"
@@ -116,7 +116,7 @@
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 text-purple-500 flex items-center justify-center group-hover:scale-110 transition-transform">
                                 <i class="fas fa-newspaper"></i>
                             </div>
-                            <span class="text-xs font-bold text-slate-700">Tulis Berita</span>
+                            <span class="text-xs font-bold text-slate-700">Tambah Inventaris</span>
                         </a>
                         <a href="/admin/absensi" class="flex flex-col items-center justify-center gap-3 py-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-[#1599d3] hover:-translate-y-1 transition-all group shadow-sm text-center" style="text-decoration:none;">
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1599d3]/20 to-[#1599d3]/5 text-[#1599d3] flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -189,7 +189,7 @@
 
                 <!-- ── Bottom Row (Recent Activities) ── -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    
+
                     <!-- Recent Messages -->
                     <div class="bg-white border border-slate-200 shadow-sm flex flex-col rounded-3xl">
                         <div class="p-5 border-b border-slate-100 flex justify-between items-center">
@@ -287,7 +287,7 @@
             // Data dari backend
             const chartLabels = @json($chartLabels);
             const chartData = @json($chartData);
-            
+
             const donutLabels = @json($donutLabels);
             const donutData = @json($donutData);
             const donutColors = @json($donutColors);

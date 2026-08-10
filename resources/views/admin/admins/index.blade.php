@@ -153,21 +153,21 @@
 
                 <!-- Stats -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                    <x-stat-card 
+                    <x-stat-card
                         icon="fas fa-users"
                         title="Total Admin"
                         :value="$totalAdmins"
                         subtitle="Semua admin terdaftar"
                         colorTheme="primary"
                     />
-                    <x-stat-card 
+                    <x-stat-card
                         icon="fas fa-user-check"
                         title="Aktif"
                         :value="$activeAdmins"
                         subtitle="Admin yang bisa login"
                         colorTheme="success"
                     />
-                    <x-stat-card 
+                    <x-stat-card
                         icon="fas fa-user-slash"
                         title="Nonaktif"
                         :value="$inactiveAdmins"
@@ -290,7 +290,7 @@
                     </div>
                 </div>
 
-            
+
 
 </main>
     </div>
@@ -419,20 +419,23 @@
             const themeIcon = document.getElementById('themeIcon');
             const html = document.documentElement;
 
+            function updateIcon(theme) {
+                if (!themeIcon) return;
+                themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+
             const savedTheme = localStorage.getItem('theme') || 'light';
             html.className = savedTheme;
             updateIcon(savedTheme);
 
-            themeToggle.addEventListener('click', function() {
-                const current = html.classList.contains('dark') ? 'dark' : 'light';
-                const next = current === 'dark' ? 'light' : 'dark';
-                html.className = next;
-                localStorage.setItem('theme', next);
-                updateIcon(next);
-            });
-
-            function updateIcon(theme) {
-                themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function() {
+                    const current = html.classList.contains('dark') ? 'dark' : 'light';
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    html.className = next;
+                    localStorage.setItem('theme', next);
+                    updateIcon(next);
+                });
             }
 
             // ── 3D Tilt effect on table card ──

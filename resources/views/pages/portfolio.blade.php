@@ -4,7 +4,7 @@
     @include('partials.page-hero', [
         'eyebrow' => $portfolioPage->portfolio_hero_eyebrow ?: 'Portofolio',
         'title' => $portfolioPage->portfolio_hero_title ?: 'Dokumen Pendukung, Bidang Kerja, dan Ruang Pengembangan Portofolio.',
-        'subtitle' => $portfolioPage->portfolio_hero_subtitle ?: 'Halaman ini menampilkan cuplikan dokumen company profile dan disiapkan untuk dikembangkan menjadi daftar proyek, klien, berita, serta galeri pekerjaan lapangan.',
+        'subtitle' => $portfolioPage->portfolio_hero_subtitle ?: 'Halaman ini menampilkan cuplikan dokumen company profile dan disiapkan untuk dikembangkan menjadi daftar Project, klien, berita, serta galeri pekerjaan lapangan.',
         'image' => $portfolioPage->portfolio_hero_image_path ? 'storage/'.$portfolioPage->portfolio_hero_image_path : 'project-3.png',
     ])
 
@@ -13,6 +13,7 @@
             // Ambil semua tahun & kategori unik untuk filter
             $tahunList = $projects->pluck('year')->filter()->unique()->sort()->values();
             $kategoriList = $projects->pluck('category')->filter()->unique()->sort()->values();
+            $lokasiList = $projects->pluck('location')->filter()->unique()->sort()->values();
             $portfolioDetails = $projects->values()->map(function ($project, $index) {
                 $mainImage = $project->imageUrl() ?: asset('images/mireka/project-3.png');
                 // Gambar cover kontrak (jika ada kolom 'contract_image' di model, fallback ke mainImage)
@@ -26,7 +27,6 @@
                     'category' => $project->category ?: '-',
                     'client' => $project->client ?: '-',
                     'location' => $project->location ?: '-',
-                    'province' => $project->provinceName() ?: '-',
                     'year' => $project->year ?: '-',
                     'description' => $project->description ?: 'Deskripsi project belum tersedia.',
                     'image' => $mainImage,
@@ -50,7 +50,7 @@
                 <!-- FILTER & PENCARIAN -->
                 <div class="reveal mb-6 flex flex-wrap items-end gap-4 rounded-xl bg-[#f6f8fb] p-4 shadow-sm ring-1 ring-black/5" style="--delay: 80ms">
                     <div class="flex-1 min-w-[160px]">
-                        <label for="searchInput" class="block text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">Cari Proyek</label>
+                        <label for="searchInput" class="block text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">Cari Project</label>
                         <input type="text" id="searchInput" placeholder="Judul atau klien..." class="mt-1 w-full rounded-lg border border-black/10 px-4 py-2 text-sm focus:border-[#f39a1e] focus:outline-none focus:ring-2 focus:ring-[#f39a1e]/20">
                     </div>
                     <div class="w-36">
@@ -71,12 +71,12 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="w-48">
-                        <label for="filterProvince" class="block text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">Provinsi</label>
-                        <select id="filterProvince" class="mt-1 w-full rounded-lg border border-black/10 bg-white px-4 py-2 text-sm font-semibold text-[#4b5565] focus:border-[#f39a1e] focus:outline-none focus:ring-2 focus:ring-[#f39a1e]/20">
-                            <option value="all">Semua Provinsi</option>
-                            @foreach ($provinces as $province)
-                                <option value="{{ $province }}">{{ $province }}</option>
+                    <div class="w-44">
+                        <label for="filterLocation" class="block text-xs font-black uppercase tracking-[0.12em] text-[#4b5565]">Lokasi</label>
+                        <select id="filterLocation" class="mt-1 w-full rounded-lg border border-black/10 px-4 py-2 text-sm focus:border-[#f39a1e] focus:outline-none focus:ring-2 focus:ring-[#f39a1e]/20">
+                            <option value="all">Semua</option>
+                            @foreach ($lokasiList as $lokasi)
+                                <option value="{{ $lokasi }}">{{ $lokasi }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -94,7 +94,7 @@
                             <thead class="bg-[#07113d] text-white">
                                 <tr>
                                     <th scope="col" class="w-20 px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">No</th>
-                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Nama Proyek</th>
+                                    <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Nama Project</th>
                                     <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Kategori</th>
                                     <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Klien</th>
                                     <th scope="col" class="px-5 py-4 text-xs font-black uppercase tracking-[0.16em]">Tahun</th>
@@ -109,7 +109,7 @@
                                     <tr class="transition hover:bg-[#f6f8fb]"
                                         data-year="{{ $project->year }}"
                                         data-category="{{ $project->category }}"
-                                        data-province="{{ $project->provinceName() }}"
+                                        data-location="{{ $project->location }}"
                                         data-featured="{{ $project->is_featured ? '1' : '0' }}"
                                         data-search="{{ strtolower($project->title . ' ' . $project->client) }}">
                                         <td class="px-5 py-5 text-sm font-black text-[#f39a1e]">{{ $item['number'] }}</td>
@@ -148,7 +148,7 @@
             <article id="portfolio-detail-panel" tabindex="-1" class="portfolio-modal-card relative flex max-h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl ring-1 ring-white/20 focus:outline-none">
                 <div class="flex items-center justify-between gap-4 border-b border-black/10 bg-white px-5 py-4 sm:px-6">
                     <div class="min-w-0">
-                        <p class="text-xs font-black uppercase tracking-[0.2em] text-[#f39a1e]">Detail Proyek</p>
+                        <p class="text-xs font-black uppercase tracking-[0.2em] text-[#f39a1e]">Detail Project</p>
                         <p id="portfolioDetailModalKicker" class="mt-1 truncate text-sm font-bold text-[#4b5565]"></p>
                     </div>
                     <button type="button" data-portfolio-close class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 bg-[#f6f8fb] text-2xl font-black leading-none text-[#07113d] transition hover:bg-[#07113d] hover:text-white focus:outline-none focus:ring-4 focus:ring-[#1599d3]/20" aria-label="Tutup detail project">
@@ -226,7 +226,7 @@
                 var gallery = document.getElementById('portfolioGallery');
 
                 function renderProject(project) {
-                    // Tampilkan cover kontrak jika ada, jika tidak tampilkan gambar proyek
+                    // Tampilkan cover kontrak jika ada, jika tidak tampilkan gambar project
                     if (project.contract_image && project.contract_image !== project.image) {
                         image.src = project.contract_image;
                         contractLabel.classList.remove('hidden');
@@ -303,7 +303,7 @@
                 var searchInput = document.getElementById('searchInput');
                 var filterYear = document.getElementById('filterYear');
                 var filterCategory = document.getElementById('filterCategory');
-                var filterProvince = document.getElementById('filterProvince');
+                var filterLocation = document.getElementById('filterLocation');
                 var filterFeatured = document.getElementById('filterFeatured');
                 var resetBtn = document.getElementById('resetFilterBtn');
                 var tableRows = document.querySelectorAll('#portfolioTableBody tr');
@@ -317,17 +317,17 @@
                     tableRows.forEach(function (row) {
                         var rowYear = row.dataset.year || '';
                         var rowCat = row.dataset.category || '';
-                        var rowProvince = row.dataset.province || '';
+                        var rowLocation = row.dataset.location || '';
                         var rowFeatured = row.dataset.featured === '1';
                         var searchData = row.dataset.search || '';
 
                         var matchSearch = searchTerm === '' || searchData.includes(searchTerm);
                         var matchYear = yearVal === 'all' || rowYear === yearVal;
                         var matchCat = catVal === 'all' || rowCat === catVal;
-                        var matchProvince = filterProvince.value === 'all' || rowProvince === filterProvince.value;
+                        var matchLocation = filterLocation.value === 'all' || rowLocation === filterLocation.value;
                         var matchFeatured = !featuredOnly || rowFeatured;
 
-                        if (matchSearch && matchYear && matchCat && matchProvince && matchFeatured) {
+                        if (matchSearch && matchYear && matchCat && matchLocation && matchFeatured) {
                             row.style.display = '';
                         } else {
                             row.style.display = 'none';
@@ -338,14 +338,14 @@
                 searchInput.addEventListener('input', filterTable);
                 filterYear.addEventListener('change', filterTable);
                 filterCategory.addEventListener('change', filterTable);
-                filterProvince.addEventListener('change', filterTable);
+                filterLocation.addEventListener('change', filterTable);
                 filterFeatured.addEventListener('change', filterTable);
 
                 resetBtn.addEventListener('click', function () {
                     searchInput.value = '';
                     filterYear.value = 'all';
                     filterCategory.value = 'all';
-                    filterProvince.value = 'all';
+                    filterLocation.value = 'all';
                     filterFeatured.checked = false;
                     filterTable();
                 });
@@ -361,7 +361,7 @@
                         <p class="text-sm font-black uppercase tracking-[0.22em] text-[#f39a1e]">Galeri Dokumen</p>
                         <h2 class="mt-4 text-3xl font-black text-[#07113d] sm:text-5xl">Cuplikan kredensial perusahaan.</h2>
                     </div>
-                    <p class="reveal max-w-xl leading-8 text-[#4b5565]" style="--delay: 100ms">Aset ini diambil dari dokumen company profile. Saat data proyek aktual sudah tersedia, bagian ini bisa diganti menjadi studi kasus lengkap.</p>
+                    <p class="reveal max-w-xl leading-8 text-[#4b5565]" style="--delay: 100ms">Aset ini diambil dari dokumen company profile. Saat data project aktual sudah tersedia, bagian ini bisa diganti menjadi studi kasus lengkap.</p>
                 </div>
                 <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
                     @foreach (['project-1.png', 'project-2.jpg', 'project-3.png', 'project-4.jpg'] as $index => $image)

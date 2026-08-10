@@ -147,25 +147,25 @@
 
                 <!-- Stats -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <x-stat-card 
+                    <x-stat-card
                         title="Total Karyawan"
                         value="{{ $totalEmployees }}"
                         icon="fas fa-users"
                         colorTheme="primary"
                     />
-                    <x-stat-card 
+                    <x-stat-card
                         title="Aktif"
                         value="{{ $activeCount }}"
                         icon="fas fa-check-circle"
                         colorTheme="success"
                     />
-                    <x-stat-card 
+                    <x-stat-card
                         title="Nonaktif"
                         value="{{ $inactiveCount }}"
                         icon="fas fa-user-slash"
                         colorTheme="warning"
                     />
-                    <x-stat-card 
+                    <x-stat-card
                         title="Total Absensi"
                         value="{{ $totalAttendance }}"
                         icon="fas fa-clipboard-check"
@@ -184,7 +184,7 @@
                             <p class="text-xs font-medium text-slate-500 mt-0.5">Cara kerja sistem absensi karyawan</p>
                         </div>
                     </div>
-                    
+
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
                         <!-- Connecting Line (Desktop Only) -->
                         <div class="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-[#1599d3]/0 via-[#1599d3]/20 to-[#1599d3]/0 -translate-y-1/2 z-0"></div>
@@ -230,7 +230,7 @@
                                 Menampilkan daftar semua karyawan. Gunakan fitur pencarian atau klik judul kolom untuk mengurutkan.
                             </p>
                         </div>
-                        
+
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                             <!-- Inline Filter Form (Left Side) -->
                             <form method="GET" action="{{ route('karyawan.index') }}" style="display:flex; gap:8px; align-items:center; margin:0; flex-wrap:wrap;">
@@ -239,7 +239,7 @@
                                     <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem;"></i>
                                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari..." style="padding: 8px 12px 8px 32px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.8rem; background: var(--input-bg); color: var(--text-primary); width: 200px; outline:none;" onkeypress="if(event.key === 'Enter') this.form.submit()">
                                 </div>
-                                
+
                                 <!-- Filter Status -->
                                 <div style="position:relative;">
                                     <i class="fas fa-filter" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.8rem;"></i>
@@ -272,7 +272,7 @@
                             <x-table.row>
                                 <x-table.heading>
                                     <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'employee_code', 'sort_dir' => request('sort_by') == 'employee_code' && request('sort_dir') == 'asc' ? 'desc' : 'asc']) }}" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
-                                        ID / KODE 
+                                        ID / KODE
                                         @if(request('sort_by') == 'employee_code')
                                             <i class="fas fa-sort-{{ request('sort_dir', 'asc') == 'asc' ? 'up' : 'down' }}"></i>
                                         @else
@@ -356,7 +356,7 @@
                                             <a href="/admin/karyawan/{{ $employee->id }}/edit" class="inline-flex items-center justify-center h-8 w-8 text-slate-500 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-blue-600 transition-colors shadow-sm cursor-pointer" title="Edit">
                                                 <i class="fas fa-pen text-[12px]"></i>
                                             </a>
-                                            
+
                                             @if ($employee->is_active)
                                                 <button type="button" onclick="confirmDialog({
                                                     title: 'Konfirmasi Nonaktifkan',
@@ -419,7 +419,7 @@
                     </x-table>
                 </div>
 
-            
+
 
                 <!-- Modal Detail Karyawan -->
                 <div id="employeeDetailModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
@@ -515,7 +515,7 @@
             document.getElementById('empModalEmail').innerText = data.email;
             document.getElementById('empModalAddress').innerText = data.address;
             document.getElementById('empModalAttendanceCount').innerText = data.attendance_count + ' Total Data';
-            
+
             const statusEl = document.getElementById('empModalStatus');
             if(data.is_active) {
                 statusEl.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Status Aktif';
