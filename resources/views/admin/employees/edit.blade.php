@@ -329,7 +329,7 @@
                         <div class="form-group">
                             <label><i class="fas fa-lock"></i> PIN Baru</label>
                             <div class="input-wrap">
-                                <input name="pin" type="password" id="pinInput" inputmode="numeric"
+                                <input name="pin" type="password" id="pinInput"
                                        placeholder="Kosongkan jika tidak diganti" value="{{ old('pin') }}">
                                 <button type="button" class="toggle-pwd" id="togglePin">
                                     <i class="fas fa-eye"></i>

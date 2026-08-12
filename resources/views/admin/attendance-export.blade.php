@@ -39,7 +39,7 @@
             border-bottom: 1px solid #000;
             margin-top: 2px;
         }
-        
+
         /* Judul Dokumen */
         .doc-title {
             text-align: center;
@@ -78,7 +78,7 @@
             font-size: 10px;
         }
         .text-center { text-align: center; }
-        
+
         /* Tanda Tangan */
         .signature-section {
             width: 100%;
@@ -96,7 +96,7 @@
             font-weight: bold;
             text-decoration: underline;
         }
-        
+
         .clearfix::after {
             content: "";
             clear: both;
@@ -161,8 +161,8 @@
             @forelse($rows as $index => $item)
                 @php
                     $isField = $item->check_in_method === 'field';
-                    $location = $isField 
-                        ? ($item->check_in_address ?: $item->check_in_latitude . ', ' . $item->check_in_longitude) 
+                    $location = $isField
+                        ? ($item->check_in_address ?: $item->check_in_latitude . ', ' . $item->check_in_longitude)
                         : ($item->workLocation?->name ?? 'Kantor');
                     $note = $item->check_out_activity ?: $item->check_in_activity ?: $item->note;
                 @endphp
@@ -192,9 +192,9 @@
     <!-- Tanda Tangan -->
     <div class="signature-section clearfix">
         <div class="signature-box">
-            <p>Jakarta, {{ \Carbon\Carbon::now()->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}<br>Mengetahui,</p>
+            <p>Bandung, {{ \Carbon\Carbon::now()->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}<br>Mengetahui,</p>
             <div class="signature-name">HR Manager / Direktur</div>
-            <div>PT. Mitra Reka Cipta</div>
+            <div>PT. Mitra Reka Infrastruktur</div>
         </div>
     </div>
 

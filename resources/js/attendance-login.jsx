@@ -29,7 +29,7 @@ function LoginApp({ action, token, oldLogin, status, error, homeUrl, logoUrl }) 
         h('section', { className: 'al-shell', key: 'shell' }, [
             h('section', { className: 'al-brand', key: 'brand' }, [
                 h('div', { className: 'al-brand-top', key: 'top' }, [
-                    h('div', { className: 'al-logo', key: 'logo' }, logoUrl ? h('img', { src: logoUrl, alt: 'Mitra Reka' }) : h(Check, { size: 21 })),
+                    h('div', { className: 'al-logo', key: 'logo' }, h('img', { src: logoUrl, alt: 'Mitra Reka' })),
                     h('div', { key: 'name' }, [h('strong', { key: 's' }, 'Absensi'), h('span', { key: 'sp' }, 'Karyawan')]),
                 ]),
                 h('div', { className: 'al-intro', key: 'intro' }, [

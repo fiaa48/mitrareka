@@ -38,7 +38,7 @@
             <summary><i class="fas fa-clipboard-check"></i> Absensi</summary>
             <a href="/admin/absensi" class="sidebar-service-link {{ request()->is('admin/absensi') ? 'active' : '' }}"><i class="fas fa-list-ul"></i> Data Absensi</a>
             <a href="{{ route('admin.attendance.qr.index') }}" class="sidebar-service-link {{ request()->routeIs('admin.attendance.qr.index') ? 'active' : '' }}"><i class="fas fa-qrcode"></i> QR Code</a>
-            {{-- <a href="{{ route('admin.work-locations.index') }}" class="sidebar-service-link {{ request()->routeIs('admin.work-locations.index') ? 'active' : '' }}"><i class="fas fa-building"></i> Lokasi Kerja</a> --}}
+            <a href="{{ route('admin.work-locations.index') }}" class="sidebar-service-link {{ request()->routeIs('admin.work-locations.index') ? 'active' : '' }}"><i class="fas fa-building"></i> Lokasi Kerja</a>
         </details>
         <a href="/admin/pesan-masuk" style="justify-content:space-between;" class="{{ request()->is('admin/pesan-masuk*') ? 'active' : '' }}">
             <span style="display:flex;align-items:center;gap:12px;"><i class="fas fa-envelope"></i> Pesan Masuk</span>

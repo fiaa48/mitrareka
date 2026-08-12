@@ -372,7 +372,7 @@
         </div>
         <div class="rule-item">
             <span><i class="fa-regular fa-clock"></i> Absen Pulang</span>
-            <b>16.00 – 23.59 WIB</b>
+            <b>17.00 – 23.59 WIB</b>
         </div>
     </div>
     <small><i class="fa-regular fa-circle-info"></i> Setelah pukul 23.59, absensi akan dihitung untuk hari berikutnya.</small>

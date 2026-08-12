@@ -13,7 +13,7 @@
         'eyebrow' => 'Legalitas',
         'title' => 'Kredensial, Asosiasi, dan Sertifikat Badan Usaha.',
         'subtitle' => 'Data legalitas disusun dari company profile perusahaan, mencakup akta, pengesahan, NIB, NPWP, asosiasi, dan SBU konstruksi maupun non-konstruksi.',
-        'image' => 'project-1.png',
+        'image' => 'building.jpg',
     ])
 
     <!-- DOKUMEN UTAMA -->

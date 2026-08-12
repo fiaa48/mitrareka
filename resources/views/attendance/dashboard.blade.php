@@ -641,11 +641,11 @@
         <span class="stat-label">Terlambat</span>
         <div class="stat-value">{{ $terlambatBulanIni }}</div>
     </div>
-    <div class="stat-card">
+    {{-- <div class="stat-card">
         <span class="stat-icon" style="color:var(--red);"><i class="fa-regular fa-circle-xmark"></i></span>
-        <span class="stat-label">Belum Tercatat</span>
+        <span class="stat-label">Belum Hadir</span>
         <div class="stat-value">{{ max(0, now('Asia/Jakarta')->day - $hadirHariIni) }}</div>
-    </div>
+    </div> --}}
 </div>
 
 <!-- Overview -->

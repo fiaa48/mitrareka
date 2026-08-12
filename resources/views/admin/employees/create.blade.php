@@ -325,7 +325,7 @@
                         <div class="form-group">
                             <label><i class="fas fa-lock"></i> PIN Login <span class="required">*</span></label>
                             <div class="input-wrap">
-                                <input name="pin" type="password" id="pinInput" inputmode="numeric"
+                                <input name="pin" type="password" id="pinInput"
                                        placeholder="Minimal 4 karakter" required>
                                 <button type="button" class="toggle-pwd" id="togglePin">
                                     <i class="fas fa-eye"></i>

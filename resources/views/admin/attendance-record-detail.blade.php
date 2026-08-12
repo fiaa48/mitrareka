@@ -1,26 +1,193 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detail Absensi - {{ $attendance->employee->name }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        :root{--navy:#07113d;--blue:#1599d3;--ink:#102033;--muted:#6b7b91;--line:#e1e9f1;--bg:#f4f7fb}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)}.top{padding:17px 0;background:var(--navy);color:#fff}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}.top .wrap{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:8px;padding:8px 11px;font-size:.8rem;font-weight:800}main{padding:28px 0 45px}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.heading h1{font-size:1.5rem;margin:0}.heading p{margin:5px 0 0;color:var(--muted);font-size:.85rem}.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 18px #07113d0a;padding:18px}.card h2{font-size:.92rem;margin:0 0 14px}.info{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.info div{padding:10px;border:1px solid var(--line);border-radius:9px}.info span{display:block;color:var(--muted);font-size:.62rem;text-transform:uppercase;font-weight:800}.info strong{display:block;margin-top:5px;font-size:.8rem}.photo{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.no-photo{display:grid;place-items:center;aspect-ratio:4/5;border-radius:10px;background:#f1f5f9;color:var(--muted);font-size:.8rem}.map{width:100%;height:230px;border:0;border-radius:10px;margin-top:12px}.badge{display:inline-flex;padding:4px 8px;border-radius:99px;font-size:.68rem;font-weight:800}.ok{background:#dcfce7;color:#087443}.late{background:#fef3c7;color:#b45309}.valid{display:flex;gap:10px;align-items:start;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:10px;padding:13px;color:#166534;font-size:.8rem}.note{color:var(--ink);font-size:.82rem;line-height:1.55;margin:0}@media(max-width:800px){.wrap{width:calc(100% - 24px)}.grid{grid-template-columns:1fr}.heading{align-items:start;flex-direction:column}.top .wrap{align-items:flex-start;gap:12px}.info{grid-template-columns:1fr}}
-    </style>
-</head>
-<body>
+@extends('admin.layouts.app')
+
+@section('title', 'Detail Absensi - ' . $attendance->employee->name)
+@section('page_badge', 'Absensi')
+@section('page_title', 'Detail Absensi')
+
+@section('content')
 @php
+    $unreadMessagesCount = \App\Models\ContactMessage::query()->whereNull('read_at')->count();
+    $adminProfile = \App\Models\AdminProfile::current();
+    $photoUrl = $adminProfile->photo_path ? asset('storage/' . $adminProfile->photo_path) . '?v=' . time() : null;
+    $initials = strtoupper(substr($adminProfile->name, 0, 2));
+
     $field = $attendance->check_in_method === 'field';
     $photo = $attendance->check_out_selfie_path ?: $attendance->check_in_selfie_path;
     $location = $field ? ($attendance->check_in_address ?: 'Lokasi lapangan') : ($attendance->workLocation?->name ?? 'Kantor');
     $coordinates = $attendance->check_in_latitude && $attendance->check_in_longitude ? $attendance->check_in_latitude.', '.$attendance->check_in_longitude : null;
 @endphp
-<header class="top"><div class="wrap"><div class="brand">MITRA REKA INFRASTRUKTUR</div><a class="back" href="{{ route('admin.attendance.employee-detail', ['employee' => $attendance->employee, 'month' => $attendance->attendance_date->format('Y-m')]) }}"><i class="fas fa-arrow-left"></i> Kembali ke Rekap Karyawan</a></div></header>
-<main class="wrap"><div class="heading"><div><h1>Detail Absensi {{ $field ? 'Lapangan' : 'Kantor' }}</h1><p>{{ $attendance->attendance_date->translatedFormat('l, d F Y') }}</p></div><span class="badge {{ $attendance->status === 'late' ? 'late' : 'ok' }}">{{ $attendance->status === 'late' ? 'Terlambat' : 'Hadir' }}</span></div>
-<div class="grid"><div><section class="card"><h2><i class="fas fa-user" style="color:#1599d3"></i> Informasi Kehadiran</h2><div class="info"><div><span>Nama karyawan</span><strong>{{ $attendance->employee->name }}</strong></div><div><span>Tanggal</span><strong>{{ $attendance->attendance_date->format('d M Y') }}</strong></div><div><span>Jenis absen</span><strong>{{ $field ? 'Lapangan' : 'Kantor' }}</strong></div><div><span>Jam masuk</span><strong>{{ $attendance->check_in_at?->format('H:i') ?? '-' }} WIB</strong></div><div><span>Jam pulang</span><strong>{{ $attendance->check_out_at?->format('H:i') ?? '-' }} WIB</strong></div><div><span>Status</span><strong>{{ $attendance->status === 'late' ? 'Terlambat' : 'Hadir' }}</strong></div><div style="grid-column:1/-1"><span>Lokasi</span><strong>{{ $location }}</strong></div>@if($coordinates)<div style="grid-column:1/-1"><span>Koordinat</span><strong>{{ $coordinates }}</strong></div>@endif</div></section>
-<section class="card" style="margin-top:18px"><h2><i class="fas fa-note-sticky" style="color:#1599d3"></i> Keterangan</h2><p class="note">{{ $attendance->check_out_activity ?: $attendance->check_in_activity ?: $attendance->note ?: 'Tidak ada keterangan tambahan.' }}</p></section>
-@if($field && $coordinates)<section class="card" style="margin-top:18px"><h2><i class="fas fa-map-location-dot" style="color:#1599d3"></i> Lokasi di Peta</h2><iframe class="map" title="Peta lokasi absensi" src="https://www.google.com/maps?q={{ urlencode($coordinates) }}&output=embed"></iframe></section>@endif
-@if(! $field)<section class="card" style="margin-top:18px"><h2><i class="fas fa-shield-check" style="color:#1599d3"></i> Validasi Absensi</h2><div class="valid"><i class="fas fa-circle-check" style="font-size:1.2rem"></i><span>Absensi kantor tercatat melalui QR Code dan lokasi kantor telah tervalidasi oleh sistem.</span></div></section>@endif
-</div><aside class="card"><h2><i class="fas fa-camera" style="color:#1599d3"></i> Foto Selfie</h2>@if($photo)<img class="photo" src="{{ asset('storage/'.$photo) }}" alt="Selfie {{ $attendance->employee->name }}">@else<div class="no-photo"><i class="fas fa-image"></i>&nbsp; Foto tidak tersedia</div>@endif</aside></div></main>
-</body></html>
+
+<!-- HEADER (seperti di Master Lokasi Kantor) -->
+<div class="relative overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-8 mb-6">
+    <div class="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
+        <i class="fas fa-clipboard-list" style="font-size:12rem; transform: rotate(-12deg) translate(30px, -30px);"></i>
+    </div>
+    <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1599d3]/20 to-[#1599d3]/5 flex items-center justify-center border border-[#1599d3]/20 shadow-inner shrink-0">
+                <i class="fas fa-user-check text-2xl text-[#1599d3]"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                    Detail Absensi
+                </h1>
+                <p class="text-sm text-slate-500 mt-1.5 font-medium max-w-lg">
+                    {{ $attendance->employee->name }} &bull; {{ $attendance->attendance_date->translatedFormat('l, d F Y') }}
+                    <span class="ml-3 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold
+                        {{ $attendance->status === 'late' ? 'bg-amber-100 text-amber-700 border border-amber-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200' }}">
+                        <i class="fas {{ $attendance->status === 'late' ? 'fa-clock' : 'fa-check-circle' }}"></i>
+                        {{ $attendance->status === 'late' ? 'Terlambat' : 'Hadir' }}
+                    </span>
+                </p>
+            </div>
+        </div>
+        <a href="{{ route('admin.attendance.employee-detail', ['employee' => $attendance->employee, 'month' => $attendance->attendance_date->format('Y-m')]) }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold bg-white hover:bg-slate-50 transition-colors shadow-sm">
+            <i class="fas fa-arrow-left"></i> Kembali ke Rekap
+        </a>
+    </div>
+</div>
+
+<!-- KONTEN UTAMA (adaptasi dari kode awal) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Kolom kiri (2/3) -->
+    <div class="lg:col-span-2 space-y-6">
+
+        <!-- Card Informasi Kehadiran -->
+        <div class="bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden">
+            <div class="border-b border-slate-200 bg-slate-50/50 px-6 py-4 flex items-center gap-2">
+                <i class="fas fa-user text-[#1599d3]"></i>
+                <h3 class="text-sm font-extrabold text-slate-900">Informasi Kehadiran</h3>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nama karyawan</span>
+                        <span class="text-sm font-bold text-slate-900 mt-1">{{ $attendance->employee->name }}</span>
+                    </div>
+                    <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tanggal</span>
+                        <span class="text-sm font-bold text-slate-900 mt-1">{{ $attendance->attendance_date->format('d M Y') }}</span>
+                    </div>
+                    <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jenis absen</span>
+                        <span class="text-sm font-bold text-slate-900 mt-1">{{ $field ? 'Lapangan' : 'Kantor' }}</span>
+                    </div>
+                    <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jam masuk</span>
+                        <span class="text-sm font-bold text-slate-900 mt-1">{{ $attendance->check_in_at?->format('H:i') ?? '-' }} WIB</span>
+                    </div>
+                    <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jam pulang</span>
+                        <span class="text-sm font-bold text-slate-900 mt-1">{{ $attendance->check_out_at?->format('H:i') ?? '-' }} WIB</span>
+                    </div>
+                    <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Status</span>
+                        <span class="text-sm font-bold mt-1 {{ $attendance->status === 'late' ? 'text-amber-700' : 'text-emerald-700' }}">
+                            {{ $attendance->status === 'late' ? 'Terlambat' : 'Hadir' }}
+                        </span>
+                    </div>
+                    <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200 sm:col-span-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Lokasi</span>
+                        <span class="text-sm font-bold text-slate-900 mt-1">{{ $location }}</span>
+                    </div>
+                    @if($coordinates)
+                        <div class="flex flex-col p-3 bg-slate-50 rounded-xl border border-slate-200 sm:col-span-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Koordinat</span>
+                            <span class="text-sm font-mono font-bold text-slate-900 mt-1">{{ $coordinates }}</span>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Keterangan -->
+        <div class="bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden">
+            <div class="border-b border-slate-200 bg-slate-50/50 px-6 py-4 flex items-center gap-2">
+                <i class="fas fa-note-sticky text-[#1599d3]"></i>
+                <h3 class="text-sm font-extrabold text-slate-900">Keterangan</h3>
+            </div>
+            <div class="p-6">
+                <p class="text-sm text-slate-700 leading-relaxed">
+                    {{ $attendance->check_out_activity ?: $attendance->check_in_activity ?: $attendance->note ?: 'Tidak ada keterangan tambahan.' }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Card Peta (hanya lapangan) -->
+        @if($field && $coordinates)
+            <div class="bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50/50 px-6 py-4 flex items-center gap-2">
+                    <i class="fas fa-map-location-dot text-[#1599d3]"></i>
+                    <h3 class="text-sm font-extrabold text-slate-900">Lokasi di Peta</h3>
+                </div>
+                <div class="p-4">
+                    <iframe class="w-full h-64 rounded-xl border border-slate-200"
+                            title="Peta lokasi absensi"
+                            src="https://www.google.com/maps?q={{ urlencode($coordinates) }}&output=embed"
+                            loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+        @endif
+
+        <!-- Card Validasi (kantor) -->
+        @if(!$field)
+            <div class="bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50/50 px-6 py-4 flex items-center gap-2">
+                    <i class="fas fa-shield-check text-[#1599d3]"></i>
+                    <h3 class="text-sm font-extrabold text-slate-900">Validasi Absensi</h3>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                        <i class="fas fa-circle-check text-emerald-600 text-lg mt-0.5"></i>
+                        <span class="text-sm font-medium text-emerald-800">Absensi kantor tercatat melalui QR Code dan lokasi kantor telah tervalidasi oleh sistem.</span>
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    <!-- Kolom kanan (1/3) : Foto Selfie -->
+    <div class="lg:col-span-1">
+        <div class="bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden sticky top-6">
+            <div class="border-b border-slate-200 bg-slate-50/50 px-6 py-4 flex items-center gap-2">
+                <i class="fas fa-camera text-[#1599d3]"></i>
+                <h3 class="text-sm font-extrabold text-slate-900">Foto Selfie</h3>
+            </div>
+            <div class="p-4">
+                @if($photo)
+                    <img class="w-full aspect-[4/5] object-cover rounded-xl border border-slate-200"
+                         src="{{ asset('storage/'.$photo) }}"
+                         alt="Selfie {{ $attendance->employee->name }}"
+                         loading="lazy">
+                    <p class="text-center text-xs text-slate-500 mt-3 font-medium">
+                        <i class="fas fa-info-circle"></i> Foto diambil saat {{ $photo === $attendance->check_out_selfie_path ? 'pulang' : 'masuk' }}
+                    </p>
+                @else
+                    <div class="w-full aspect-[4/5] rounded-xl border border-slate-200 bg-slate-100 flex flex-col items-center justify-center text-slate-400">
+                        <i class="fas fa-image text-4xl mb-2 opacity-30"></i>
+                        <span class="text-sm font-semibold">Foto tidak tersedia</span>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@endsection
+
+@push('styles')
+<style>
+    /* Tambahan gaya kecil untuk menjaga konsistensi */
+    .aspect-\[4\/5\] {
+        aspect-ratio: 4 / 5;
+    }
+    .sticky {
+        position: sticky;
+        top: 1.5rem;
+    }
+</style>
+@endpush
